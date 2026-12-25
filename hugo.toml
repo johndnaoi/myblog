@@ -1,0 +1,32 @@
+﻿baseURL = "https://356018.xyz/"
+locale = "zh-cn"
+title = "车载软件工程师笔记"
+theme = "PaperMod"
+enableRobotsTXT = true
+
+[params]
+  author = "YuSheng Song"
+  description = "汽车电子、AUTOSAR、CAN 诊断与分布式 ECU OTA 技术博客"
+  ShowReadingTime = true
+  ShowShareButtons = true
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+
+[menu]
+  [[menu.main]]
+    identifier = "posts"
+    name = "文章"
+    url = "/posts/"
+    weight = 10
+  [[menu.main]]
+    identifier = "about"
+    name = "关于"
+    url = "/about/"
+    weight = 20
+
+[markup]
+  [markup.highlight]
+    noClasses = false
+  [markup.goldmark.renderer]
+    unsafe = true
