@@ -1,0 +1,11 @@
+{{ define "main" }}
+<div class="container lab-page">
+  <div class="page-heading"><a class="breadcrumb" href="{{ "" | relURL }}">首页 /</a><span class="section-index">LESS THEORY. MORE EXPLORATION.</span><h1>让状态流转起来<span class="heading-dot">。</span></h1><p>从一次上电开始，手动触发事件，观察条件如何改变系统的下一步。</p></div>
+  <div class="lab-banner">{{ partial "notebook/icon.html" "activity" }}<div><h2>EcuM 状态机 · 交互教学演示</h2><p>可操作的事件、可观察的位表、可追溯的函数与条件。</p></div><a class="button button-outline" href="{{ "lab/ecum/" | relURL }}" target="_blank" rel="noopener">独立窗口打开 {{ partial "notebook/icon.html" "external" }}</a></div>
+  <div class="reading-notice">{{ partial "notebook/icon.html" "book" }}<p>重要区别：下方来自原始学习文档的演示，采用经典状态集与加速定时器，并非 Flex 工程逐周期仿真。实际工程中，RUN / POST_RUN 与 NvM 等待由 BswM ESH 规则仲裁。请对照 <a href="{{ "posts/ecum-handbook/#architecture" | relURL }}">完整工程笔记</a> 阅读。</p></div>
+  <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>完成一次启动</h2><p>依次点击 EcuM_Init、EcuM_StartupTwo，再调用 MainFunction，观察启动期有效唤醒如何引导进入 RUN。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>释放请求，进入睡眠</h2><p>释放 RUN 请求，推进自保持计数；进入 POST_RUN 后释放收尾请求，继续观察 NvM 等待与 SLEEP。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>对比确认与超时</h2><p>睡眠后上报唤醒。分别尝试确认唤醒与等待验证超时，对比返回 RUN 和再次休眠的路径。</p></div></div>
+  <noscript><p class="empty-state">动态演示需要 JavaScript；你仍可阅读<a href="{{ "posts/ecum-handbook/#flow" | relURL }}">完整状态总图</a>。</p></noscript>
+  <iframe class="lab-frame" src="{{ "lab/ecum/" | relURL }}" title="EcuM 经典状态机交互教学演示" loading="lazy" referrerpolicy="same-origin"></iframe>
+  <p class="search-status">演示数值已加速，仅用于理解概念；不连接真实 ECU，不执行硬件控制。</p>
+</div>
+{{ end }}

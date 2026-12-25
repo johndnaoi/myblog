@@ -1,0 +1,10 @@
+{{ define "main" }}
+<div class="container archive-page" data-filter-scope>
+  <div class="page-heading"><a class="breadcrumb" href="{{ "" | relURL }}">首页 /</a><span class="section-index">THE KNOWLEDGE BASE</span><h1>{{ .Title }}</h1><p>{{ .Description | default "循着问题的线索，把零散的知识整理成可复用的工程经验。" }}</p></div>
+  {{ if eq .Section "posts" }}{{ partial "notebook/filters.html" . }}{{ end }}
+  <div class="archive-toolbar"><span>{{ len .RegularPages }} 篇笔记</span><a class="text-link" href="{{ "tags/" | relURL }}">按标签浏览 {{ partial "notebook/icon.html" "arrow" }}</a></div>
+  <p class="sr-only" data-filter-status aria-live="polite"></p>
+  <div class="notes-grid archive-grid">{{ range .RegularPages.ByWeight }}{{ partial "notebook/card.html" . }}{{ end }}</div>
+  <p class="empty-state" data-filter-empty hidden>这个分类暂时没有文章，试试其他主题。</p>
+</div>
+{{ end }}

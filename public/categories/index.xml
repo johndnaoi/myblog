@@ -1,11 +1,1 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
-  <channel>
-    <title>Categories on 车载软件工程师笔记</title>
-    <link>http://localhost:1313/categories/</link>
-    <description>Recent content in Categories on 车载软件工程师笔记</description>
-    <generator>Hugo</generator>
-    <language>zh-cn</language>
-    <atom:link href="http://localhost:1313/categories/index.xml" rel="self" type="application/rss+xml" />
-  </channel>
-</rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Categories on 车载软件工程师笔记</title><link>https://myblog.356018.xyz/categories/</link><description>Recent content in Categories on 车载软件工程师笔记</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Fri, 25 Dec 2026 21:04:00 +0800</lastBuildDate><atom:link href="https://myblog.356018.xyz/categories/index.xml" rel="self" type="application/rss+xml"/><item><title>ECU 状态管理</title><link>https://myblog.356018.xyz/categories/ecu-%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/</link><pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate><guid>https://myblog.356018.xyz/categories/ecu-%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/</guid><description/></item></channel></rss>

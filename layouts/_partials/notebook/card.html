@@ -1,0 +1,7 @@
+<article class="note-card" data-note-card data-topic="{{ .Params.topic | default "reference" }}">
+  <div class="note-card-top"><span class="topic-icon topic-{{ .Params.topic | default "reference" }}">{{ partial "notebook/icon.html" (.Params.icon | default "book") }}</span><span class="note-kicker">{{ .Params.eyebrow | default "ENGINEERING NOTES" }}</span><span class="card-arrow">{{ partial "notebook/icon.html" "arrow" }}</span></div>
+  <div class="card-tags">{{ range first 2 .Params.tags }}<span class="badge">{{ . }}</span>{{ end }}</div>
+  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  <p>{{ .Description }}</p>
+  <div class="note-card-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ partial "notebook/icon.html" "clock" }} {{ .ReadingTime }} 分钟阅读</span></div>
+</article>

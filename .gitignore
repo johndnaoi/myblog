@@ -1,0 +1,9 @@
+node_modules/
+test-results/
+playwright-report/
+.hugo_build.lock
+resources/_gen/
+.wrangler/
+.env
+.env.*
+__pycache__/

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+  <meta name="description" content="{{ .Description | default site.Params.description }}">
+  <meta name="author" content="{{ site.Params.author }}">
+  <meta name="theme-color" content="#10191f">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <meta property="og:title" content="{{ .Title | default site.Title }}">
+  <meta property="og:description" content="{{ .Description | default site.Params.description }}">
+  <meta property="og:type" content="{{ if and .IsPage (eq .Section "posts") }}article{{ else }}website{{ end }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:image" content="{{ "images/social-card.svg" | absURL }}">
+  <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ "index.xml" | relURL }}">
+  {{ $css := resources.Get "css/notebook.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{ $js := resources.Get "js/notebook.js" | minify | fingerprint }}
+  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+  {{ if or (eq .Layout "search") (eq .Layout "404") }}<meta name="robots" content="noindex, follow">{{ end }}
+</head>
+<body id="top" data-search-index="{{ "index.json" | relURL }}" class="{{ if .IsHome }}is-home{{ else }}is-inner{{ end }}">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  {{ partial "notebook/header.html" . }}
+  <main id="main" class="site-main">{{ block "main" . }}{{ end }}</main>
+  {{ partial "notebook/footer.html" . }}
+  {{ partial "notebook/dialogs.html" . }}
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部">{{ partial "notebook/icon.html" "arrow-up" }}</a>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcuM 状态机动态演示（AUTOSAR SWS ECUStateManager §7）</title>
+<style>
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;margin:0;background:#f4f6f9;color:#222}
+  header{background:#1f3b57;color:#fff;padding:14px 22px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:12px;color:#cfd9e4}
+  #wrap{display:flex;gap:14px;padding:14px;align-items:flex-start;flex-wrap:wrap}
+  #left{width:262px;flex:none}
+  #mid{flex:1;min-width:700px}
+  #right{width:340px;flex:none}
+  .card{background:#fff;border:1px solid #d8dee6;border-radius:8px;padding:12px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:14px;color:#1f3b57}
+  button.ev{display:block;width:100%;margin:5px 0;padding:7px 9px;font-size:12.5px;text-align:left;
+        border:1px solid #b9c4d0;border-radius:6px;background:#eef3f8;cursor:pointer}
+  button.ev:hover{background:#dce8f3}
+  button.ev:disabled{opacity:.4;cursor:not-allowed}
+  button.ev{white-space:normal;word-break:break-word;overflow-wrap:break-word;line-height:1.4}
+  .row{display:flex;gap:6px}.row button.ev{flex:1;min-width:0}
+  svg{width:100%;height:auto;background:#fff;border:1px solid #d8dee6;border-radius:8px}
+  .state rect{fill:#e8eef5;stroke:#5b7893;stroke-width:1.5}
+  .state text{font-size:12.5px;fill:#22384c}
+  .state{cursor:pointer}
+  .state.active rect{fill:#ffd766;stroke:#b8860b;stroke-width:2.5}
+  .edge{stroke:#8fa3b8;stroke-width:1.6;fill:none;marker-end:url(#arr);cursor:pointer}
+  .edge:hover{stroke:#3f6f9f;stroke-width:2.4}
+  .edge.fire{stroke:#d9480f;stroke-width:3;marker-end:url(#arrFire);stroke-dasharray:7 5;animation:dash .6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-24}}
+  .elabel{font-size:10.5px;fill:#4a5a6b;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+  .timerbar{height:13px;background:#e3e8ee;border-radius:7px;overflow:hidden;margin:3px 0 8px}
+  .timerbar i{display:block;height:100%;background:#3f8f5f;width:0%}
+  .timerbar.warn i{background:#c9762b}
+  #log{font-size:12px;max-height:250px;overflow-y:auto;line-height:1.55}
+  #log div{border-bottom:1px dashed #e0e5eb;padding:3px 0}
+  #log .t{color:#8a97a5}
+  #funcs{font-size:12.5px;line-height:1.6}
+  #funcs b{color:#1f3b57}
+  #funcs .fn{margin:6px 0;padding:6px 8px;background:#f2f7fc;border-left:3px solid #4a90d9;border-radius:4px}
+  .refs{margin-top:9px;padding:7px 9px;background:#eef6ff;border-left:3px solid #4a90d9;border-radius:4px;font-size:12px;line-height:1.7}
+  .refs b{color:#1f3b57}
+  .refs a{display:inline-block;margin:3px 6px 0 0;padding:2px 7px;border:1px solid #9db8d2;border-radius:12px;background:#fff;color:#1f4f7d;text-decoration:none;font-size:11.5px}
+  .refs a:hover{background:#dcebf8;border-color:#5b8cba}
+  .stdlink{display:inline-block;margin-top:6px;padding:3px 9px;border:1px solid #8fb0cf;border-radius:12px;background:#2b4a66;color:#eaf3fb;text-decoration:none;font-size:11.5px}
+  .stdlink:hover{background:#375d7e}
+  .cond{font-size:12.5px;line-height:1.8}
+  .hint{margin-top:8px;padding:7px 9px;background:#fff7e0;border-left:3px solid #d0a000;border-radius:4px;
+        font-size:12.5px;line-height:1.6;color:#6b5300}
+  .hint b{color:#8a5a00}
+  .legend{font-size:11.5px;color:#5a6b7d;line-height:1.6}
+  label.sw{font-size:12.5px}
+  .rad{font-size:12.5px;margin:2px 0;display:block}
+</style>
+
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{background:#10191f;color:#d7e3df;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+  header{background:#16262d;border-bottom:1px solid #ffffff20;padding:20px 24px}
+  header h1{font-size:20px;color:#dbe8e0}header p{color:#9badaf;line-height:1.9}
+  #wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;padding:18px;align-items:start}
+  #left,#mid,#right{width:auto;min-width:0}#right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .card{background:#17252b;border-color:#ffffff1a;border-radius:9px;padding:16px}
+  .card h3,.funcs b,#funcs b,.refs b{color:#9bd7bf}
+  button.ev{background:#1b2d33;color:#cad9d3;border-color:#ffffff20;font-size:12px;line-height:1.6;border-radius:5px;padding:8px}
+  button.ev:hover{background:#28413f;border-color:#91d7be88}button.ev:focus-visible{outline:2px solid #91d7be}
+  #mid{overflow-x:auto}svg{background:#142128;border-color:#ffffff1a;min-width:700px}
+  .state rect{fill:#20323a;stroke:#55756b}.state text{fill:#c9ddd4}
+  .state.active rect{fill:#34584c;stroke:#a0e0bf}.state.active text{fill:#c4f2d5}
+  .edge{stroke:#617f76}.elabel{fill:#98b5a8;stroke:#142128}
+  .refs,.hint{background:#20312e;border-color:#91d7be;color:#b9d5c9}
+  .hint b{color:#dfe9ca}.refs a{background:#192a2e;border-color:#506c60;color:#aadac4}
+  .refs a:hover{background:#29463b}.stdlink{background:#28463b;color:#bde5d0;border-color:#547c67}
+  .legend,.rad,label.sw{color:#a4b8ad}.legend{line-height:1.9}
+  #funcs .fn{background:#1d3034;border-color:#7ebaa3}
+  #log div{border-color:#ffffff15}.timerbar{background:#2b3c3f}.timerbar i{background:#80c7a7}
+  .timerbar.warn i{background:#d1b77e}.cond{line-height:1.9}input{accent-color:#91d7be}
+  .model-warning{margin:16px 18px 0;padding:12px 16px;background:#393326;border:1px solid #d1b77e44;border-radius:7px;color:#d9caa4;font-size:12px;line-height:1.9}
+  @media(max-width:1050px){#right{grid-template-columns:1fr 1fr}#right .card:last-child{grid-column:1/-1}}
+  @media(max-width:650px){#wrap{display:block;padding:12px}#left{display:grid;grid-template-columns:1fr 1fr;gap:10px}#left .card{margin:0}#left .card:last-child{grid-column:1/-1}
+    #mid{margin-block:14px}#right{display:block}header{padding:16px}header h1{font-size:17px}.card{padding:12px}button.ev{font-size:11px}.model-warning{margin:12px}}
+  @media(prefers-reduced-motion:reduce){.edge.fire{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>EcuM 状态机动态演示</h1>
+  <p>依据 AUTOSAR_SWS_ECUStateManager.pdf（R4.4.0）§7 阶段/序列与经典状态集（STARTUP/RUN/POST_RUN/SHUTDOWN/SLEEP/WAKEUP）的教学模型。点击事件驱动跳转；点击状态或跳转边查看函数作用。Flex 机制下仲裁由 BswM 完成，见配套工程笔记。<br><a class="stdlink" target="_blank" rel="noopener" href="/posts/ecum-handbook/#reference">打开配套笔记与标准配图索引</a></p>
+</header>
+<div class="model-warning"><b>教学模型说明：</b>本演示采用经典状态集与加速定时器，帮助理解阶段、条件和调用顺序，不是文中 Flex 工程的逐周期仿真。实际工程的 RUN / POST_RUN / NvM 等待由 BswM ESH 仲裁，请结合<a href="/posts/ecum-handbook/#architecture" target="_blank" rel="noopener" style="color:inherit">完整工程笔记</a>阅读。</div>
+<div id="wrap">
+  <div id="left">
+    <div class="card">
+      <h3>启动 / 调度</h3>
+      <button class="ev" id="bInit" data-ev="init">EcuM_Init()（上电，StartPreOS）</button>
+      <button class="ev" id="bTwo" data-ev="two">EcuM_StartupTwo()（OS 已启动）</button>
+      <button class="ev" id="bMain" data-ev="main">EcuM_MainFunction()（状态机走一步）</button>
+      <label class="sw"><input type="checkbox" id="auto"> 自动周期调用 MainFunction</label>
+      <button class="ev" data-ev="reset">复位演示</button>
+    </div>
+    <div class="card">
+      <h3>运行请求（SWC / ComM）</h3>
+      <button class="ev" data-ev="reqRun">EcuM_RequestRUN（RUN 请求 +1）</button>
+      <button class="ev" data-ev="relRun">EcuM_ReleaseRUN（RUN 请求 -1）</button>
+      <button class="ev" data-ev="reqPost">EcuM_RequestPOST_RUN（POST_RUN 请求 +1）</button>
+      <button class="ev" data-ev="relPost">EcuM_ReleasePOST_RUN（POST_RUN 请求 -1）</button>
+    </div>
+    <div class="card">
+      <h3>唤醒源</h3>
+      <button class="ev" data-ev="setwk">EcuM_SetWakeupEvent（驱动上报，pending）</button>
+      <button class="ev" data-ev="valwk">EcuM_ValidateWakeupEvent（确认唤醒）</button>
+      <div class="legend">睡眠中上报唤醒 → 下次 MainFunction 走 WakeupRestart；验证超时自动 expired。</div>
+    </div>
+    <div class="card">
+      <h3>关机目标 EcuM_SelectShutdownTarget</h3>
+      <label class="rad"><input type="radio" name="tg" value="SLEEP_HALT" checked> SLEEP / Halt 模式</label>
+      <label class="rad"><input type="radio" name="tg" value="SLEEP_POLL"> SLEEP / Poll 模式</label>
+      <label class="rad"><input type="radio" name="tg" value="OFF"> OFF（断电）</label>
+      <label class="rad"><input type="radio" name="tg" value="RESET"> RESET（复位重启）</label>
+    </div>
+    <div class="card legend">
+      <b>读图提示</b><br>
+      · 黄色=当前状态；橙色虚线=刚发生的跳转。<br>
+      · 点击任意状态/边可查看其进入动作与跳转条件涉及的函数。<br>
+      · RUN 自保持定时器、NvM_WriteAll、唤醒验证超时均为教学加速值。
+    </div>
+  </div>
+  <div id="mid">
+    <svg viewBox="0 0 1145 560">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#8fa3b8"/></marker>
+        <marker id="arrFire" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d9480f"/></marker>
+      </defs>
+      <g class="edges">
+        <path class="edge" id="e_one_two" d="M114,96 L114,150"/>
+        <path class="edge" id="e_two_run" d="M204,165 C250,155 275,105 320,68"/>
+        <path class="edge" id="e_two_wv" d="M204,178 L320,178"/>
+        <path class="edge" id="e_run_post" d="M510,68 L640,68"/>
+        <path class="edge" id="e_post_run" d="M640,84 C595,112 555,112 510,84"/>
+        <path class="edge" id="e_post_prep" d="M830,68 C890,90 980,100 1010,150"/>
+        <path class="edge" id="e_wv_wr" d="M510,178 L640,178"/>
+        <path class="edge" id="e_wr_run" d="M640,168 C590,168 540,120 490,96"/>
+        <path class="edge" id="e_wr_ws" d="M830,178 L940,178"/>
+        <path class="edge" id="e_prep_gs" d="M1025,206 L1025,232 L810,232 L810,270"/>
+        <path class="edge" id="e_prep_off1" d="M1040,206 L1040,238 L1132,238 L1132,428 L1110,428"/>
+        <path class="edge" id="e_ws_gs" d="M940,298 L830,298"/>
+        <path class="edge" id="e_ws_off1" d="M1025,326 L1025,400"/>
+        <path class="edge" id="e_gs_slp" d="M640,298 L510,298"/>
+        <path class="edge" id="e_gs_wv" d="M660,270 C600,252 520,225 470,206"/>
+        <path class="edge" id="e_slp_wv" d="M415,270 L415,206"/>
+        <path class="edge" id="e_off1_off2" d="M940,428 L830,428"/>
+        <path class="edge" id="e_off2_rst" d="M640,428 L510,428"/>
+        <path class="edge" id="e_off2_off" d="M640,442 C480,505 260,505 140,456"/>
+        <path class="edge" id="e_rst_one" d="M320,412 C260,392 210,380 150,378 C60,375 12,330 12,240 C12,150 45,105 110,96"/>
+      </g>
+      <g class="state" id="sONE"><rect x="24" y="40" width="180" height="56" rx="10"/><text x="114" y="64" text-anchor="middle">STARTUP_ONE</text><text x="114" y="82" text-anchor="middle" font-size="10">StartPreOS</text></g>
+      <g class="state" id="sTWO"><rect x="24" y="150" width="180" height="56" rx="10"/><text x="114" y="174" text-anchor="middle">STARTUP_TWO</text><text x="114" y="192" text-anchor="middle" font-size="10">StartPostOS</text></g>
+      <g class="state" id="sRUN"><rect x="320" y="40" width="190" height="56" rx="10"/><text x="415" y="64" text-anchor="middle">RUN (APP_RUN)</text><text x="415" y="82" text-anchor="middle" font-size="10">应用运行 · 通信允许</text></g>
+      <g class="state" id="sPOST"><rect x="640" y="40" width="190" height="56" rx="10"/><text x="735" y="64" text-anchor="middle">POST_RUN</text><text x="735" y="82" text-anchor="middle" font-size="10">下电前收尾</text></g>
+      <g class="state" id="sWV"><rect x="320" y="150" width="190" height="56" rx="10"/><text x="415" y="174" text-anchor="middle">WAKEUP_VALIDATION</text><text x="415" y="192" text-anchor="middle" font-size="10">唤醒源验证窗口</text></g>
+      <g class="state" id="sWR"><rect x="640" y="150" width="190" height="56" rx="10"/><text x="735" y="174" text-anchor="middle">WAKEUP_REACTION</text><text x="735" y="192" text-anchor="middle" font-size="10">决定回 RUN 还是再睡</text></g>
+      <g class="state" id="sPREP"><rect x="940" y="150" width="170" height="56" rx="10"/><text x="1025" y="174" text-anchor="middle">PREP_SHUTDOWN</text><text x="1025" y="192" text-anchor="middle" font-size="10">Dem_Shutdown 等</text></g>
+      <g class="state" id="sSLP"><rect x="320" y="270" width="190" height="56" rx="10"/><text x="415" y="294" text-anchor="middle">SLEEP</text><text x="415" y="312" text-anchor="middle" font-size="10">Halt / Poll 低功耗</text></g>
+      <g class="state" id="sGS"><rect x="640" y="270" width="190" height="56" rx="10"/><text x="735" y="294" text-anchor="middle">GO_SLEEP</text><text x="735" y="312" text-anchor="middle" font-size="10">NvM_WriteAll 等待</text></g>
+      <g class="state" id="sWS"><rect x="940" y="270" width="170" height="56" rx="10"/><text x="1025" y="294" text-anchor="middle">WAKEUP_WAKESLEEP</text><text x="1025" y="312" text-anchor="middle" font-size="10">验证失败→再关断</text></g>
+      <g class="state" id="sOFF"><rect x="24" y="400" width="180" height="56" rx="10"/><text x="114" y="424" text-anchor="middle">OFF</text><text x="114" y="442" text-anchor="middle" font-size="10">EcuM_AL_SwitchOff</text></g>
+      <g class="state" id="sRST"><rect x="320" y="400" width="190" height="56" rx="10"/><text x="415" y="424" text-anchor="middle">RESET</text><text x="415" y="442" text-anchor="middle" font-size="10">EcuM_AL_Reset</text></g>
+      <g class="state" id="sOFF2"><rect x="640" y="400" width="190" height="56" rx="10"/><text x="735" y="424" text-anchor="middle">GO_OFF_TWO</text><text x="735" y="442" text-anchor="middle" font-size="10">OffPostOS</text></g>
+      <g class="state" id="sOFF1"><rect x="940" y="400" width="170" height="56" rx="10"/><text x="1025" y="424" text-anchor="middle">GO_OFF_ONE</text><text x="1025" y="442" text-anchor="middle" font-size="10">OffPreOS</text></g>
+      <g class="labels">
+        <text class="elabel" x="126" y="112">StartOS→InitTask</text>
+        <text class="elabel" x="126" y="126">→EcuM_StartupTwo</text>
+        <text class="elabel" x="250" y="28">有 validated 唤醒</text>
+        <text class="elabel" x="262" y="168" text-anchor="middle">无唤醒→验证</text>
+        <text class="elabel" x="575" y="50" text-anchor="middle">RUN 请求=0</text>
+        <text class="elabel" x="575" y="63" text-anchor="middle">且自保持到期</text>
+        <text class="elabel" x="575" y="132" text-anchor="middle">新请求/唤醒</text>
+        <text class="elabel" x="543" y="28">validated 回 RUN</text>
+        <text class="elabel" x="880" y="122" text-anchor="middle">收尾请求=0</text>
+        <text class="elabel" x="575" y="198" text-anchor="middle">确认 / 超时</text>
+        <text class="elabel" x="885" y="164" text-anchor="middle">无 validated</text>
+        <text class="elabel" x="900" y="222" text-anchor="middle">target=SLEEP</text>
+        <text class="elabel" x="885" y="282" text-anchor="middle">target=SLEEP</text>
+        <text class="elabel" x="575" y="282" text-anchor="middle">NvM 完成</text>
+        <text class="elabel" x="545" y="256" text-anchor="middle">入睡前唤醒</text>
+        <text class="elabel" x="425" y="224">被唤醒</text>
+        <text class="elabel" x="425" y="238">McuSetMode</text>
+        <text class="elabel" x="885" y="404" text-anchor="middle">GoDown→ShutdownOS</text>
+        <text class="elabel" x="885" y="418" text-anchor="middle">→EcuM_Shutdown</text>
+        <text class="elabel" x="575" y="418" text-anchor="middle">EcuM_AL_Reset</text>
+        <text class="elabel" x="390" y="524" text-anchor="middle">EcuM_AL_SwitchOff</text>
+        <text class="elabel" x="330" y="386">Mcu_PerformReset</text>
+        <text class="elabel" x="1120" y="228" text-anchor="end">OFF/RESET</text>
+        <text class="elabel" x="1035" y="366">OFF/RESET</text>
+      </g>
+    </svg>
+  </div>
+  <div id="right">
+    <div class="card">
+      <h3>当前状态与条件</h3>
+      <div class="cond" id="cond"></div>
+      <div class="hint" id="hint"></div>
+      <div class="cond">RUN 自保持定时器（剩 <span id="selfTxt">0</span> 步）</div><div class="timerbar" id="tbSelf"><i></i></div>
+      <div class="cond">NvM_WriteAll 定时器（剩 <span id="nvmTxt">0</span> 步）</div><div class="timerbar warn" id="tbNvm"><i></i></div>
+      <div class="cond">唤醒验证超时（剩 <span id="valTxt">0</span> 步）</div><div class="timerbar warn" id="tbVal"><i></i></div>
+    </div>
+    <div class="card">
+      <h3>函数作用说明（最近一次跳转 / 点击对象）</h3>
+      <div id="funcs">点击左侧事件、图中状态或跳转边，这里显示涉及函数及其作用。</div>
+    </div>
+    <div class="card">
+      <h3>事件日志</h3>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+var FUNC={
+"EcuM_Init":"StartPreOS 序列入口：设 STARTUP 状态，调 EcuM_AL_SetProgrammableInterrupts、DriverInitListZero/One 初始化最小 BSW，映射复位原因到唤醒源，最后 EcuM_StartOS 启动 OS（不返回）。",
+"EcuM_AL_DriverInitZero":"callout：初始化不依赖 PostBuild 数据的 BSW（各模块 InitMemory、Det_Init、Dem_PreInit 等）。",
+"EcuM_AL_DriverInitOne":"callout：初始化依赖配置数据的 MCAL/BSW（Mcu_Init、时钟、Port、Spi、Eep、Icu 等）。",
+"EcuM_StartOS":"callout：启动 AUTOSAR OS（StartOS(默认AppMode)），多核时先 StartCore 从核。",
+"EcuM_StartupTwo":"StartPostOS 序列：SchM_Init、BswM_Init，Fixed 下继续 DriverInitListTwo/Three 与 Rte_Start；把启动期缓存的 validated 唤醒上报 BswM。",
+"EcuM_MainFunction":"周期调度入口：推进唤醒验证超时、递减内部定时器、调用 EcuM_Statemachine 直到状态不再变化。",
+"EcuM_Statemachine":"内部状态机 switch：按当前状态评估跳转条件并执行进入动作（本演示的核心逻辑）。",
+"EcuM_ActEnterRun":"进入 RUN 的公共动作：设 APP_RUN、调 EcuM_OnEnterRun、ComM_CommunicationAllowed(TRUE)、启动自保持定时器、BswM_EcuM_CurrentState 通知、RTE 模式切 RUN。",
+"EcuM_OnEnterRun":"callout：进入 RUN 时的用户定制动作（如点亮运行指示、使能应用外设）。",
+"EcuM_OnExitRun":"callout：离开 RUN 时的用户定制动作（如关闭应用负载）。",
+"EcuM_OnExitPostRun":"callout：离开 POST_RUN 进入关断准备时的用户动作。",
+"EcuM_OnPrepShutdown":"callout：PREP_SHUTDOWN 进入动作，用户在此做关断前准备。",
+"EcuM_OnGoSleep":"callout：进入 GO_SLEEP 的用户动作（如通知外部电源管理芯片准备睡眠）。",
+"EcuM_OnGoOffOne":"callout：OffPreOS 阶段用户动作（BswM/SchM 去初始化之前）。",
+"EcuM_OnGoOffTwo":"callout：OffPostOS 阶段用户动作（OS 已关闭、Reset/SwitchOff 之前）。",
+"EcuM_RequestRUN":"SWC/BSW 请求保持 RUN：RUN 请求计数+1，阻止掉入 POST_RUN。",
+"EcuM_ReleaseRUN":"释放 RUN 请求：计数-1；归零且自保持到期后允许 RUN→POST_RUN。",
+"EcuM_RequestPOST_RUN":"请求延长 POST_RUN（下电前收尾时间）：POST_RUN 请求计数+1。",
+"EcuM_ReleasePOST_RUN":"释放 POST_RUN 请求：归零后允许进入 PREP_SHUTDOWN。",
+"EcuM_SetWakeupEvent":"驱动/CanSM/收发器上报唤醒事件：ValidationTime>0 的源进入 pending 等待验证；=0 的源直接转 validated。",
+"EcuM_ValidateWakeupEvent":"确认唤醒有效：置 validated 位表、清 pending、通知 BswM（VALIDATED）；映射 ComM 通道时调 ComM_EcuM_WakeUpIndication。",
+"EcuM_CheckValidation":"callout：验证窗口内每周期调用，用户在此检查唤醒源是否真实有效（如检查 CAN 总线是否真有唤醒帧）。",
+"EcuM_StartWakeupSources":"callout：启动某唤醒源的验证过程（如打开收发器监听）。",
+"EcuM_StopWakeupSources":"callout：验证超时（expired）后停止该源的验证。",
+"EcuM_SelectShutdownTarget":"选择关机目标（SLEEP+睡眠模式 / OFF / RESET），存入 EcuM_CurrentShutdownTarget/Mode，供 PREP_SHUTDOWN 分叉使用。",
+"EcuM_ClearWakeupEvent":"清除唤醒事件位表（RUN→POST_RUN 时清 ALL，防止旧唤醒阻止关机）。",
+"EcuM_EnableWakeupSources":"callout：睡眠前使能本睡眠模式配置的唤醒源（硬件唤醒路径）。",
+"EcuM_DisableWakeupSources":"callout：唤醒恢复后关闭睡眠期使能的唤醒源。",
+"EcuM_McuSetMode":"callout：调 Mcu_SetMode 进入/退出低功耗模式；本工程实现里还负责 Can 控制器进 SLEEP、Spi_DeInit。Halt 模式下 CPU 停在此调用内，直到唤醒中断。",
+"EcuM_EnterSleep":"睡眠执行序列：使能唤醒源→锁调度(GetResource)→关中断→McuSetMode(睡眠)→Halt/Poll 等待→唤醒后 McuSetMode(Normal)→DriverRestartList→释放调度。",
+"EcuM_AL_DriverRestartList":"callout：唤醒后重新初始化睡眠期间掉电/去初始化的驱动。",
+"EcuM_GenerateRamHash":"callout：睡前生成 RAM 校验哈希，唤醒后用于检测 RAM 是否被破坏。",
+"EcuM_CheckRamHash":"callout：唤醒后校验 RAM 哈希；失败调 EcuM_ErrorHook。",
+"NvM_WriteAll":"触发全量 NvM 写块（掉电前保存数据）；GO_SLEEP/OFF 前等待其完成。",
+"NvM_CancelWriteAll":"取消正在进行的全量写（睡眠前突然来了唤醒，需要尽快回 RUN）。",
+"Dem_Shutdown":"关断 Dem（停止故障存储），PREP_SHUTDOWN / WAKEUP_WAKESLEEP 时调用。",
+"Dem_Init":"唤醒确认回 RUN 前重新初始化 Dem。",
+"ComM_CommunicationAllowed":"BswM/EcuM 告知 ComM 是否允许通信：RUN 进入置 TRUE，退出 RUN 置 FALSE。",
+"ComM_EcuM_WakeUpIndication":"EcuM 把已验证的通道唤醒通知 ComM，触发 ComM 请求 FULL_COM。",
+"BswM_EcuM_CurrentState":"EcuM 向 BswM 上报当前状态（BswM 规则的条件输入）。",
+"BswM_EcuM_CurrentWakeup":"EcuM 向 BswM 上报唤醒源状态（ENABLED/PENDING/VALIDATED/EXPIRED）。",
+"Rte_Switch":"RTE 模式切换接口：把 EcuM 模式（RUN/POST_RUN/SLEEP/SHUTDOWN…）通知给订阅的 SWC。",
+"EcuM_GoDown":"OffPreOS 执行：OnGoOffOne→BswM_Deinit→SchM_Deinit→（OFF 目标且仍有唤醒则改判 RESET）→EcuM_ShutdownOS。",
+"BswM_Deinit":"去初始化 BswM（OffPreOS 核心动作）。",
+"SchM_Deinit":"去初始化 BSW 调度器。",
+"EcuM_ShutdownOS":"callout：调 ShutdownOS 关闭 OS；OS 关闭钩子中进入 EcuM_Shutdown。",
+"EcuM_Shutdown":"OffPostOS 序列：设 GO_OFF_TWO、OnGoOffTwo、保存 LastShutdownTarget，按目标调 EcuM_AL_Reset 或 EcuM_AL_SwitchOff。",
+"EcuM_AL_Reset":"callout：执行复位（用户实现，通常 Mcu_PerformReset）；RESET 目标终点，随后硬件重启回 STARTUP。",
+"EcuM_AL_SwitchOff":"callout：执行断电动作（用户实现，如控制电源保持引脚）；OFF 目标终点。",
+"EcuM_ErrorHook":"callout：严重错误（RAM 校验失败、配置不一致等）的用户处理入口。"
+};
+var S={ONE:"STARTUP_ONE",TWO:"STARTUP_TWO",RUN:"RUN",POST:"POST_RUN",WV:"WAKEUP_VALIDATION",WR:"WAKEUP_REACTION",WS:"WAKEUP_WAKESLEEP",PREP:"PREP_SHUTDOWN",GS:"GO_SLEEP",SLP:"SLEEP",OFF1:"GO_OFF_ONE",OFF2:"GO_OFF_TWO",RST:"RESET",OFF:"OFF"};
+var st="OFF",started=false,runReq=1,postReq=1,validated=0,pending=0,target="SLEEP_HALT";
+var selfT=0,selfMax=5,nvmT=0,nvmMax=4,valT=0,valMax=5,nvmReq=false;
+var logEl=document.getElementById("log"),funcsEl=document.getElementById("funcs");
+function log(m){var d=document.createElement("div");d.innerHTML='<span class="t">['+new Date().toLocaleTimeString()+']</span> '+m;logEl.prepend(d);while(logEl.children.length>80)logEl.lastChild.remove();}
+var REF={"EcuM_Init":"ecu-startup","EcuM_AL_DriverInitZero":"ecu-startup","EcuM_AL_DriverInitOne":"ecu-startup","EcuM_StartOS":"ecu-startup","EcuM_StartupTwo":"ecu-startup","EcuM_MainFunction":"ecu-phase","EcuM_Statemachine":"ecu-phase","EcuM_ActEnterRun":"ecu-run","EcuM_OnEnterRun":"ecu-run","EcuM_OnExitRun":"ecu-run","EcuM_RequestRUN":"ecu-run","EcuM_ReleaseRUN":"ecu-run","EcuM_RequestPOST_RUN":"ecu-run","EcuM_ReleasePOST_RUN":"ecu-run","EcuM_ClearWakeupEvent":"ecu-run","EcuM_SetWakeupEvent":"ecu-wakeup","EcuM_ValidateWakeupEvent":"ecu-wakeup","EcuM_CheckValidation":"ecu-wakeup-val","EcuM_StartWakeupSources":"ecu-wakeup-val","EcuM_StopWakeupSources":"ecu-wakeup-val","BswM_EcuM_CurrentWakeup":"ecu-wakeup","ComM_EcuM_WakeUpIndication":"ecu-wakeup","EcuM_SelectShutdownTarget":"ecu-shutdown","EcuM_GoDown":"ecu-shutdown","EcuM_Shutdown":"ecu-shutdown","EcuM_ShutdownOS":"ecu-shutdown","EcuM_AL_Reset":"ecu-shutdown","EcuM_AL_SwitchOff":"ecu-shutdown","Dem_Shutdown":"ecu-shutdown","EcuM_OnGoOffOne":"ecu-shutdown","EcuM_OnGoOffTwo":"ecu-shutdown","EcuM_OnPrepShutdown":"ecu-shutdown","EcuM_EnableWakeupSources":"ecu-sleep","EcuM_DisableWakeupSources":"ecu-sleep","EcuM_EnterSleep":"ecu-sleep","EcuM_McuSetMode":"ecu-sleep","EcuM_GenerateRamHash":"ecu-sleep","EcuM_CheckRamHash":"ecu-sleep","NvM_WriteAll":"ecu-sleep","NvM_CancelWriteAll":"ecu-sleep","EcuM_AL_DriverRestartList":"ecu-sleep","EcuM_OnGoSleep":"ecu-sleep","EcuM_OnExitPostRun":"ecu-sleep","BswM_EcuM_CurrentState":"ecu-run","Rte_Switch":"ecu-phase","EcuM_ErrorHook":"ecu-phase"};
+var REFNAME={"ecu-phase":"ECU 状态总览","ecu-startup":"STARTUP 启动","ecu-run":"RUN/POST_RUN 仲裁","ecu-shutdown":"SHUTDOWN 下电","ecu-sleep":"SLEEP 睡眠","ecu-wakeup":"唤醒源状态","ecu-wakeup-val":"唤醒校验协议","ecu-alarm":"Alarm Clock"};
+var STREF={OFF:"ecu-shutdown",OFF1:"ecu-shutdown",OFF2:"ecu-shutdown",RST:"ecu-shutdown",ONE:"ecu-startup",TWO:"ecu-startup",RUN:"ecu-run",POST:"ecu-run",WV:"ecu-wakeup",WR:"ecu-wakeup",WS:"ecu-wakeup",PREP:"ecu-shutdown",GS:"ecu-sleep",SLP:"ecu-sleep"};
+function refAnchors(names){
+  var a=[];(names||[]).forEach(function(n){if(REF[n])a.push(REF[n]);});
+  if(!a.length&&STREF[st])a.push(STREF[st]);
+  var out=[],seen={};a.forEach(function(x){if(x&&!seen[x]&&out.length<4){seen[x]=1;out.push(x);}});
+  return out;
+}
+function refsHtml(anchors){
+  if(!anchors.length)return "";
+  var h='<div class="refs"><b>配套学习笔记（新标签页打开对应章节，内含标准配图）</b><br>';
+  anchors.forEach(function(a){h+='<a target="_blank" rel="noopener" href="/posts/ecum-handbook/#'+(a==="ecu-wakeup-val"?"ecu-wakeup":a)+'">'+(REFNAME[a]||a)+'</a>';});
+  return h+'</div>';
+}
+function showFuncs(names,title){var h="<b>"+title+"</b>";names.forEach(function(n){h+='<div class="fn"><b>'+n+'</b><br>'+(FUNC[n]||"（见标准对应章节）")+'</div>';});h+=refsHtml(refAnchors(names));funcsEl.innerHTML=h;}
+function fire(id){var e=document.getElementById(id);if(!e)return;e.classList.add("fire");setTimeout(function(){e.classList.remove("fire");},1400);}
+function go(to,edge,funcs,why){fire(edge);log("跳转：<b>"+S[st]+" → "+S[to]+"</b>（"+why+"）");st=to;
+  if(to==="RUN"){selfT=selfMax;}
+  if(to==="GS"){nvmT=nvmReq?nvmMax:0;}
+  if(to==="WV"){valT=pending>0?valMax:0;}
+  if(to==="OFF1"){nvmT=nvmReq?3:0;}
+  showFuncs(funcs,S[to]+" 进入 / 跳转涉及函数");paint();}
+function nextHint(){
+  switch(st){
+    case "OFF":return "点左侧 <b>EcuM_Init()</b> 开始上电。";
+    case "ONE":return "点 <b>EcuM_StartupTwo()</b>（OS 启动后由 InitTask 调用）。";
+    case "TWO":return "点 <b>MainFunction</b>：有 validated 唤醒进 RUN，否则进唤醒验证。";
+    case "RUN":
+      if(runReq>0)return "先点 <b>EcuM_ReleaseRUN</b>（当前 RUN 请求计数 "+runReq+"），把计数降到 0。";
+      if(selfT>0)return "请求已释放，再连续点 <b>MainFunction</b> "+selfT+" 次，自保持倒计时到 0 才会进 POST_RUN。";
+      return "点 <b>MainFunction</b> → POST_RUN。";
+    case "POST":
+      if(postReq>0)return "先点 <b>EcuM_ReleasePOST_RUN</b>（当前计数 "+postReq+"），再点 MainFunction。";
+      return "点 <b>MainFunction</b> → PREP_SHUTDOWN。";
+    case "PREP":return "点 <b>MainFunction</b>：target=SLEEP 进 GO_SLEEP，否则进 GO_OFF_ONE。";
+    case "GS":return nvmT>0?"点 <b>MainFunction</b> 等 NvM_WriteAll 写完（剩 "+nvmT+" 步）。":"点 <b>MainFunction</b> → SLEEP。";
+    case "SLP":return "先点 <b>EcuM_SetWakeupEvent</b> 模拟唤醒，再点 MainFunction → 唤醒验证。";
+    case "WV":return pending>0?"点 <b>EcuM_ValidateWakeupEvent</b> 确认唤醒，再点 MainFunction。":"点 <b>MainFunction</b> → WAKEUP_REACTION。";
+    case "WR":return "点 <b>MainFunction</b>：validated>0 回 RUN，否则去 WAKESLEEP。";
+    case "WS":return "点 <b>MainFunction</b> → "+(target.indexOf("SLEEP")===0?"GO_SLEEP":"GO_OFF_ONE")+"。";
+    case "OFF1":return nvmT>0?"点 <b>MainFunction</b> 等 NvM 写完（剩 "+nvmT+" 步）。":"点 <b>MainFunction</b> → GO_OFF_TWO。";
+    case "OFF2":return "点 <b>MainFunction</b> → "+(target==="RESET"?"RESET（复位）":"OFF（断电）")+"。";
+    case "RST":return "点 <b>MainFunction</b> 模拟硬件复位回 STARTUP_ONE。";
+  }
+  return "";
+}
+function paint(){
+  Object.keys(S).forEach(function(k){document.getElementById("s"+k).classList.toggle("active",k===st);});
+  document.getElementById("cond").innerHTML=
+    "当前：<b>"+S[st]+"</b><br>RUN 请求计数："+runReq+"　POST_RUN 请求计数："+postReq+
+    "<br>validated 唤醒："+validated+"　pending 唤醒："+pending+
+    "<br>关机目标："+target+(nvmReq?"<br>NvM_WriteAll：待执行":"");
+  document.getElementById("hint").innerHTML="下一步："+nextHint();
+  document.getElementById("selfTxt").textContent=selfT;
+  document.getElementById("nvmTxt").textContent=nvmT;
+  document.getElementById("valTxt").textContent=valT;
+  document.getElementById("tbSelf").firstElementChild.style.width=(selfT>0?100*selfT/selfMax:0)+"%";
+  document.getElementById("tbNvm").firstElementChild.style.width=(nvmT>0?100*nvmT/nvmMax:0)+"%";
+  document.getElementById("tbVal").firstElementChild.style.width=(valT>0?100*valT/valMax:0)+"%";
+  document.getElementById("bInit").disabled=started;
+  document.getElementById("bTwo").disabled=(st!=="ONE");
+  document.getElementById("bMain").disabled=!started||st==="OFF";
+}
+function step(){
+  if(!started||st==="OFF")return;
+  switch(st){
+    case "ONE": log("MainFunction：等待 OS 启动后调用 EcuM_StartupTwo");break;
+    case "TWO":
+      if(validated>0)go("RUN","e_two_run",["EcuM_ActEnterRun","EcuM_OnEnterRun","ComM_CommunicationAllowed","BswM_EcuM_CurrentState","Rte_Switch"],"存在已验证唤醒");
+      else go("WV","e_two_wv",["BswM_EcuM_CurrentState","Rte_Switch"],"无已验证唤醒，进入唤醒验证");
+      break;
+    case "RUN":
+      if(selfT>0)selfT--;
+      if(runReq===0&&selfT===0&&pending===0){validated=0;go("POST","e_run_post",["EcuM_ClearWakeupEvent","ComM_CommunicationAllowed","EcuM_OnExitRun","BswM_EcuM_CurrentState","Rte_Switch"],"RUN 请求=0 且自保持到期");}
+      else log("MainFunction：保持 RUN（请求="+runReq+"，自保持="+selfT+"）");
+      break;
+    case "POST":
+      if(validated>0||runReq>0)go("RUN","e_post_run",["EcuM_ActEnterRun","EcuM_OnEnterRun","ComM_CommunicationAllowed","Rte_Switch"],"新的 RUN 请求或已验证唤醒");
+      else if(postReq===0){nvmReq=true;go("PREP","e_post_prep",["EcuM_OnExitPostRun","BswM_EcuM_CurrentState"],"POST_RUN 请求=0，标记 NvM_WriteAll 待执行");}
+      else log("MainFunction：保持 POST_RUN（收尾请求="+postReq+"）");
+      break;
+    case "PREP":
+      if(target.indexOf("SLEEP")===0)go("GS","e_prep_gs",["EcuM_OnPrepShutdown","Dem_Shutdown","EcuM_OnGoSleep","BswM_EcuM_CurrentState","Rte_Switch"],"target=SLEEP");
+      else go("OFF1","e_prep_off1",["EcuM_OnPrepShutdown","Dem_Shutdown","EcuM_OnGoOffOne","BswM_EcuM_CurrentState","Rte_Switch"],"target=OFF/RESET");
+      break;
+    case "GS":
+      if(pending>0||validated>0)go("WV","e_gs_wv",["NvM_CancelWriteAll","BswM_EcuM_CurrentState"],"入睡前出现唤醒，取消 WriteAll");
+      else if(nvmT>0){nvmT--;log("MainFunction：等待 NvM_WriteAll 完成（剩 "+nvmT+"）");if(nvmT===0)go("SLP","e_gs_slp",["EcuM_EnterSleep","EcuM_EnableWakeupSources","BswM_EcuM_CurrentWakeup","EcuM_McuSetMode","EcuM_GenerateRamHash"],"WriteAll 完成，进入低功耗");}
+      else go("SLP","e_gs_slp",["EcuM_EnterSleep","EcuM_EnableWakeupSources","BswM_EcuM_CurrentWakeup","EcuM_McuSetMode","EcuM_GenerateRamHash"],"无需 WriteAll，直接进入低功耗");
+      break;
+    case "SLP":
+      if(pending>0||validated>0)go("WV","e_slp_wv",["EcuM_McuSetMode","EcuM_AL_DriverRestartList","EcuM_CheckRamHash","EcuM_DisableWakeupSources","BswM_EcuM_CurrentWakeup"],"睡眠中被唤醒（WakeupRestart 序列）");
+      else log("MainFunction：睡眠中（"+(target==="SLEEP_POLL"?"Poll 循环调 EcuM_CheckWakeup":"Halt，CPU 停在 Mcu_SetMode 内")+"），等待唤醒事件");
+      break;
+    case "WV":
+      if(valT>0){valT--;
+        if(valT===0&&pending>0){pending=0;log("验证超时：源标记 expired（EcuM_StopWakeupSources / BswM_EcuM_CurrentWakeup(EXPIRED)）");showFuncs(["EcuM_CheckValidation","EcuM_StopWakeupSources","BswM_EcuM_CurrentWakeup"],"唤醒验证超时");}}
+      if(validated>0||pending===0)go("WR","e_wv_wr",["EcuM_OnWakeupReaction","BswM_EcuM_CurrentState"],"validated 出现或 pending 全部结束");
+      else log("MainFunction：验证窗口倒计时（剩 "+valT+"），周期调 EcuM_CheckValidation");
+      break;
+    case "WR":
+      if(validated>0)go("RUN","e_wr_run",["EcuM_DisableWakeupSources","Dem_Init","EcuM_ActEnterRun","BswM_EcuM_CurrentWakeup"],"唤醒确认有效，回 RUN");
+      else go("WS","e_wr_ws",["Rte_Switch","Dem_Shutdown","BswM_EcuM_CurrentState"],"无有效唤醒，准备再次关断");
+      break;
+    case "WS":
+      nvmReq=true;
+      if(target.indexOf("SLEEP")===0)go("GS","e_ws_gs",["EcuM_OnGoSleep","BswM_EcuM_CurrentState","Rte_Switch"],"target=SLEEP，再次入睡");
+      else go("OFF1","e_ws_off1",["EcuM_OnGoOffOne","BswM_EcuM_CurrentState","Rte_Switch"],"target=OFF/RESET");
+      break;
+    case "OFF1":
+      if(nvmT>0){nvmT--;log("MainFunction：OffPreOS 等待 NvM_WriteAll（剩 "+nvmT+"）");break;}
+      go("OFF2","e_off1_off2",["EcuM_GoDown","EcuM_OnGoOffOne","BswM_Deinit","SchM_Deinit","EcuM_ShutdownOS","EcuM_Shutdown","EcuM_OnGoOffTwo"],"GoDown→ShutdownOS→EcuM_Shutdown（OffPreOS+OffPostOS）");
+      break;
+    case "OFF2":
+      if(target==="RESET")go("RST","e_off2_rst",["EcuM_AL_Reset"],"执行复位 callout");
+      else go("OFF","e_off2_off",["EcuM_AL_SwitchOff"],"执行断电 callout");
+      break;
+    case "RST":
+      started=false;go("ONE","e_rst_one",["EcuM_Init","EcuM_AL_DriverInitZero","EcuM_AL_DriverInitOne","EcuM_StartOS"],"硬件复位后重新执行 EcuM_Init");started=true;
+      break;
+  }
+  paint();
+}
+var EV={
+  init:function(){if(started)return;started=true;st="ONE";runReq=1;postReq=1;validated=1;pending=0;nvmReq=false;
+    log("<b>EcuM_Init()</b>：StartPreOS（DriverInitZero/One），复位原因映射为 validated 唤醒，StartOS");
+    showFuncs(["EcuM_Init","EcuM_AL_DriverInitZero","EcuM_AL_DriverInitOne","EcuM_StartOS"],"EcuM_Init 启动序列");fire("e_rst_one");paint();},
+  two:function(){if(st!=="ONE")return;go("TWO","e_one_two",["EcuM_StartupTwo","BswM_EcuM_CurrentWakeup"],"OS InitTask 调用 StartupTwo（SchM/BswM 初始化）");},
+  main:step,
+  reqRun:function(){runReq++;log("EcuM_RequestRUN：RUN 请求计数="+runReq);showFuncs(["EcuM_RequestRUN"],"EcuM_RequestRUN");paint();},
+  relRun:function(){if(runReq>0)runReq--;log("EcuM_ReleaseRUN：RUN 请求计数="+runReq);showFuncs(["EcuM_ReleaseRUN"],"EcuM_ReleaseRUN");paint();},
+  reqPost:function(){postReq++;log("EcuM_RequestPOST_RUN：POST_RUN 请求计数="+postReq);showFuncs(["EcuM_RequestPOST_RUN"],"EcuM_RequestPOST_RUN");paint();},
+  relPost:function(){if(postReq>0)postReq--;log("EcuM_ReleasePOST_RUN：POST_RUN 请求计数="+postReq);showFuncs(["EcuM_ReleasePOST_RUN"],"EcuM_ReleasePOST_RUN");paint();},
+  setwk:function(){pending++;log("EcuM_SetWakeupEvent：pending+1（ValidationTime>0 需验证）"+(st==="SLP"?"，睡眠中来唤醒！":""));showFuncs(["EcuM_SetWakeupEvent","BswM_EcuM_CurrentWakeup"],"EcuM_SetWakeupEvent");paint();},
+  valwk:function(){if(pending>0)pending--;validated++;log("EcuM_ValidateWakeupEvent：validated+1，通知 BswM/ComM");showFuncs(["EcuM_ValidateWakeupEvent","BswM_EcuM_CurrentWakeup","ComM_EcuM_WakeUpIndication"],"EcuM_ValidateWakeupEvent");paint();},
+  reset:function(){st="OFF";started=false;runReq=1;postReq=1;validated=0;pending=0;selfT=nvmT=valT=0;nvmReq=false;log("复位演示到 OFF");paint();}
+};
+document.querySelectorAll("button.ev").forEach(function(b){b.addEventListener("click",function(){EV[b.dataset.ev]();});});
+document.querySelectorAll("input[name=tg]").forEach(function(r){r.addEventListener("change",function(){target=r.value;log("EcuM_SelectShutdownTarget："+target);showFuncs(["EcuM_SelectShutdownTarget"],"EcuM_SelectShutdownTarget");paint();});});
+document.getElementById("auto").addEventListener("change",function(e){if(e.target.checked){window._tm=setInterval(step,1200);}else{clearInterval(window._tm);}});
+var EDGE={
+ e_one_two:{t:"STARTUP_ONE → STARTUP_TWO",f:["EcuM_StartOS","EcuM_StartupTwo"]},
+ e_two_run:{t:"STARTUP_TWO → RUN（有 validated 唤醒）",f:["EcuM_ActEnterRun","EcuM_OnEnterRun","ComM_CommunicationAllowed","BswM_EcuM_CurrentState","Rte_Switch"]},
+ e_two_wv:{t:"STARTUP_TWO → WAKEUP_VALIDATION（无唤醒）",f:["BswM_EcuM_CurrentState","Rte_Switch"]},
+ e_run_post:{t:"RUN → POST_RUN（请求=0 且自保持到期）",f:["EcuM_ClearWakeupEvent","ComM_CommunicationAllowed","EcuM_OnExitRun","Rte_Switch"]},
+ e_post_run:{t:"POST_RUN → RUN（新请求/唤醒）",f:["EcuM_ActEnterRun","ComM_CommunicationAllowed"]},
+ e_post_prep:{t:"POST_RUN → PREP_SHUTDOWN（收尾请求=0）",f:["EcuM_OnExitPostRun","BswM_EcuM_CurrentState"]},
+ e_wv_wr:{t:"WAKEUP_VALIDATION → WAKEUP_REACTION",f:["EcuM_OnWakeupReaction","EcuM_CheckValidation","EcuM_StopWakeupSources"]},
+ e_wr_run:{t:"WAKEUP_REACTION → RUN（唤醒有效）",f:["EcuM_DisableWakeupSources","Dem_Init","EcuM_ActEnterRun"]},
+ e_wr_ws:{t:"WAKEUP_REACTION → WAKEUP_WAKESLEEP（全部 expired）",f:["Rte_Switch","Dem_Shutdown"]},
+ e_ws_gs:{t:"WAKEUP_WAKESLEEP → GO_SLEEP（target=SLEEP）",f:["EcuM_OnGoSleep","Rte_Switch"]},
+ e_ws_off1:{t:"WAKEUP_WAKESLEEP → GO_OFF_ONE（target=OFF/RESET）",f:["EcuM_OnGoOffOne","Rte_Switch"]},
+ e_prep_gs:{t:"PREP_SHUTDOWN → GO_SLEEP",f:["EcuM_OnPrepShutdown","Dem_Shutdown","EcuM_OnGoSleep"]},
+ e_prep_off1:{t:"PREP_SHUTDOWN → GO_OFF_ONE",f:["EcuM_OnPrepShutdown","Dem_Shutdown","EcuM_OnGoOffOne"]},
+ e_gs_slp:{t:"GO_SLEEP → SLEEP（NvM 完成）",f:["EcuM_EnterSleep","EcuM_EnableWakeupSources","EcuM_McuSetMode","EcuM_GenerateRamHash","NvM_WriteAll"]},
+ e_gs_wv:{t:"GO_SLEEP → WAKEUP_VALIDATION（入睡前有唤醒）",f:["NvM_CancelWriteAll"]},
+ e_slp_wv:{t:"SLEEP → WAKEUP_VALIDATION（WakeupRestart）",f:["EcuM_McuSetMode","EcuM_AL_DriverRestartList","EcuM_CheckRamHash","EcuM_DisableWakeupSources"]},
+ e_off1_off2:{t:"GO_OFF_ONE → GO_OFF_TWO（OffPreOS→OffPostOS）",f:["EcuM_GoDown","BswM_Deinit","SchM_Deinit","EcuM_ShutdownOS","EcuM_Shutdown","EcuM_OnGoOffTwo"]},
+ e_off2_rst:{t:"GO_OFF_TWO → RESET",f:["EcuM_AL_Reset"]},
+ e_off2_off:{t:"GO_OFF_TWO → OFF",f:["EcuM_AL_SwitchOff"]},
+ e_rst_one:{t:"RESET → STARTUP_ONE（硬件重启）",f:["EcuM_Init"]}
+};
+Object.keys(EDGE).forEach(function(id){document.getElementById(id).addEventListener("click",function(){showFuncs(EDGE[id].f,EDGE[id].t);});});
+var STATE={
+ ONE:{t:"STARTUP_ONE（StartPreOS）",f:["EcuM_Init","EcuM_AL_DriverInitZero","EcuM_AL_DriverInitOne","EcuM_StartOS"]},
+ TWO:{t:"STARTUP_TWO（StartPostOS）",f:["EcuM_StartupTwo","BswM_EcuM_CurrentWakeup"]},
+ RUN:{t:"RUN：应用运行，通信允许",f:["EcuM_ActEnterRun","EcuM_OnEnterRun","ComM_CommunicationAllowed","EcuM_RequestRUN","EcuM_ReleaseRUN"]},
+ POST:{t:"POST_RUN：下电前收尾窗口",f:["EcuM_OnExitRun","EcuM_RequestPOST_RUN","EcuM_ReleasePOST_RUN"]},
+ WV:{t:"WAKEUP_VALIDATION：验证唤醒真实性",f:["EcuM_CheckValidation","EcuM_StartWakeupSources","EcuM_StopWakeupSources","EcuM_ValidateWakeupEvent"]},
+ WR:{t:"WAKEUP_REACTION：决定回 RUN 或再睡",f:["EcuM_OnWakeupReaction","Dem_Init","Dem_Shutdown"]},
+ WS:{t:"WAKEUP_WAKESLEEP：验证失败后再关断",f:["Rte_Switch","EcuM_OnGoSleep","EcuM_OnGoOffOne"]},
+ PREP:{t:"PREP_SHUTDOWN：关断准备",f:["EcuM_OnPrepShutdown","Dem_Shutdown","EcuM_SelectShutdownTarget"]},
+ GS:{t:"GO_SLEEP：写 NvM、使能唤醒源",f:["NvM_WriteAll","NvM_CancelWriteAll","EcuM_EnableWakeupSources","EcuM_OnGoSleep"]},
+ SLP:{t:"SLEEP：Halt/Poll 低功耗",f:["EcuM_EnterSleep","EcuM_McuSetMode","EcuM_GenerateRamHash","EcuM_CheckRamHash"]},
+ OFF1:{t:"GO_OFF_ONE（OffPreOS）",f:["EcuM_GoDown","EcuM_OnGoOffOne","BswM_Deinit","SchM_Deinit","EcuM_ShutdownOS"]},
+ OFF2:{t:"GO_OFF_TWO（OffPostOS）",f:["EcuM_Shutdown","EcuM_OnGoOffTwo","EcuM_AL_Reset","EcuM_AL_SwitchOff"]},
+ RST:{t:"RESET：复位终点",f:["EcuM_AL_Reset"]},
+ OFF:{t:"OFF：断电终点",f:["EcuM_AL_SwitchOff"]}
+};
+Object.keys(STATE).forEach(function(k){document.getElementById("s"+k).addEventListener("click",function(){showFuncs(STATE[k].f,STATE[k].t);});});
+log("演示就绪：初始 OFF。点击 EcuM_Init 开始上电启动。");
+paint();
+</script>
+
+<script>
+document.querySelectorAll(".state,.edge").forEach(function(el){
+  el.setAttribute("tabindex","0");el.setAttribute("role","button");
+  el.setAttribute("aria-label",el.textContent.trim()||("查看状态跳转 "+el.id));
+  el.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();el.dispatchEvent(new MouseEvent("click",{bubbles:true}));}});
+});
+</script>
+</body>
+</html>

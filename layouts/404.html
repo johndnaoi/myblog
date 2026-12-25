@@ -1,0 +1,3 @@
+{{ define "main" }}
+<div class="container not-found"><span class="section-index">404 / SIGNAL NOT FOUND</span><div class="error-code">0x404</div><h1>这条信号，暂时没有响应。</h1><p>页面可能已移动，不妨换一条路径继续探索。</p><div class="hero-actions"><a class="button button-primary" href="{{ "" | relURL }}">返回首页 {{ partial "notebook/icon.html" "arrow" }}</a><a class="button button-outline" href="{{ "search/" | relURL }}">搜索笔记</a></div></div>
+{{ end }}

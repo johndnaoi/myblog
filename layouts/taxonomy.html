@@ -1,0 +1,3 @@
+{{ define "main" }}
+<div class="container archive-page"><div class="page-heading"><a class="breadcrumb" href="{{ "" | relURL }}">首页 /</a><span class="section-index">EXPLORE BY TOPIC</span><h1>{{ if eq .Data.Plural "tags" }}标签索引{{ else }}专题分类{{ end }}</h1><p>知识不止有一种顺序，从感兴趣的关键词开始。</p></div><div class="terms-grid">{{ range .Data.Terms.Alphabetical }}<a class="term-card" href="{{ .Page.RelPermalink }}"><span>#</span><h2>{{ .Page.Title }}</h2><small>{{ .Count }} 篇笔记</small>{{ partial "notebook/icon.html" "arrow" }}</a>{{ end }}</div></div>
+{{ end }}

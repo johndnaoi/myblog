@@ -1,0 +1,14 @@
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title">{{ partial "notebook/icon.html" "search" }} 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索">{{ partial "notebook/icon.html" "close" }}</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览">{{ partial "notebook/icon.html" "close" }}</button>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>

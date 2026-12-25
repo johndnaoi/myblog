@@ -1,0 +1,24 @@
+<header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="{{ "" | relURL }}" aria-label="{{ site.Title }}，首页">
+      <span class="brand-mark">{{ partial "notebook/icon.html" "code" }}</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="{{ "" | relURL }}" {{ if .IsHome }}aria-current="page"{{ end }}>首页</a>
+      <a href="{{ "posts/" | relURL }}" {{ if eq .Section "posts" }}aria-current="page"{{ end }}>文章</a>
+      <a href="{{ "lab/" | relURL }}" {{ if eq .Layout "lab" }}aria-current="page"{{ end }}>交互实验室<span class="nav-dot"></span></a>
+      <a href="{{ "about/" | relURL }}" {{ if eq .RelPermalink "/about/" }}aria-current="page"{{ end }}>关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="{{ "search/" | relURL }}" data-open-search aria-label="搜索文章">{{ partial "notebook/icon.html" "search" }}<span>搜索笔记</span><kbd>Ctrl K</kbd></a>
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题">{{ partial "notebook/icon.html" "sun" }}{{ partial "notebook/icon.html" "moon" }}</button>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单">{{ partial "notebook/icon.html" "menu" }}</summary>
+        <nav aria-label="移动端导航">
+          <a href="{{ "" | relURL }}">首页</a><a href="{{ "posts/" | relURL }}">全部文章</a><a href="{{ "lab/" | relURL }}">交互实验室</a><a href="{{ "about/" | relURL }}">关于我</a><a href="{{ "tags/" | relURL }}">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

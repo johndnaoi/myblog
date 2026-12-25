@@ -1,244 +1,30 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Posts | 车载软件工程师笔记</title>
-<meta name="description" content="Posts - 车载软件工程师笔记">
-<meta name="author" content="YuSheng Song">
-<link rel="canonical" href="http://localhost:1313/posts/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.6f40f2b4b533ca30cd215f9e5cbaa387e82a04edb454899cc6696ce3147885d8.css" integrity="sha256-b0DytLUzyjDNIV&#43;eXLqjh&#43;gqBO20VImcxmls4xR4hdg=" rel="preload stylesheet" as="style">
-<link rel="icon" href="http://localhost:1313/favicon.ico">
-<link rel="icon" type="image/png" sizes="16x16" href="http://localhost:1313/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="http://localhost:1313/favicon-32x32.png">
-<link rel="apple-touch-icon" href="http://localhost:1313/apple-touch-icon.png">
-<meta name="theme-color" content="#2e2e33">
-<link rel="alternate" type="application/rss+xml" href="http://localhost:1313/posts/index.xml" title="rss">
-<link rel="alternate" hreflang="en" href="http://localhost:1313/posts/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script>
-</head>
-<body class="list" id="top">
-    <header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            <a href="http://localhost:1313/" accesskey="h" title="车载软件工程师笔记 (Alt + H)">车载软件工程师笔记</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu" class="menu">
-            <li>
-                <a href="http://localhost:1313/posts/" title="文章">
-                    <span class="active">文章</span>
-                </a>
-            </li>
-            <li>
-                <a href="http://localhost:1313/about/" title="关于">
-                    <span>关于</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main"> 
-<header class="page-header"><nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
-            <a href="/">Home</a>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
-        <polyline points="9 18 15 12 9 6"></polyline>
-    </svg>
-</nav>
-  <h1>
-    Posts
-  </h1>
-</header>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">Autosar Intro
-      <span class="entry-hint" title="Draft">
-        <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" fill="currentColor">
-          <path
-            d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
-        </svg>
-      </span>
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p></p>
-  </div>
-  <footer class="entry-footer">
-
-<span title='2026-12-25T19:42:20+08:00'>December 25, 2026</span>&nbsp;·&nbsp;<span>0 min</span>&nbsp;·&nbsp;<span>YuSheng Song</span></footer>
-  <a class="entry-link" aria-label="post link to Autosar Intro" href="http://localhost:1313/posts/autosar-intro/"></a>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/">车载软件工程师笔记</a></span> · 
-
-    
-    
-    <span>
-        Powered by
-        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
-        <polyline points="17 11 12 6 7 11"></polyline>
-        <polyline points="17 18 12 13 7 18"></polyline>
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        
-        let menuScrollTimeout;
-        menu.addEventListener("scroll", function () {
-            clearTimeout(menuScrollTimeout);
-            menuScrollTimeout = setTimeout(function () {
-                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-            }, 150);
-        }, { passive: true });
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            var id = this.getAttribute("href").substr(1);
-            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
-            
-            if (!target) {
-                return;
-            }
-            e.preventDefault();
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                target.scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                target.scrollIntoView();
-            }
-            
-            
-            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
-                target.setAttribute("tabindex", "-1");
-            }
-            target.focus({ preventScroll: true });
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var toplink = document.getElementById("top-link");
-    var scrollTicking = false;
-    
-    window.addEventListener("scroll", function () {
-        if (scrollTicking) {
-            return;
-        }
-        scrollTicking = true;
-        requestAnimationFrame(function () {
-            const scrollThreshold = window.innerHeight;
-            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
-            toplink.classList.toggle("hidden", !shown);
-            scrollTicking = false;
-        });
-    }, { passive: true });
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=zh-CN data-theme=dark><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><script>document.documentElement.classList.add("js");try{const e=localStorage.getItem("notebook-theme");(e==="light"||e==="dark")&&(document.documentElement.dataset.theme=e)}catch{}</script><title>文章与学习笔记 · 车载软件工程师笔记</title><meta name=description content="以 AUTOSAR ECU 状态管理为起点，从架构分工、启动运行、低功耗到唤醒验证，逐层拆解工程细节。"><meta name=author content="YuSheng Song"><meta name=theme-color content="#10191f"><link rel=canonical href=https://myblog.356018.xyz/posts/><meta property="og:title" content="文章与学习笔记"><meta property="og:description" content="以 AUTOSAR ECU 状态管理为起点，从架构分工、启动运行、低功耗到唤醒验证，逐层拆解工程细节。"><meta property="og:type" content="website"><meta property="og:url" content="https://myblog.356018.xyz/posts/"><meta property="og:image" content="https://myblog.356018.xyz/images/social-card.svg"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=alternate type=application/rss+xml title=车载软件工程师笔记 href=/index.xml><link rel=stylesheet href=/css/notebook.min.e47c236e352549bd0fd19cd75ed6e395d0121eede976dab9bc1341fc2dc773e8.css integrity="sha256-5HwjbjUlSb0P0ZzXXtbjldASHu3pdtq5vBNB/C3Hc+g="><script defer src=/js/notebook.min.95eb8dd6a8d19de6b9ff0ce8c308f473836e34ac0b722689df67fa133a2a2761.js integrity="sha256-leuN1qjRnea5/wzowwj0c4NuNKwLciaJ32f6EzoqJ2E="></script></head><body id=top data-search-index=/index.json class=is-inner><a class=skip-link href=#main>跳转到主要内容</a><div class=ambient aria-hidden=true></div><header class=site-header><div class="header-inner container"><a class=brand href=/ aria-label=车载软件工程师笔记，首页><span class=brand-mark><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M13 3l-2 18"/></svg>
+</span><span class=brand-name>车载软件工程师<span class=brand-light>笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span></a><nav class=desktop-nav aria-label=主导航><a href=/>首页</a>
+<a href=/posts/ aria-current=page>文章</a>
+<a href=/lab/>交互实验室<span class=nav-dot></span></a>
+<a href=/about/>关于</a></nav><div class=header-actions><a class=search-trigger href=/search/ data-open-search aria-label=搜索文章><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<span>搜索笔记</span><kbd>Ctrl K</kbd></a>
+<button class="icon-button theme-toggle js-only" type=button aria-label=切换明暗主题 title=切换明暗主题><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5.0 0111 3.5 8.5 8.5.0 1020.5 13z"/></svg></button><details class=mobile-menu><summary aria-label=打开导航菜单><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav aria-label=移动端导航><a href=/>首页</a><a href=/posts/>全部文章</a><a href=/lab/>交互实验室</a><a href=/about/>关于我</a><a href=/tags/>标签索引</a></nav></details></div></div></header><main id=main class=site-main><div class="container archive-page" data-filter-scope><div class=page-heading><a class=breadcrumb href=/>首页 /</a><span class=section-index>THE KNOWLEDGE BASE</span><h1>文章与学习笔记</h1><p>以 AUTOSAR ECU 状态管理为起点，从架构分工、启动运行、低功耗到唤醒验证，逐层拆解工程细节。</p></div><div class="filter-controls js-only" role=group aria-label=按主题筛选文章><button type=button class="filter-button active" data-filter=all aria-pressed=true>全部笔记 <span>5</span></button>
+<button type=button class=filter-button data-filter=architecture aria-pressed=false>架构原理</button>
+<button type=button class=filter-button data-filter=startup aria-pressed=false>启动与运行</button>
+<button type=button class=filter-button data-filter=sleep aria-pressed=false>低功耗</button>
+<button type=button class=filter-button data-filter=wakeup aria-pressed=false>唤醒机制</button>
+<button type=button class=filter-button data-filter=reference aria-pressed=false>完整手册</button></div><div class=archive-toolbar><span>5 篇笔记</span><a class=text-link href=/tags/>按标签浏览 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><p class=sr-only data-filter-status aria-live=polite></p><div class="notes-grid archive-grid"><article class=note-card data-note-card data-topic=architecture><div class=note-card-top><span class="topic-icon topic-architecture"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9zM3 14l9 5 9-5M3 18l9 5 9-5"/></svg>
+</span><span class=note-kicker>01 / ARCHITECTURE</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>BswM</span></div><h3><a href=/posts/ecum-architecture/>先分清职责：EcuM Flex 与 BswM 如何协作？</a></h3><p>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+3 分钟阅读</span></div></article><article class=note-card data-note-card data-topic=startup><div class=note-card-top><span class="topic-icon topic-startup"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M13 3l-2 18"/></svg>
+</span><span class=note-kicker>02 / STARTUP & RUN</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>启动流程</span></div><h3><a href=/posts/ecum-startup/>从上电到 RUN：沿着 EcuM 启动链路读代码</a></h3><p>以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+2 分钟阅读</span></div></article><article class=note-card data-note-card data-topic=sleep><div class=note-card-top><span class="topic-icon topic-sleep"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10M7 5a9 9 0 1010 0"/></svg>
+</span><span class=note-kicker>03 / SLEEP & SHUTDOWN</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>低功耗</span></div><h3><a href=/posts/ecum-sleep/>一次有序的休眠：NvM 等待、Halt 与 Poll</a></h3><p>从应用释放请求开始，梳理 BswM 的下电准备、NvM 写入等待，以及 EcuM 进入和退出低功耗的执行序列。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+3 分钟阅读</span></div></article><article class=note-card data-note-card data-topic=wakeup><div class=note-card-top><span class="topic-icon topic-wakeup"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+</span><span class=note-kicker>04 / WAKEUP VALIDATION</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>唤醒验证</span></div><h3><a href=/posts/ecum-wakeup/>唤醒不等于有效：读懂三张位表与验证窗口</a></h3><p>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+3 分钟阅读</span></div></article><article class=note-card data-note-card data-topic=reference><div class=note-card-top><span class="topic-icon topic-reference"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg>
+</span><span class=note-kicker>THE COMPLETE HANDBOOK</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>AUTOSAR</span></div><h3><a href=/posts/ecum-handbook/>EcuM 状态管理：从启动到休眠的完整链路</a></h3><p>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+20 分钟阅读</span></div></article></div><p class=empty-state data-filter-empty hidden>这个分类暂时没有文章，试试其他主题。</p></div></main><footer class="site-footer container"><div class=footer-top><a class=footer-brand href=/><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a><div class=footer-links><a href=/posts/>文章归档</a><a href=/tags/>标签索引</a><a href=/index.xml><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0110 10M4 3a17 17 0 0117 17"/></svg>
+RSS 订阅</a><a href=https://github.com/johndnaoi/myblog target=_blank rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4.0 00-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6.0 00-1.5-3.9 5.2 5.2.0 00-.1-3.8S18 .9 15 3A13.4 13.4.0 009 3C6 .9 4.8 1.5 4.8 1.5a5.2 5.2.0 00-.1 3.8A5.6 5.6.0 003.2 9.2c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4.0 009 19.1V23"/></svg>
+源码</a></div></div><div class=footer-bottom><span>© 2026 YuSheng Song <span class=footer-divider>/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class=footer-divider>·</span> 背景来自 <a href=https://html5up.net/dimension target=_blank rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href=https://creativecommons.org/licenses/by/3.0/ target=_blank rel="noopener noreferrer">CC BY 3.0</a></span></div></footer><dialog id=search-dialog class=search-dialog aria-labelledby=search-title><div class=dialog-header><h2 id=search-title><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+搜索笔记</h2><button class=icon-button type=button data-close-dialog aria-label=关闭搜索><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class=search-area data-search-area><label class=sr-only for=dialog-query>搜索标题、正文或标签</label>
+<input id=dialog-query type=search placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete=off data-search-input><p class=search-status data-search-status role=status>输入关键词，查找标题、正文和标签。</p><div class=search-results data-search-results></div></div><div class=dialog-footer><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div></dialog><dialog id=image-dialog class=image-dialog aria-label=图片放大预览><button class=icon-button type=button data-close-dialog aria-label=关闭图片预览><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button>
+<img alt id=preview-image><p id=preview-caption></p></dialog><div class=toast role=status aria-live=polite id=toast></div><a class=back-top href=#top aria-label=返回顶部><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></body></html>

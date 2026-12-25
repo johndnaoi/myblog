@@ -1,32 +1,35 @@
 ﻿baseURL = "https://myblog.356018.xyz/"
-locale = "zh-cn"
+locale = "zh-CN"
+defaultContentLanguage = "zh"
 title = "车载软件工程师笔记"
 theme = "PaperMod"
 enableRobotsTXT = true
+hasCJKLanguage = true
+summaryLength = 90
 
 [params]
   author = "YuSheng Song"
-  description = "汽车电子、AUTOSAR、CAN 诊断与分布式 ECU OTA 技术博客"
-  ShowReadingTime = true
-  ShowShareButtons = true
-  ShowPostNavLinks = true
-  ShowBreadCrumbs = true
-  ShowCodeCopyButtons = true
+  description = "从 AUTOSAR 状态管理到车载通信，记录代码背后的原理与工程实践。"
+  github = "https://github.com/johndnaoi"
+  repository = "https://github.com/johndnaoi/myblog"
+  mainSections = ["posts"]
 
-[menu]
-  [[menu.main]]
-    identifier = "posts"
-    name = "文章"
-    url = "/posts/"
-    weight = 10
-  [[menu.main]]
-    identifier = "about"
-    name = "关于"
-    url = "/about/"
-    weight = 20
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+
+[pagination]
+  pagerSize = 12
 
 [markup]
   [markup.highlight]
     noClasses = false
   [markup.goldmark.renderer]
-    unsafe = true
+    unsafe = false
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+    ordered = false
