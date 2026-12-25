@@ -46,37 +46,7 @@ sourceNote = "根据个人 EcuM 学习文档整理，保留工程配置、调用
 
 '''
 
-SIMULATOR_STYLE = """
-<style>
-  :root{color-scheme:dark}
-  *{box-sizing:border-box}
-  body{background:#10191f;color:#d7e3df;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
-  header{background:#16262d;border-bottom:1px solid #ffffff20;padding:20px 24px}
-  header h1{font-size:20px;color:#dbe8e0}header p{color:#9badaf;line-height:1.9}
-  #wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;padding:18px;align-items:start}
-  #left,#mid,#right{width:auto;min-width:0}#right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
-  .card{background:#17252b;border-color:#ffffff1a;border-radius:9px;padding:16px}
-  .card h3,.funcs b,#funcs b,.refs b{color:#9bd7bf}
-  button.ev{background:#1b2d33;color:#cad9d3;border-color:#ffffff20;font-size:12px;line-height:1.6;border-radius:5px;padding:8px}
-  button.ev:hover{background:#28413f;border-color:#91d7be88}button.ev:focus-visible{outline:2px solid #91d7be}
-  #mid{overflow-x:auto}svg{background:#142128;border-color:#ffffff1a;min-width:700px}
-  .state rect{fill:#20323a;stroke:#55756b}.state text{fill:#c9ddd4}
-  .state.active rect{fill:#34584c;stroke:#a0e0bf}.state.active text{fill:#c4f2d5}
-  .edge{stroke:#617f76}.elabel{fill:#98b5a8;stroke:#142128}
-  .refs,.hint{background:#20312e;border-color:#91d7be;color:#b9d5c9}
-  .hint b{color:#dfe9ca}.refs a{background:#192a2e;border-color:#506c60;color:#aadac4}
-  .refs a:hover{background:#29463b}.stdlink{background:#28463b;color:#bde5d0;border-color:#547c67}
-  .legend,.rad,label.sw{color:#a4b8ad}.legend{line-height:1.9}
-  #funcs .fn{background:#1d3034;border-color:#7ebaa3}
-  #log div{border-color:#ffffff15}.timerbar{background:#2b3c3f}.timerbar i{background:#80c7a7}
-  .timerbar.warn i{background:#d1b77e}.cond{line-height:1.9}input{accent-color:#91d7be}
-  .model-warning{margin:16px 18px 0;padding:12px 16px;background:#393326;border:1px solid #d1b77e44;border-radius:7px;color:#d9caa4;font-size:12px;line-height:1.9}
-  @media(max-width:1050px){#right{grid-template-columns:1fr 1fr}#right .card:last-child{grid-column:1/-1}}
-  @media(max-width:650px){#wrap{display:block;padding:12px}#left{display:grid;grid-template-columns:1fr 1fr;gap:10px}#left .card{margin:0}#left .card:last-child{grid-column:1/-1}
-    #mid{margin-block:14px}#right{display:block}header{padding:16px}header h1{font-size:17px}.card{padding:12px}button.ev{font-size:11px}.model-warning{margin:12px}}
-  @media(prefers-reduced-motion:reduce){.edge.fire{animation:none}}
-</style>
-"""
+SIMULATOR_STYLE = '<link rel="stylesheet" href="/css/ecum-lab.css">\n'
 
 
 def main():

@@ -30,6 +30,39 @@ test("theme toggles, persists, and keeps its accessible label", async ({ page })
   await expect(page.getByRole("button", { name: "切换到深色主题" })).toBeVisible();
 });
 
+test("ECU panel stays level and centered in both technology themes", async ({ page }, testInfo) => {
+  await page.goto("/");
+  for (const theme of ["dark", "light"]) {
+    if (theme === "light") await page.locator(".theme-toggle").click();
+    const geometry = await page.locator(".system-window").evaluate(panel => {
+      const chip = panel.querySelector(".ecu-chip").getBoundingClientRect();
+      const scene = panel.querySelector(".chip-scene").getBoundingClientRect();
+      const styles = getComputedStyle(document.documentElement);
+      return {
+        transform: getComputedStyle(panel).transform,
+        centerOffsetX: Math.abs((chip.left + chip.width / 2) - (scene.left + scene.width / 2)),
+        centerOffsetY: Math.abs((chip.top + chip.height / 2) - (scene.top + scene.height / 2)),
+        background: styles.getPropertyValue("--bg").trim(),
+        accent: styles.getPropertyValue("--accent").trim()
+      };
+    });
+    expect(geometry.transform).toBe("none");
+    expect(geometry.centerOffsetX).toBeLessThanOrEqual(1);
+    expect(geometry.centerOffsetY).toBeLessThanOrEqual(1);
+    expect(geometry.background).toBe(theme === "dark" ? "#060b18" : "#f2f6ff");
+    expect(geometry.accent).toBe(theme === "dark" ? "#42d9ff" : "#006db7");
+    expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe(geometry.background);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`technology-${theme}.png`), fullPage: true });
+  }
+});
+
+test("circuit animation respects reduced motion preferences", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".circuit-pulses")).toHaveCSS("animation-name", "none");
+});
+
 test("search dialog performs full-text search and handles empty results", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "搜索文章" }).click();

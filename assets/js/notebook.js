@@ -20,11 +20,11 @@
     const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = theme;
     storage.set("notebook-theme", theme);
-    $('meta[name="theme-color"]').content = theme === "dark" ? "#10191f" : "#f3f5ef";
     updateThemeLabel();
   });
   function updateThemeLabel() {
     const label = document.documentElement.dataset.theme === "dark" ? "切换到浅色主题" : "切换到深色主题";
+    $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "dark" ? "#060b18" : "#f2f6ff";
     $(".theme-toggle")?.setAttribute("aria-label", label);
     $(".theme-toggle")?.setAttribute("title", label);
   }
