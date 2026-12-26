@@ -11,6 +11,9 @@ eyebrow = "01 / ARCHITECTURE"
 shortTitle = "先理解模块分工"
 pathHint = "Flex / Fixed 与三层职责"
 guide = true
+modules = ["ecum"]
+collection = "ecum"
+lab = "ecum"
 weight = 10
 sourceNote = "专题导读，整理自个人 EcuM 状态管理学习文档第 0、1、2、10、11 节。本文的配置结论仅适用于笔记中的 S32K144 工程。"
 +++

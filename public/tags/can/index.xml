@@ -1,1 +1,26 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>CAN on 车载软件工程师笔记</title><link>https://myblog.356018.xyz/tags/can/</link><description>Recent content in CAN on 车载软件工程师笔记</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Fri, 25 Dec 2026 21:01:00 +0800</lastBuildDate><atom:link href="https://myblog.356018.xyz/tags/can/index.xml" rel="self" type="application/rss+xml"/><item><title>唤醒不等于有效：读懂三张位表与验证窗口</title><link>https://myblog.356018.xyz/posts/ecum-wakeup/</link><pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-wakeup/</guid><description>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>CAN on 车载软件工程师笔记</title>
+    <link>http://localhost:1313/tags/can/</link>
+    <description>Recent content in CAN on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 26 Dec 2026 09:01:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/can/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>唤醒不等于有效：读懂三张位表与验证窗口</title>
+      <link>http://localhost:1313/posts/ecum-wakeup/</link>
+      <pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-wakeup/</guid>
+      <description>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</description>
+    </item>
+    <item>
+      <title>CanSM 如何把请求变成硬件状态：启停子态与 BusOff 恢复</title>
+      <link>http://localhost:1313/posts/cansm-busoff/</link>
+      <pubDate>Sat, 26 Dec 2026 09:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/cansm-busoff/</guid>
+      <description>沿 PRE_FULLCOM、PRE_NOCOM 和 BOR 理解硬件动作与确认，区分稳定态、过渡态，以及 L1 / L2 恢复的目的。</description>
+    </item>
+  </channel>
+</rss>

@@ -1,34 +1,203 @@
-<!doctype html><html lang=zh-CN data-theme=dark><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><script>document.documentElement.classList.add("js");try{const e=localStorage.getItem("notebook-theme");(e==="light"||e==="dark")&&(document.documentElement.dataset.theme=e)}catch{}</script><title>从上电到 RUN：沿着 EcuM 启动链路读代码 · 车载软件工程师笔记</title><meta name=description content="以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。"><meta name=author content="YuSheng Song"><meta name=theme-color content="#060b18"><link rel=canonical href=https://myblog.356018.xyz/posts/ecum-startup/><meta property="og:title" content="从上电到 RUN：沿着 EcuM 启动链路读代码"><meta property="og:description" content="以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。"><meta property="og:type" content="article"><meta property="og:url" content="https://myblog.356018.xyz/posts/ecum-startup/"><meta property="og:image" content="https://myblog.356018.xyz/images/social-card.svg"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=alternate type=application/rss+xml title=车载软件工程师笔记 href=/index.xml><link rel=stylesheet href=/css/notebook.min.29bccbff82cf418d2ac3aafe79feb6287092ae4ba015ee075a3d9fed5cc7f6e6.css integrity="sha256-KbzL/4LPQY0qw6r+ef62KHCSrkugFe4HWj2f7VzH9uY="><script defer src=/js/notebook.min.b49188418f15012c5efbc2a8513e242747c60fb93777f7e539c070fc22473ebd.js integrity="sha256-tJGIQY8VASxe+8KoUT4kJ0fGD7k3d/flOcBw/CJHPr0="></script></head><body id=top data-search-index=/index.json class=is-inner><a class=skip-link href=#main>跳转到主要内容</a><div class=ambient aria-hidden=true></div><header class=site-header><div class="header-inner container"><a class=brand href=/ aria-label=车载软件工程师笔记，首页><span class=brand-mark><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M13 3l-2 18"/></svg>
-</span><span class=brand-name>车载软件工程师<span class=brand-light>笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span></a><nav class=desktop-nav aria-label=主导航><a href=/>首页</a>
-<a href=/posts/ aria-current=page>文章</a>
-<a href=/lab/>交互实验室<span class=nav-dot></span></a>
-<a href=/about/>关于</a></nav><div class=header-actions><a class=search-trigger href=/search/ data-open-search aria-label=搜索文章><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>从上电到 RUN：沿着 EcuM 启动链路读代码 · 车载软件工程师笔记</title>
+  <meta name="description" content="以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。">
+  <meta name="author" content="YuSheng Song">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="http://localhost:1313/posts/ecum-startup/">
+  <meta property="og:title" content="从上电到 RUN：沿着 EcuM 启动链路读代码">
+  <meta property="og:description" content="以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="http://localhost:1313/posts/ecum-startup/">
+  <meta property="og:image" content="http://localhost:1313/images/social-card.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
+  
+  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  
+  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  
+</head>
+<body id="top" data-search-index="/index.json" class="is-inner">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="/" aria-label="车载软件工程师笔记，首页">
+      <span class="brand-mark"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" >首页</a>
+      <a href="/posts/" aria-current="page">文章</a>
+      <a href="/lab/" >交互实验室<span class="nav-dot"></span></a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="/search/" data-open-search aria-label="搜索文章"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
 <span>搜索笔记</span><kbd>Ctrl K</kbd></a>
-<button class="icon-button theme-toggle js-only" type=button aria-label=切换明暗主题 title=切换明暗主题><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5.0 0111 3.5 8.5 8.5.0 1020.5 13z"/></svg></button><details class=mobile-menu><summary aria-label=打开导航菜单><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav aria-label=移动端导航><a href=/>首页</a><a href=/posts/>全部文章</a><a href=/lab/>交互实验室</a><a href=/about/>关于我</a><a href=/tags/>标签索引</a></nav></details></div></div></header><main id=main class=site-main><div class=reading-progress aria-hidden=true><span id=reading-progress></span></div><div class="container article-page"><div class=article-breadcrumb><a href=/>首页</a><span>/</span><a href=/posts/>学习笔记</a><span>/</span><span>追踪启动与运行</span></div><header class=article-header><div class=card-tags><a class=badge href=/tags/ecum/>EcuM</a><a class=badge href=/tags/%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/>启动流程</a><a class=badge href=/tags/bswm/>BswM</a></div><h1>从上电到 RUN：沿着 EcuM 启动链路读代码</h1><p class=article-description>以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</p><div class=article-meta><span class=mini-avatar>YS</span><span>YuSheng Song</span><span>·</span><time datetime=2026-12-25>2026.12.25</time><span>·</span><span>2 分钟阅读</span><button class="copy-link js-only" type=button><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 01-6-6l5-5a4 4 0 016 0m4 4 1-1a4 4 0 016 6l-5 5a4 4 0 01-6 0" transform="translate(1 0) scale(.9)"/></svg>
-复制链接</button></div></header><div class=reading-layout><article class=article-body id=article-body><div class=reading-notice><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg><p>专题导读，整理自个人 EcuM 状态管理学习文档第 3、4、9 节。初始化顺序和计数值来自该笔记，不代表所有 AUTOSAR 工程的通用配置。</p></div><div class=prose><h2 id=两个入口分清-os-前后>两个入口，分清 OS 前后</h2><p>启动过程可以先记住两个关键入口：</p><ul><li><strong><code>EcuM_Init()</code></strong>：完成 StartPreOS，包括最小 BSW、MCAL 初始化和 OS 启动。</li><li><strong><code>EcuM_StartupTwo()</code></strong>：由 OS 启动后的初始化任务调用，完成 SchM / BswM 初始化，并上报启动期缓存的唤醒信息。</li></ul><p>笔记中的调用顺序可简化为：</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-text data-lang=text><span class=line><span class=cl>main()
-</span></span><span class=line><span class=cl>  ├─ Os_InitMemory()
-</span></span><span class=line><span class=cl>  ├─ Os_Init()
-</span></span><span class=line><span class=cl>  └─ EcuM_Init()
-</span></span><span class=line><span class=cl>      ├─ DriverInitZero
-</span></span><span class=line><span class=cl>      ├─ 清唤醒事件与验证超时表
-</span></span><span class=line><span class=cl>      ├─ DriverInitOne
-</span></span><span class=line><span class=cl>      ├─ 记录 RESET 为 validated 唤醒
-</span></span><span class=line><span class=cl>      ├─ 设置默认 ShutdownTarget
-</span></span><span class=line><span class=cl>      └─ StartOS()
-</span></span><span class=line><span class=cl>          └─ Default_Init_Task
-</span></span><span class=line><span class=cl>              ├─ EcuM_StartupTwo()
-</span></span><span class=line><span class=cl>              │   ├─ SchM_Init()
-</span></span><span class=line><span class=cl>              │   ├─ BswM_Init()
-</span></span><span class=line><span class=cl>              │   └─ 向 BswM 上报缓存的 validated 唤醒
-</span></span><span class=line><span class=cl>              └─ 使能中断并结束初始化任务
-</span></span></code></pre></div><p>在这个 Flex 工程里，剩余 BSW 和 RTE 启动由 BswM 的 INIT 动作列表衔接。不要把 Fixed 路径的 DriverInitListTwo / Three 机械套进来。</p><h2 id=为什么上电后能直接进入-run>为什么上电后能直接进入 RUN？</h2><p>BswM 先从 INIT 进入 WAKEUP。接下来存在两种方向：</p><table><thead><tr><th>条件（简化）</th><th>方向</th></tr></thead><tbody><tr><td>存在 validated 唤醒或 ComM pending 请求，并满足 NvM 就绪 / 超时与模式通知条件</td><td>WAKEUP → RUN</td></tr><tr><td>pending 与 validated 均为空，且 ComM 没有请求</td><td>WAKEUP → PREP_SHUTDOWN</td></tr></tbody></table><p>正常上电时，笔记中的 <code>EcuM_Init()</code> 已把 RESET 源置为 validated，因此具备进入 RUN 的有效唤醒理由。</p><blockquote><p>EcuM 内部在 Flex 启动路径中记为 RUN，不等于 BswM 的 ESH 已完成 RUN 仲裁。分析时始终写清楚「谁的状态」。</p></blockquote><h2 id=run-为什么不会立刻退出>RUN 为什么不会立刻退出？</h2><p>笔记中，RUN → POST_RUN 需要同时满足：</p><ol><li>ESH 当前状态和模式通知都指向 RUN。</li><li>两个 ComM 通道均处于 <code>COMM_NO_COMMUNICATION</code>。</li><li>两路 RUN 请求都为 RELEASED。</li><li>进入 RUN 时启动的自保持定时器到期。</li><li>退出动作刷新 ComM pending 后，嵌套规则确认没有待处理请求。</li></ol><p>其中自保持定时器的配置是 <strong>10 个周期</strong>。这里不能直接写成「10 ms」：要换算成时间，必须知道相应 MainFunction 的调度周期。</p><h2 id=post_run-也不是单向终点>POST_RUN 也不是单向终点</h2><p>POST_RUN 是允许做收尾工作的阶段，而不是「已经不可撤销地下电」。</p><ul><li>如果有新的 RUN 请求、validated 唤醒或 ComM pending，回到 RUN。</li><li>如果没有新的运行需求，且 POST_RUN 请求全部释放，进入 PREP_SHUTDOWN。</li><li>如果仍有 POST_RUN 请求，继续等待。</li></ul><p>这也解释了一类常见现象：RUN 请求明明释放了，ECU 还是没有睡。问题可能在 POST_RUN 请求或通信条件，而不是 <code>EcuM_EnterSleep()</code>。</p><h2 id=别忽略同一周期里的先后顺序>别忽略同一周期里的先后顺序</h2><p>原始笔记记录的周期任务中，<strong>BswM_MainFunction 先执行，EcuM_MainFunction 后执行</strong>。</p><p>这意味着本周期 EcuM 推进唤醒验证后的结果，通常要到下一次 BswM 评估时才能参与仲裁。观察日志或打断点时，不能把这种调度带来的时间差误判成丢失事件。</p><h2 id=对照阅读>对照阅读</h2><ul><li><a href=../ecum-handbook/#ecu-startup>完整笔记：启动图与逐行调用链</a></li><li><a href=../ecum-handbook/#ecu-run>完整笔记：RUN / POST_RUN 条件</a></li><li><a href=../ecum-sleep/>接着阅读：NvM 等待与低功耗序列</a></li></ul></div><div class=article-end><span class=mono>END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href=/lab/>在交互实验室中继续探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><nav class=article-navigation aria-label=相邻文章><a href=/posts/ecum-sleep/><small>继续阅读</small><strong>一次有序的休眠：NvM 等待、Halt 与 Poll</strong></a><a href=/posts/ecum-architecture/><small>另一篇笔记</small><strong>先分清职责：EcuM Flex 与 BswM 如何协作？</strong></a></nav></article><aside class=article-aside><div class=toc-card><div class=toc-heading><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9zM3 14l9 5 9-5M3 18l9 5 9-5"/></svg>
-本文目录 <span id=reading-percent>0%</span></div><nav id=TableOfContents><ul><li><a href=#两个入口分清-os-前后>两个入口，分清 OS 前后</a></li><li><a href=#为什么上电后能直接进入-run>为什么上电后能直接进入 RUN？</a></li><li><a href=#run-为什么不会立刻退出>RUN 为什么不会立刻退出？</a></li><li><a href=#post_run-也不是单向终点>POST_RUN 也不是单向终点</a></li><li><a href=#别忽略同一周期里的先后顺序>别忽略同一周期里的先后顺序</a></li><li><a href=#对照阅读>对照阅读</a></li></ul></nav><a class=toc-top href=#top>回到开头 ↑</a></div><a class=aside-lab href=/lab/><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
-<strong>让抽象状态，看得见</strong><span>打开 EcuM 交互实验室 →</span></a></aside></div></div></main><footer class="site-footer container"><div class=footer-top><a class=footer-brand href=/><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
-<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a><div class=footer-links><a href=/posts/>文章归档</a><a href=/tags/>标签索引</a><a href=/index.xml><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0110 10M4 3a17 17 0 0117 17"/></svg>
-RSS 订阅</a><a href=https://github.com/johndnaoi/myblog target=_blank rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4.0 00-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6.0 00-1.5-3.9 5.2 5.2.0 00-.1-3.8S18 .9 15 3A13.4 13.4.0 009 3C6 .9 4.8 1.5 4.8 1.5a5.2 5.2.0 00-.1 3.8A5.6 5.6.0 003.2 9.2c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4.0 009 19.1V23"/></svg>
-源码</a></div></div><div class=footer-bottom><span>© 2026 YuSheng Song <span class=footer-divider>/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class=footer-divider>·</span> 背景来自 <a href=https://html5up.net/dimension target=_blank rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href=https://creativecommons.org/licenses/by/3.0/ target=_blank rel="noopener noreferrer">CC BY 3.0</a></span></div></footer><dialog id=search-dialog class=search-dialog aria-labelledby=search-title><div class=dialog-header><h2 id=search-title><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-搜索笔记</h2><button class=icon-button type=button data-close-dialog aria-label=关闭搜索><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class=search-area data-search-area><label class=sr-only for=dialog-query>搜索标题、正文或标签</label>
-<input id=dialog-query type=search placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete=off data-search-input><p class=search-status data-search-status role=status>输入关键词，查找标题、正文和标签。</p><div class=search-results data-search-results></div></div><div class=dialog-footer><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div></dialog><dialog id=image-dialog class=image-dialog aria-label=图片放大预览><button class=icon-button type=button data-close-dialog aria-label=关闭图片预览><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
 </button>
-<img alt id=preview-image><p id=preview-caption></p></dialog><div class=toast role=status aria-live=polite id=toast></div><a class=back-top href=#top aria-label=返回顶部><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></body></html>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</summary>
+        <nav aria-label="移动端导航">
+          <a href="/">首页</a><a href="/posts/">全部文章</a><a href="/lab/">交互实验室</a><a href="/about/">关于我</a><a href="/tags/">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+  <main id="main" class="site-main">
+
+
+<div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+<div class="container article-page">
+  <div class="article-breadcrumb"><a href="/">首页</a><span>/</span><a href="/posts/">学习笔记</a><span>/</span><span>追踪启动与运行</span></div>
+  <header class="article-header"><div class="card-tags"><a class="badge" href="/tags/ecum/">EcuM</a><a class="badge" href="/tags/%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/">启动流程</a><a class="badge" href="/tags/bswm/">BswM</a></div><h1>从上电到 RUN：沿着 EcuM 启动链路读代码</h1><p class="article-description">以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</p><div class="article-meta"><span class="mini-avatar">YS</span><span>YuSheng Song</span><span>·</span><time datetime="2026-12-25">2026.12.25</time><span>·</span><span>2 分钟阅读</span><button class="copy-link js-only" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m4 4 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/></svg>
+ 复制链接</button></div></header>
+  <div class="reading-layout">
+    <article class="article-body" id="article-body">
+      <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p>专题导读，整理自个人 EcuM 状态管理学习文档第 3、4、9 节。初始化顺序和计数值来自该笔记，不代表所有 AUTOSAR 工程的通用配置。</p></div>
+      
+      <div class="prose"><h2 id="两个入口分清-os-前后">两个入口，分清 OS 前后</h2>
+<p>启动过程可以先记住两个关键入口：</p>
+<ul>
+<li><strong><code>EcuM_Init()</code></strong>：完成 StartPreOS，包括最小 BSW、MCAL 初始化和 OS 启动。</li>
+<li><strong><code>EcuM_StartupTwo()</code></strong>：由 OS 启动后的初始化任务调用，完成 SchM / BswM 初始化，并上报启动期缓存的唤醒信息。</li>
+</ul>
+<p>笔记中的调用顺序可简化为：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">main()
+</span></span><span class="line"><span class="cl">  ├─ Os_InitMemory()
+</span></span><span class="line"><span class="cl">  ├─ Os_Init()
+</span></span><span class="line"><span class="cl">  └─ EcuM_Init()
+</span></span><span class="line"><span class="cl">      ├─ DriverInitZero
+</span></span><span class="line"><span class="cl">      ├─ 清唤醒事件与验证超时表
+</span></span><span class="line"><span class="cl">      ├─ DriverInitOne
+</span></span><span class="line"><span class="cl">      ├─ 记录 RESET 为 validated 唤醒
+</span></span><span class="line"><span class="cl">      ├─ 设置默认 ShutdownTarget
+</span></span><span class="line"><span class="cl">      └─ StartOS()
+</span></span><span class="line"><span class="cl">          └─ Default_Init_Task
+</span></span><span class="line"><span class="cl">              ├─ EcuM_StartupTwo()
+</span></span><span class="line"><span class="cl">              │   ├─ SchM_Init()
+</span></span><span class="line"><span class="cl">              │   ├─ BswM_Init()
+</span></span><span class="line"><span class="cl">              │   └─ 向 BswM 上报缓存的 validated 唤醒
+</span></span><span class="line"><span class="cl">              └─ 使能中断并结束初始化任务
+</span></span></code></pre></div><p>在这个 Flex 工程里，剩余 BSW 和 RTE 启动由 BswM 的 INIT 动作列表衔接。不要把 Fixed 路径的 DriverInitListTwo / Three 机械套进来。</p>
+<h2 id="为什么上电后能直接进入-run">为什么上电后能直接进入 RUN？</h2>
+<p>BswM 先从 INIT 进入 WAKEUP。接下来存在两种方向：</p>
+<table>
+	<thead>
+			<tr>
+					<th>条件（简化）</th>
+					<th>方向</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>存在 validated 唤醒或 ComM pending 请求，并满足 NvM 就绪 / 超时与模式通知条件</td>
+					<td>WAKEUP → RUN</td>
+			</tr>
+			<tr>
+					<td>pending 与 validated 均为空，且 ComM 没有请求</td>
+					<td>WAKEUP → PREP_SHUTDOWN</td>
+			</tr>
+	</tbody>
+</table>
+<p>正常上电时，笔记中的 <code>EcuM_Init()</code> 已把 RESET 源置为 validated，因此具备进入 RUN 的有效唤醒理由。</p>
+<blockquote>
+<p>EcuM 内部在 Flex 启动路径中记为 RUN，不等于 BswM 的 ESH 已完成 RUN 仲裁。分析时始终写清楚「谁的状态」。</p>
+</blockquote>
+<h2 id="run-为什么不会立刻退出">RUN 为什么不会立刻退出？</h2>
+<p>笔记中，RUN → POST_RUN 需要同时满足：</p>
+<ol>
+<li>ESH 当前状态和模式通知都指向 RUN。</li>
+<li>两个 ComM 通道均处于 <code>COMM_NO_COMMUNICATION</code>。</li>
+<li>两路 RUN 请求都为 RELEASED。</li>
+<li>进入 RUN 时启动的自保持定时器到期。</li>
+<li>退出动作刷新 ComM pending 后，嵌套规则确认没有待处理请求。</li>
+</ol>
+<p>其中自保持定时器的配置是 <strong>10 个周期</strong>。这里不能直接写成「10 ms」：要换算成时间，必须知道相应 MainFunction 的调度周期。</p>
+<h2 id="post_run-也不是单向终点">POST_RUN 也不是单向终点</h2>
+<p>POST_RUN 是允许做收尾工作的阶段，而不是「已经不可撤销地下电」。</p>
+<ul>
+<li>如果有新的 RUN 请求、validated 唤醒或 ComM pending，回到 RUN。</li>
+<li>如果没有新的运行需求，且 POST_RUN 请求全部释放，进入 PREP_SHUTDOWN。</li>
+<li>如果仍有 POST_RUN 请求，继续等待。</li>
+</ul>
+<p>这也解释了一类常见现象：RUN 请求明明释放了，ECU 还是没有睡。问题可能在 POST_RUN 请求或通信条件，而不是 <code>EcuM_EnterSleep()</code>。</p>
+<h2 id="别忽略同一周期里的先后顺序">别忽略同一周期里的先后顺序</h2>
+<p>原始笔记记录的周期任务中，<strong>BswM_MainFunction 先执行，EcuM_MainFunction 后执行</strong>。</p>
+<p>这意味着本周期 EcuM 推进唤醒验证后的结果，通常要到下一次 BswM 评估时才能参与仲裁。观察日志或打断点时，不能把这种调度带来的时间差误判成丢失事件。</p>
+<h2 id="对照阅读">对照阅读</h2>
+<ul>
+<li><a href="../ecum-handbook/#ecu-startup">完整笔记：启动图与逐行调用链</a></li>
+<li><a href="../ecum-handbook/#ecu-run">完整笔记：RUN / POST_RUN 条件</a></li>
+<li><a href="../ecum-sleep/">接着阅读：NvM 等待与低功耗序列</a></li>
+</ul>
+</div>
+      <div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="/lab/?model=ecum">在配套交互实验室中继续探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <nav class="article-navigation" aria-label="相邻文章"><a href="/posts/ecum-sleep/"><small>继续阅读</small><strong>一次有序的休眠：NvM 等待、Halt 与 Poll</strong></a><a href="/posts/ecum-architecture/"><small>另一篇笔记</small><strong>先分清职责：EcuM Flex 与 BswM 如何协作？</strong></a></nav>
+    </article>
+    <aside class="article-aside">
+      <div class="toc-card"><div class="toc-heading"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+ 本文目录 <span id="reading-percent">0%</span></div><nav id="TableOfContents">
+  <ul>
+    <li><a href="#两个入口分清-os-前后">两个入口，分清 OS 前后</a></li>
+    <li><a href="#为什么上电后能直接进入-run">为什么上电后能直接进入 RUN？</a></li>
+    <li><a href="#run-为什么不会立刻退出">RUN 为什么不会立刻退出？</a></li>
+    <li><a href="#post_run-也不是单向终点">POST_RUN 也不是单向终点</a></li>
+    <li><a href="#别忽略同一周期里的先后顺序">别忽略同一周期里的先后顺序</a></li>
+    <li><a href="#对照阅读">对照阅读</a></li>
+  </ul>
+</nav><a class="toc-top" href="#top">回到开头 ↑</a></div>
+      <div class="reading-series"><span class="section-index">LEARNING SERIES</span><h2>EcuM · ECU 生命周期</h2><a href="/posts/ecum-handbook/">完整手册 →</a><a href="/posts/ecum-architecture/">先理解模块分工 →</a><a href="/posts/ecum-startup/">追踪启动与运行 →</a><a href="/posts/ecum-sleep/">理解休眠与下电 →</a><a href="/posts/ecum-wakeup/">掌握唤醒与验证 →</a></div>
+      <a class="aside-lab" href="/lab/?model=ecum"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<strong>让抽象状态，看得见</strong><span>打开配套交互演示 →</span></a>
+    </aside>
+  </div>
+</div>
+</main>
+  <footer class="site-footer container">
+  <div class="footer-top">
+    <a class="footer-brand" href="/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a>
+    <div class="footer-links"><a href="/posts/">文章归档</a><a href="/tags/">标签索引</a><a href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+ RSS 订阅</a><a href="https://github.com/johndnaoi/myblog" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 源码</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 YuSheng Song <span class="footer-divider">/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class="footer-divider">·</span> 背景来自 <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
+</footer>
+
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+ 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>
+
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+</a>
+</body>
+</html>

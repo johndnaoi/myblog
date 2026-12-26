@@ -55,7 +55,10 @@
         const filter = button.dataset.filter;
         let visible = 0;
         cards.forEach(card => {
-          card.hidden = filter !== "all" && card.dataset.topic !== filter;
+          const matches = filter.startsWith("module:")
+            ? (card.dataset.modules || "").split(" ").includes(filter.slice(7))
+            : card.dataset.topic === filter;
+          card.hidden = filter !== "all" && !matches;
           if (!card.hidden) visible++;
         });
         $$("[data-filter]", scope).forEach(other => {
@@ -69,6 +72,43 @@
       });
     });
   });
+
+  // Keep just one simulator mounted. Real links remain usable without JavaScript.
+  const labLinks = $$("[data-lab-select]");
+  if (labLinks.length) {
+    let frame = $(".lab-frame");
+    function selectLab(id) {
+      const selected = labLinks.find(link => link.dataset.labSelect === id) || labLinks[0];
+      const model = selected.dataset.labSelect;
+      labLinks.forEach(link => {
+        const active = link === selected;
+        link.classList.toggle("active", active);
+        if (active) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+      $$("[data-lab-panel]").forEach(panel => { panel.hidden = panel.dataset.labPanel !== model; });
+      if (frame.getAttribute("src") !== selected.getAttribute("href")) {
+        // Mount a fresh frame so child navigations cannot pollute browser history.
+        // Removing the old document also stops its timers and animations.
+        const next = frame.cloneNode(false);
+        next.src = selected.getAttribute("href");
+        next.title = `${selected.dataset.labTitle}交互教学演示`;
+        frame.replaceWith(next);
+        frame = next;
+      }
+      frame.title = `${selected.dataset.labTitle}交互教学演示`;
+    }
+    selectLab(new URLSearchParams(window.location.search).get("model"));
+    labLinks.forEach(link => link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const url = new URL(window.location.href);
+      url.searchParams.set("model", link.dataset.labSelect);
+      history.pushState(null, "", url);
+      selectLab(link.dataset.labSelect);
+    }));
+    window.addEventListener("popstate", () => selectLab(new URLSearchParams(window.location.search).get("model")));
+  }
 
   // A single shared index request; all text and highlighting use DOM nodes, not HTML.
   let indexPromise;

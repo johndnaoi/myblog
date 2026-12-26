@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册 · 车载软件工程师笔记</title>
+  <meta name="description" content="以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。">
+  <meta name="author" content="YuSheng Song">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="http://localhost:1313/posts/bswm-handbook/">
+  <meta property="og:title" content="BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册">
+  <meta property="og:description" content="以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="http://localhost:1313/posts/bswm-handbook/">
+  <meta property="og:image" content="http://localhost:1313/images/social-card.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
+  
+  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  
+  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  
+</head>
+<body id="top" data-search-index="/index.json" class="is-inner">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="/" aria-label="车载软件工程师笔记，首页">
+      <span class="brand-mark"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" >首页</a>
+      <a href="/posts/" aria-current="page">文章</a>
+      <a href="/lab/" >交互实验室<span class="nav-dot"></span></a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="/search/" data-open-search aria-label="搜索文章"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<span>搜索笔记</span><kbd>Ctrl K</kbd></a>
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
+</button>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</summary>
+        <nav aria-label="移动端导航">
+          <a href="/">首页</a><a href="/posts/">全部文章</a><a href="/lab/">交互实验室</a><a href="/about/">关于我</a><a href="/tags/">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+  <main id="main" class="site-main">
+
+
+<div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+<div class="container article-page">
+  <div class="article-breadcrumb"><a href="/">首页</a><span>/</span><a href="/posts/">学习笔记</a><span>/</span><span>BswM 完整手册</span></div>
+  <header class="article-header"><div class="card-tags"><a class="badge" href="/tags/bswm/">BswM</a><a class="badge" href="/tags/%E6%A8%A1%E5%BC%8F%E4%BB%B2%E8%A3%81/">模式仲裁</a><a class="badge" href="/tags/autosar/">AUTOSAR</a></div><h1>BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册</h1><p class="article-description">以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。</p><div class="article-meta"><span class="mini-avatar">YS</span><span>YuSheng Song</span><span>·</span><time datetime="2026-12-26">2026.12.26</time><span>·</span><span>11 分钟阅读</span><button class="copy-link js-only" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m4 4 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/></svg>
+ 复制链接</button></div></header>
+  <div class="reading-layout">
+    <article class="article-body" id="article-body">
+      <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p>根据个人学习文档整理，保留原文结构、工程配置、代码位置与 6 张配图。本次未重新核验工程源码；文中的标准概括与工程结论请结合原始规范、编译路径和配置复核。</p></div>
+      <div class="reading-notice editorial-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<p><strong>阅读边界：</strong>示例 ESH 规则与加速定时器仅用于理解仲裁。原图将 SWC 请求简化为立即事件；实际 RTE 请求端口更新与 Generic 立即映射需按工程配置区分。</p></div>
+      <div class="prose"><blockquote>
+<p><a href="/posts/bswm-arbitration/">阅读模块导读</a> · <a href="/lab/bswm/">打开配套动态演示</a></p>
+</blockquote>
+<blockquote>
+<p>结合工程代码与 AUTOSAR 标准文档整理，供学习使用。与《EcuM状态管理学习文档》配套阅读。</p>
+<ul>
+<li><strong>工程</strong>：<code>S32K144_Start_new_IAR</code>
+（Vector MICROSAR BswM，DaVinci Configurator 5.18.37 生成，IAR 编译，单核 S32K14x）</li>
+<li><strong>标准</strong>：<code>AUTOSAR_SWS_BSWModeManager.pdf</code>
+（AUTOSAR CP Release 4.4.0，共 147 页；截图页码为 PDF 页码）</li>
+<li><code>文件:行号</code> 相对工程根目录。</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="overview">0. 先建立心智模型：BswM 的&quot;状态机&quot;不是写死的 switch</h2>
+<p>读 EcuM 时你见过 <code>EcuM_Statemachine()</code> 那种硬编码 switch。<strong>BswM 没有这样的 switch</strong>。标准 §7 把 BswM 定义为一个<strong>数据驱动的仲裁引擎</strong>：</p>
+<pre tabindex="0"><code>模式请求(Mode Request) ──▶ 模式仲裁(Mode Arbitration, 规则+逻辑表达式)
+        ──▶ 模式控制(Mode Control, 动作列表) ──▶ 各 BSW/SWC 的模式切换与动作
+</code></pre><ul>
+<li><strong>规则（Rule）</strong>= 一个逻辑表达式（Mode Condition 的 AND/OR/NOT 组合）+ TRUE 动作列表 + FALSE 动作列表；</li>
+<li><strong>状态</strong>保存在&quot;各模块当前模式/状态值&quot;的变量里（如 <code>BswM_EcuMModeState</code>、<code>BswM_ComMChannelState</code>、以及生成代码里自定义的 <code>BswM_ESH_State</code>）；</li>
+<li><strong>状态跳转</strong> = 某条规则表达式由 FALSE 变 TRUE（或反之）时执行对应动作列表，动作列表里改状态变量、调 BSW API、切 RTE 模式。</li>
+</ul>
+<p>所以&quot;本工程 BswM 状态机&quot;= <strong>DaVinci 生成的 ESH/CC 规则集</strong>（<code>Appl\GenData\BswM_Lcfg.c</code>）+ <strong>Vector 仲裁引擎</strong>（<code>BSW\BswM\BswM.c</code>）。EcuM 文档第 10 节那张 ESH 跳转总图，就是这套引擎跑出来的结果。</p>
+<p>标准 Figure 1 给出规则的伪代码表示（§7.1.2，p26）：</p>
+<p><img alt="Figure 1 规则伪代码（PDF p26）" decoding="async" height="1684" loading="lazy" src="/posts/bswm-handbook/images/p026_fig1_%E8%A7%84%E5%88%99%E4%BC%AA%E4%BB%A3%E7%A0%81.png" width="1191"></p>
+<p>Figure 2 给出动作列表示例（§7.2，p31）：</p>
+<p><img alt="Figure 2 动作列表示例（PDF p31）" decoding="async" height="1684" loading="lazy" src="/posts/bswm-handbook/images/p031_fig2_%E5%8A%A8%E4%BD%9C%E5%88%97%E8%A1%A8%E7%A4%BA%E4%BE%8B.png" width="1191"></p>
+<hr>
+<h2 id="processing">1. 标准视角：仲裁、控制、处理周期</h2>
+<h3 id="11-模式处理周期figure-3721p32">1.1 模式处理周期（Figure 3，§7.2.1，p32）</h3>
+<p><img alt="Figure 3 Mode Processing Cycle（PDF p32）" decoding="async" height="1684" loading="lazy" src="/posts/bswm-handbook/images/p032_fig3_%E6%A8%A1%E5%BC%8F%E5%A4%84%E7%90%86%E5%91%A8%E6%9C%9F.png" width="1191"></p>
+<p>读图要点：请求先被<strong>接收/缓存</strong>（立即或延迟），然后<strong>仲裁</strong>（评估规则表达式），最后<strong>执行</strong>动作列表。标准 §9 用两张时序图区分两种操作方式：</p>
+<p><img alt="9.1 Deferred operation（PDF p72）" decoding="async" height="1684" loading="lazy" src="/posts/bswm-handbook/images/p072_seq1_%E5%BB%B6%E8%BF%9F%E6%93%8D%E4%BD%9C.png" width="1191"></p>
+<p><img alt="9.2 Immediate operation（PDF p73）" decoding="async" height="1684" loading="lazy" src="/posts/bswm-handbook/images/p073_seq2_%E7%AB%8B%E5%8D%B3%E6%93%8D%E4%BD%9C.png" width="1191"></p>
+<ul>
+<li><strong>Deferred（延迟）</strong>：回调只更新状态变量，规则在 <code>BswM_MainFunction</code> 周期里统一评估；</li>
+<li><strong>Immediate（立即）</strong>：回调更新状态变量后<strong>当场</strong>评估关联规则并执行动作列表（不等主函数）。</li>
+</ul>
+<h3 id="12-端口架构figure-4576p41">1.2 端口架构（Figure 4/5，§7.6，p41）</h3>
+<p><img alt="Figure 4 端口连接（PDF p41）" decoding="async" height="1684" loading="lazy" src="/posts/bswm-handbook/images/p041_fig4_%E7%AB%AF%E5%8F%A3%E8%BF%9E%E6%8E%A5.png" width="1191"></p>
+<p>BswM 对外有三类端口：<strong>Mode Request Port</strong>（接收请求，如 SWC 的 RunRequest）、<strong>Mode Switch Port</strong>（发出模式切换，如 RTE 的 ESH_Mode）、<strong>Notification</strong>（接收 BSW 状态通知，如 <code>BswM_EcuM_CurrentState</code>）。Figure 5 进一步说明 SW-C 型 Application Mode Manager 的接法（同页）。</p>
+<hr>
+<h2 id="configuration">2. 工程配置事实</h2>
+<table>
+	<thead>
+			<tr>
+					<th>配置项</th>
+					<th>值</th>
+					<th>出处</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>规则/动作表</td>
+					<td>函数指针表驱动（<code>BSWM_FUNCTION_BASED</code>，见引擎 <code>BswM_GetFctPtrOfRules</code> 调用）</td>
+					<td><code>BswM.c:521,1074,1129</code></td>
+			</tr>
+			<tr>
+					<td>动作列表队列</td>
+					<td><code>BSWM_ACTIONLISTQUEUE=STD_ON</code>；优先级队列 <code>BSWM_ACTIONLISTPRIORITYQUEUE=STD_OFF</code>（按索引顺序执行）</td>
+					<td><code>Appl\GenData\BswM_Cfg.h:216,215</code></td>
+			</tr>
+			<tr>
+					<td>延迟规则</td>
+					<td><code>BSWM_DEFERREDRULES=STD_ON</code></td>
+					<td><code>BswM_Cfg.h:266</code></td>
+			</tr>
+			<tr>
+					<td>立即用户</td>
+					<td><code>BSWM_IMMEDIATEUSER=STD_ON</code></td>
+					<td><code>BswM_Cfg.h:325</code></td>
+			</tr>
+			<tr>
+					<td><strong>立即处理的请求源</strong></td>
+					<td>CanSM 通道状态、Dcm 通信模式、Generic（SWC 的 BswM_RequestMode，含 ESH Run/PostRun 请求）</td>
+					<td><code>BswM_Cfg.h:224,262,321</code>（<code>IMMEDIATEUSERUSEDOF...=STD_ON</code>）</td>
+			</tr>
+			<tr>
+					<td><strong>延迟处理的请求源</strong></td>
+					<td>ComM 通道模式、EcuM CurrentState、EcuM CurrentWakeup、EcuM RUN 请求、NvM 等</td>
+					<td><code>BswM_Cfg.h:232,271,287</code>（<code>=STD_OFF</code>）</td>
+			</tr>
+			<tr>
+					<td>定时器</td>
+					<td>SelfRunRequestTimer=10、NvM_WriteAllTimer=6000、NvM_CancelWriteAllTimer=6000</td>
+					<td><code>BswM_Lcfg.c:1278,1340,1260</code></td>
+			</tr>
+			<tr>
+					<td>多分区</td>
+					<td>单分区（<code>BSWM_MULTIPARTITION</code> 关）</td>
+					<td><code>BswM.c</code> 条件编译</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p>学习提示：<strong>&ldquo;谁立即、谁延迟&quot;是配置出来的</strong>，不是代码写死的。调试&quot;为什么状态慢了一拍&quot;时先查这张映射表：EcuM/ComM 通知是延迟的，最多慢一个主函数周期；CanSM/Dcm/SWC 请求是立即的。</p>
+</blockquote>
+<hr>
+<h2 id="engine">3. 引擎执行链路（BSW\BswM\BswM.c）</h2>
+<h3 id="engine-init">3.1 初始化 <code>BswM_Init</code>（:1200）</h3>
+<pre tabindex="0"><code>BswM_Init                                   BswM.c:1200
+ ├─ 队列信号量置 LOCKED（初始化期间请求只排队不执行）   :1251
+ ├─ ActionListQueue 全部置 IDLE                        :1262-1270
+ ├─ RuleStates[i] = 配置初值 BswM_GetInitOfRules(i)     :1283
+ ├─ 各状态变量置初值：CanSM/ComM/Dcm/EcuMMode/
+ │   EcuMRunRequest/EcuMWakeup/定时器…                  :1288-1379+
+ └─ 解锁信号量 → 之后 MainFunction 开始仲裁
+</code></pre><p>调用点：<code>EcuM_StartupTwo</code>（<code>EcuM.c:4379</code>）。<strong>规则初值决定第一拍仲裁结果</strong>——例如 ESH_State 初值 INIT，使 <code>R_ESH_InitToWakeup</code> 首拍即真。</p>
+<h3 id="engine-input">3.2 请求入口：以 <code>BswM_EcuM_CurrentState</code> 为例（:3049）</h3>
+<pre tabindex="0"><code>EcuM_SetModuleState(...) → BswM_EcuM_CurrentState(CurrentState)
+ ├─ DET 检查（已初始化、状态值合法）                    :3058-3099
+ ├─ BswM_SetEcuMModeState(CurrentState)   /* 只存值 */  :3104
+ └─ 若该映射配置了 ImmediateUser → BSWM_CALL_IMMEDIATE(...)
+    本工程 EcuMMode 映射 ImmediateUserUsed=OFF → 不立即仲裁，等主函数
+</code></pre><p>对比 <code>BswM_CanSM_CurrentState</code>（:2310）：同样存值，但 CanSM 映射 ImmediateUserUsed=ON → 走 <code>BswM_ImmediateModeRequest</code> 当场仲裁。</p>
+<p><code>BswM_EcuM_CurrentWakeup</code>（:3141）按<strong>位掩码</strong>匹配多个映射条目（:3175），逐条存值——这就是 EcuM 文档里&quot;唤醒位表→BswM&quot;的落地处。</p>
+<h3 id="engine-immediate">3.3 立即路径 <code>BswM_ImmediateModeRequest</code>（:585）</h3>
+<pre tabindex="0"><code>BswM_ImmediateModeRequest(start,end)                 :585
+ ├─ 临界区 + 信号量：若已 LOCKED（主函数正在跑）只排队   :600-606
+ ├─ 对每个 immediateUser：
+ │   IDLE→QUEUED；PROCESSED→PENDING；已 QUEUED→DET 报错 :618-635
+ ├─ 若本次拿到信号量(原 UNLOCKED)：
+ │   BswM_ProcessQueuedRequests()  /* 当场仲裁+执行 */  :643
+ │   解锁信号量; BswM_ExecuteIpduGroupControl()        :645-647
+</code></pre><p><code>BswM_ProcessQueuedRequests</code>（:492）：循环取 QUEUED 请求 → 对其关联规则逐条 <code>BswM_ArbitrateRule</code>（:523）→ 命中动作列表入队 PENDING（:528）→ <code>BswM_ExecuteActionLists(PENDING)</code>（:550）→ 直到没有新动作产生（<strong>嵌套规则</strong>就是靠这个 while 循环展开的，如 ESH 的 <code>PostRunNested</code>）。</p>
+<h3 id="engine-arbitration">3.4 仲裁核心 <code>BswM_ArbitrateRule</code>（:365）</h3>
+<pre tabindex="0"><code>BswM_ArbitrateRule(ruleId)                           :365
+ ├─ 规则被 RuleControl 停用 → 跳过                     :373-375
+ ├─ 调表达式函数 BswM_GetExpressions(idx)()            :378
+ │   !=0 → state=TRUE,  actionList=TrueIdx            :381-383
+ │   ==0 → state=FALSE, actionList=FalseIdx           :387-390
+ ├─ 边沿触发：结果与上次 RuleStates 相同 且 动作列表非
+ │   Conditional → 不执行（actionList=NO_ACTIONLIST）  :394-402
+ └─ 记录新 RuleStates                                  :404
+</code></pre><p><strong>两个关键语义</strong>：</p>
+<ol>
+<li><strong>边沿触发</strong>：规则结果不变就不重复执行动作列表（防止每周期重复调 API）；</li>
+<li><strong>Conditional 动作列表</strong>（<code>BSWM_CONDITIONALOFACTIONLISTS</code>）：配置为 conditional 的列表<strong>每周期结果真都执行</strong>，用于需要持续刷新的动作（本工程 CC 规则里的 IPduGroup 控制即属此类语义，见 §5）。</li>
+</ol>
+<h3 id="engine-actions">3.5 动作执行 <code>BswM_ExecuteActionLists</code>（:1017）</h3>
+<pre tabindex="0"><code>for 每个 ActionListQueue[i]==executionLevel:          :1028-1032
+ ├─ 置 BLOCKED（防重入）                               :1035
+ ├─ 出临界区 → 调生成函数 BswM_GetFctPtrOfActionLists(i)()  :1036-1038
+ └─ 回临界区 → 置 IDLE                                 :1042-1043
+</code></pre><p>执行期间<strong>离开临界区</strong>，允许高优先级中断/任务抢占；动作函数内部若再调 BswM 回调（如 <code>ComM_CommunicationAllowed</code> 触发 ComM 通知），新请求会排队等下一轮 while 循环——这就是嵌套仲裁的并发安全设计。</p>
+<h3 id="engine-main">3.6 周期路径 <code>BswM_MainFunction</code>（:4275）</h3>
+<pre tabindex="0"><code>BswM_MainFunction                                    :4275
+ ├─ 拿信号量；若原 UNLOCKED → ProcessQueuedRequests()  :4294-4297  (补处理立即请求)
+ ├─ BswM_SwcModeRequestUpdateFct()  /* 读 RTE 请求端口 */ :4301
+ ├─ BswM_DecreaseTimer()          /* 全部定时器减1 */   :4308
+ ├─ BswM_ExecuteDeferredRules()   /* 延迟规则仲裁+执行 */ :4313
+ ├─ 再 ProcessQueuedRequests() + 解锁                  :4322-4325
+ ├─ BswM_ModeNotificationFct()    /* RTE 模式切换通知 */ :4328
+ └─ BswM_ExecuteIpduGroupControl()/* Com IPduGroup 开关 */ :4332
+</code></pre><p>调度点：<code>Appl\GenData\Rte_SystemApplication_OsCore0.c:456</code>（周期任务）。<strong>顺序记忆点</strong>：先补立即请求 → 读 SWC 请求 → 减定时器 → 仲裁延迟规则 → 通知 RTE → 刷 IPduGroup。EcuM 文档第 9 节提到&quot;BswM 先评估、EcuM 后推进验证&rdquo;，指的就是 :456 与 :498 两个调度槽的先后。</p>
+<hr>
+<h2 id="tables">4. 生成数据结构（Appl\GenData\BswM_Lcfg.c / BswM_Cfg.h）</h2>
+<p>DaVinci 把配置编译成几张函数指针/索引表：</p>
+<table>
+	<thead>
+			<tr>
+					<th>表</th>
+					<th>内容</th>
+					<th>示例</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Rules</td>
+					<td>每条规则：表达式函数指针、True/False 动作列表索引、初值</td>
+					<td><code>R_ESH_RunToPostRun</code></td>
+			</tr>
+			<tr>
+					<td>Expressions</td>
+					<td>逻辑表达式函数（读状态变量做比较/与或）</td>
+					<td><code>BswM_Expression_R_ESH_RunToPostRun</code></td>
+			</tr>
+			<tr>
+					<td>ActionLists</td>
+					<td>动作列表函数（顺序调 API/改状态/嵌套仲裁）</td>
+					<td><code>AL_RunToPostRun</code>（:1217）</td>
+			</tr>
+			<tr>
+					<td>ImmediateUser→RulesInd</td>
+					<td>立即请求源到规则索引区间</td>
+					<td>CanSM/Dcm/Generic</td>
+			</tr>
+			<tr>
+					<td>DeferredRules</td>
+					<td>延迟规则索引区间</td>
+					<td>ESH/CC 大部分规则</td>
+			</tr>
+			<tr>
+					<td>TimerState/TimerValue</td>
+					<td>定时器当前值与重载值</td>
+					<td>SelfRun/NvM 双定时器</td>
+			</tr>
+			<tr>
+					<td>状态变量</td>
+					<td>EcuMModeState、EcuMWakeupState[]、ComMChannelState[]、CanSMChannelState[]、DcmComState[]、ESH_State 等</td>
+					<td>规则表达式的&quot;输入&quot;</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>读代码方法</strong>：拿到一个现象（如&quot;为什么不进 POST_RUN&quot;）→ 在 Lcfg 找对应规则表达式函数 → 看它读哪些状态变量 → 回溯这些变量由哪个回调/动作写入。整条因果链就清楚了。</p>
+<hr>
+<h2 id="rules">5. 本工程规则集详解（状态机的&quot;本体&quot;）</h2>
+<h3 id="esh">5.1 ESH（ECU State Handling）规则链</h3>
+<p>状态变量 <code>BswM_ESH_State</code>：INIT / WAKEUP / RUN / POST_RUN / PREP_SHUTDOWN / WAIT_FOR_NVM（+SLEEP/OFF 由 EcuM 执行序列体现）。规则与动作（行号为 <code>BswM_Lcfg.c</code>）：</p>
+<table>
+	<thead>
+			<tr>
+					<th>规则</th>
+					<th>行</th>
+					<th>条件摘要</th>
+					<th>动作列表</th>
+					<th>效果</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>R_ESH_InitToWakeup</td>
+					<td>1621</td>
+					<td>ESH==INIT</td>
+					<td>AL_InitToWakeup :1288</td>
+					<td>→WAKEUP，RTE 模式 WAKEUP</td>
+			</tr>
+			<tr>
+					<td>R_ESH_WakeupToRun</td>
+					<td>1605</td>
+					<td>validated!=0 或 ComM pending；NvM 就绪/超时</td>
+					<td>AL_WakeupToRun :1273</td>
+					<td>ComM allowed TRUE、SelfRunTimer=10 →RUN</td>
+			</tr>
+			<tr>
+					<td>R_ESH_WakeupToPrep</td>
+					<td>1573</td>
+					<td>pending==0 且 validated==0 且 ComM 无请求</td>
+					<td>AL_WakeupToPrep :1246</td>
+					<td>→PREP_SHUTDOWN</td>
+			</tr>
+			<tr>
+					<td>R_ESH_RunToPostRun</td>
+					<td>1525</td>
+					<td>两通道 NO_COMM + RunReq 全 RELEASED + SelfRunTimer 到期</td>
+					<td>AL_ExitRun :1201 → 嵌套 RunToPostRunNested :1541 → AL_RunToPostRun :1217</td>
+					<td>ComM allowed FALSE、清 validated →POST_RUN</td>
+			</tr>
+			<tr>
+					<td>R_ESH_PostRun</td>
+					<td>1673</td>
+					<td>ESH==POST_RUN</td>
+					<td>AL_ExitPostRun :1322 → PostRunNested :1653</td>
+					<td>见下三分支</td>
+			</tr>
+			<tr>
+					<td>└ PostRunToRun</td>
+					<td>—</td>
+					<td>RunReq 任一 REQUESTED / validated!=0 / ComM pending</td>
+					<td>AL_PostRunToRun :1308</td>
+					<td>→RUN</td>
+			</tr>
+			<tr>
+					<td>└ PostRunToPrepCheck→Nested</td>
+					<td>1299/1637</td>
+					<td>PostRunReq 全 RELEASED</td>
+					<td>AL_PostRunToPrepShutdown</td>
+					<td>→PREP_SHUTDOWN</td>
+			</tr>
+			<tr>
+					<td>R_ESH_PrepToWait</td>
+					<td>1689</td>
+					<td>ESH==PREP_SHUTDOWN 且模式通知==SHUTDOWN</td>
+					<td>AL_PrepShutdownToWaitForNvM :1338</td>
+					<td>NvM_WriteAll+6000 →WAIT_FOR_NVM</td>
+			</tr>
+			<tr>
+					<td>R_ESH_WaitToShutdown</td>
+					<td>1557</td>
+					<td>(NvM 完成或超时) 且 validated==0 且 ComM 无请求</td>
+					<td>AL_WaitForNvMToShutdown :1233</td>
+					<td>EcuM_GoToSelectedShutdownTarget</td>
+			</tr>
+			<tr>
+					<td>R_ESH_WaitToWakeup</td>
+					<td>1589</td>
+					<td>validated!=0 或 ComM pending</td>
+					<td>AL_WaitForNvMWakeup :1257</td>
+					<td>NvM_CancelWriteAll →WAKEUP</td>
+			</tr>
+	</tbody>
+</table>
+<p>完整跳转图见《EcuM状态管理学习文档》第 10 节；此处强调<strong>引擎语义</strong>：每条规则都是&quot;边沿触发+嵌套展开&quot;，例如 <code>AL_ExitRun</code> 执行中调用 <code>ESH_ComM_CheckPendingRequests()</code> 更新 ComM 汇总值，随即在同一轮 while 循环里仲裁 <code>RunToPostRunNested</code>——<strong>一个主函数周期内可以连跳多级状态</strong>。</p>
+<h3 id="cc">5.2 CC（Communication Control）规则链</h3>
+<p>按 CanSM 通道状态 + Dcm 通信控制请求，开关 Com 的 IPduGroup（Rx/Tx/DM）。规则位于 <code>BswM_Lcfg.c:1441-1784</code>，动作最终落到 <code>BswM_ExecuteIpduGroupControl</code>（主函数 :4332 统一刷新）。与 ESH 解耦：ESH 管&quot;ECU 睡不睡&quot;，CC 管&quot;通信开不开&quot;。</p>
+<h3 id="53-定时器语义">5.3 定时器语义</h3>
+<p><code>BswM_UpdateTimer</code> 写重载值并启动；<code>BswM_DecreaseTimer</code>（主函数 :4308）每周期减 1；表达式里用 <code>BswM_GetTimerState==BSWM_TIMER_EXPIRED</code> 判断。SelfRunRequestTimer=10 的作用：进入 RUN 后<strong>自保持 10 个周期</strong>，避免刚进 RUN 就因请求尚未刷新而掉到 POST_RUN（去抖）。</p>
+<hr>
+<h2 id="integration">6. 与 EcuM / ComM / SWC 的闭环</h2>
+<pre tabindex="0"><code>CtLedTask(SWC) ─RTE写 RunRequest/PostRunRequest─▶ BswM_SwcModeRequestUpdateFct(周期读)
+CtLedTask ─Rte_Call SelectShutdownTarget─▶ EcuM（存 target）
+EcuM ─BswM_EcuM_CurrentState/CurrentWakeup(延迟)─▶ BswM 状态变量
+CanSM ─BswM_CanSM_CurrentState(立即)─▶ BswM 立即仲裁 CC 规则
+ComM ─BswM_ComM_CurrentMode(延迟)─▶ BswM 状态变量
+BswM 动作 ─ComM_CommunicationAllowed / NvM_WriteAll / EcuM_GoToSelectedShutdownTarget─▶ 执行
+BswM ─RTE ModeSwitch(ESH_Mode)─▶ SWC 模式通知（BswM_ModeNotificationFct）
+</code></pre><p>应用层触发点回顾：<code>CtLedTask.c:580 EcuSleepRequestHandle()</code> 请求 NO_COMM + 选 SLEEP/Halt + 释放 Run/PostRun 请求 → ESH 规则逐状态推进 → <code>EcuM_EnterSleep</code>。</p>
+<hr>
+<h2 id="checklist">7. 学习要点</h2>
+<ol>
+<li><strong>BswM = 引擎 + 数据</strong>。引擎（BswM.c）全项目通用；状态机形状完全由生成表（BswM_Lcfg.c）决定。改状态机=改配置重新生成，不是改引擎。</li>
+<li><strong>立即 vs 延迟</strong>看 <code>IMMEDIATEUSERUSEDOFxxxMAPPING</code> 开关；延迟源最多慢一拍。</li>
+<li><strong>边沿触发 + Conditional 例外</strong>：解释&quot;为什么动作只执行一次&quot;和&quot;为什么 IPduGroup 每周期都刷&quot;。</li>
+<li><strong>嵌套规则靠 while 循环</strong>：一个周期连跳多级；动作执行期间出临界区，注意重入与排队语义（<code>BSWM_E_ALREADY_QUEUED</code>）。</li>
+<li><strong>规则初值</strong>（<code>BswM_GetInitOfRules</code>）决定启动首拍走向，调试启动问题先看它。</li>
+<li>与 EcuM Flex 的分工：EcuM 执行序列+唤醒位表，BswM 仲裁状态，SWC 表达意愿——三层不要混读。</li>
+</ol>
+<hr>
+<h2 id="reference">附录 A：标准截图索引</h2>
+<table>
+	<thead>
+			<tr>
+					<th>图</th>
+					<th>页</th>
+					<th>文件</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Fig 1 规则伪代码</td>
+					<td>26</td>
+					<td>images/p026_fig1_规则伪代码.png</td>
+			</tr>
+			<tr>
+					<td>Fig 2 动作列表示例</td>
+					<td>31</td>
+					<td>images/p031_fig2_动作列表示例.png</td>
+			</tr>
+			<tr>
+					<td>Fig 3 模式处理周期</td>
+					<td>32</td>
+					<td>images/p032_fig3_模式处理周期.png</td>
+			</tr>
+			<tr>
+					<td>Fig 4 端口连接</td>
+					<td>41</td>
+					<td>images/p041_fig4_端口连接.png</td>
+			</tr>
+			<tr>
+					<td>9.1 延迟操作时序</td>
+					<td>72</td>
+					<td>images/p072_seq1_延迟操作.png</td>
+			</tr>
+			<tr>
+					<td>9.2 立即操作时序</td>
+					<td>73</td>
+					<td>images/p073_seq2_立即操作.png</td>
+			</tr>
+	</tbody>
+</table>
+<p>（完）</p>
+<h2 id="related">配套阅读</h2>
+<ul>
+<li><a href="/posts/ecum-handbook/">EcuM · ECU 生命周期</a></li>
+<li><a href="/posts/bswm-handbook/">BswM · 模式仲裁</a></li>
+<li><a href="/posts/nm-handbook/">NM · 网络管理</a></li>
+<li><a href="/posts/comm-cansm-handbook/">ComM / CanSM · 通信链路</a></li>
+</ul>
+</div>
+      <div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="/lab/?model=bswm">在配套交互实验室中继续探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <nav class="article-navigation" aria-label="相邻文章"><a href="/posts/nm-coordinated-sleep/"><small>继续阅读</small><strong>释放请求后为什么还不睡？CanNm 协调与 LIGHT 的边界</strong></a><a href="/posts/bswm-arbitration/"><small>另一篇笔记</small><strong>BswM 不是另一个 switch：从请求到规则与动作列表</strong></a></nav>
+    </article>
+    <aside class="article-aside">
+      <div class="toc-card"><div class="toc-heading"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+ 本文目录 <span id="reading-percent">0%</span></div><nav id="TableOfContents">
+  <ul>
+    <li><a href="#overview">0. 先建立心智模型：BswM 的&quot;状态机&quot;不是写死的 switch</a></li>
+    <li><a href="#processing">1. 标准视角：仲裁、控制、处理周期</a>
+      <ul>
+        <li><a href="#11-模式处理周期figure-3721p32">1.1 模式处理周期（Figure 3，§7.2.1，p32）</a></li>
+        <li><a href="#12-端口架构figure-4576p41">1.2 端口架构（Figure 4/5，§7.6，p41）</a></li>
+      </ul>
+    </li>
+    <li><a href="#configuration">2. 工程配置事实</a></li>
+    <li><a href="#engine">3. 引擎执行链路（BSW\BswM\BswM.c）</a>
+      <ul>
+        <li><a href="#engine-init">3.1 初始化 <code>BswM_Init</code>（:1200）</a></li>
+        <li><a href="#engine-input">3.2 请求入口：以 <code>BswM_EcuM_CurrentState</code> 为例（:3049）</a></li>
+        <li><a href="#engine-immediate">3.3 立即路径 <code>BswM_ImmediateModeRequest</code>（:585）</a></li>
+        <li><a href="#engine-arbitration">3.4 仲裁核心 <code>BswM_ArbitrateRule</code>（:365）</a></li>
+        <li><a href="#engine-actions">3.5 动作执行 <code>BswM_ExecuteActionLists</code>（:1017）</a></li>
+        <li><a href="#engine-main">3.6 周期路径 <code>BswM_MainFunction</code>（:4275）</a></li>
+      </ul>
+    </li>
+    <li><a href="#tables">4. 生成数据结构（Appl\GenData\BswM_Lcfg.c / BswM_Cfg.h）</a></li>
+    <li><a href="#rules">5. 本工程规则集详解（状态机的&quot;本体&quot;）</a>
+      <ul>
+        <li><a href="#esh">5.1 ESH（ECU State Handling）规则链</a></li>
+        <li><a href="#cc">5.2 CC（Communication Control）规则链</a></li>
+        <li><a href="#53-定时器语义">5.3 定时器语义</a></li>
+      </ul>
+    </li>
+    <li><a href="#integration">6. 与 EcuM / ComM / SWC 的闭环</a></li>
+    <li><a href="#checklist">7. 学习要点</a></li>
+    <li><a href="#reference">附录 A：标准截图索引</a></li>
+    <li><a href="#related">配套阅读</a></li>
+  </ul>
+</nav><a class="toc-top" href="#top">回到开头 ↑</a></div>
+      <div class="reading-series"><span class="section-index">LEARNING SERIES</span><h2>BswM · 模式仲裁</h2><a href="/posts/bswm-handbook/">完整手册 →</a><a href="/posts/bswm-arbitration/">读懂 BswM 仲裁 →</a></div>
+      <a class="aside-lab" href="/lab/?model=bswm"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<strong>让抽象状态，看得见</strong><span>打开配套交互演示 →</span></a>
+    </aside>
+  </div>
+</div>
+</main>
+  <footer class="site-footer container">
+  <div class="footer-top">
+    <a class="footer-brand" href="/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a>
+    <div class="footer-links"><a href="/posts/">文章归档</a><a href="/tags/">标签索引</a><a href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+ RSS 订阅</a><a href="https://github.com/johndnaoi/myblog" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 源码</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 YuSheng Song <span class="footer-divider">/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class="footer-divider">·</span> 背景来自 <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
+</footer>
+
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+ 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>
+
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+</a>
+</body>
+</html>

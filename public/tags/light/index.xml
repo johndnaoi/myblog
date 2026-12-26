@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>LIGHT on 车载软件工程师笔记</title>
+    <link>http://localhost:1313/tags/light/</link>
+    <description>Recent content in LIGHT on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 26 Dec 2026 09:03:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/light/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>释放请求后为什么还不睡？CanNm 协调与 LIGHT 的边界</title>
+      <link>http://localhost:1313/posts/nm-coordinated-sleep/</link>
+      <pubDate>Sat, 26 Dec 2026 09:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/nm-coordinated-sleep/</guid>
+      <description>从 CanNm 的三模式、五状态理解网络释放与超时，再回到工程：ComM LIGHT 定时器并不是总线 NM 协议。</description>
+    </item>
+    <item>
+      <title>NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册</title>
+      <link>http://localhost:1313/posts/nm-handbook/</link>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/nm-handbook/</guid>
+      <description>理解 CanNm 的模式、状态与定时器，并与工程中的 LIGHT 变体对照。</description>
+    </item>
+    <item>
+      <title>ComM 请求已提交，为什么总线还没 FULL？</title>
+      <link>http://localhost:1313/posts/comm-request-chain/</link>
+      <pubDate>Sat, 26 Dec 2026 09:02:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/comm-request-chain/</guid>
+      <description>区分 ComM 的三种对外模式与五个内部状态，沿 CommunicationAllowed、迁移表和 CanSM 实际模式上报追踪一条通信请求。</description>
+    </item>
+  </channel>
+</rss>

@@ -39,6 +39,28 @@ svg { background: #091327; border-color: #4fa2ff33; min-width: 700px; }
 .cond { line-height: 1.9; }
 input { accent-color: #42d9ff; }
 .model-warning { margin: 16px 18px 0; padding: 12px 16px; background: #2a251e; border: 1px solid #d1b77e44; border-radius: 7px; color: #d9caa4; font-size: 12px; line-height: 1.9; }
+.model-warning a { color: #a1eaff; text-underline-offset: 3px; }
+.pstep div { background: #112342; border-color: #4fa2ff44; color: #a3b7d6; }
+.pstep div.on { background: #103e64; border-color: #42d9ff; color: #c8f3ff; }
+th, td { border-color: #4fa2ff33; }
+th { background: #112342; color: #9bdfff; }
+tr.fire td { background: #103e64; }
+.pill.T { background: #12618c; }
+.pill.F { background: #425777; }
+.panel-title { color: #9bdfff; }
+.chain { background: #112342; border-color: #38689d; color: #b8d7ef; }
+.sub rect { fill: #122541; stroke: #4d79ab; }
+.sub text { fill: #c6dbf5; }
+.sub.active rect { fill: #103e64; stroke: #42d9ff; }
+.sub.active text { fill: #c8f3ff; }
+svg > text { fill: #91add1; }
+.bus { background: #091327; border: 1px solid #4fa2ff33; }
+.bus .node { background: #17345c; color: #d5e5fa; }
+.pdu { background: #42d9ff; color: #091327; }
+.model-nm #right { grid-template-columns: 1fr 1fr; }
+.model-bswm #mid .card, .model-communication #mid .card { overflow-x: auto; }
+.model-bswm #rules { min-width: 620px; }
+.model-bswm .pstep { min-width: 620px; }
 @media (max-width: 1050px) {
   #right { grid-template-columns: 1fr 1fr; }
   #right .card:last-child { grid-column: 1 / -1; }
@@ -50,10 +72,11 @@ input { accent-color: #42d9ff; }
   #left .card:last-child { grid-column: 1 / -1; }
   #mid { margin-block: 14px; }
   #right { display: block; }
+  .model-nm #right { display: block; }
   header { padding: 16px; }
   header h1 { font-size: 17px; }
   .card { padding: 12px; }
   button.ev { font-size: 11px; }
   .model-warning { margin: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .edge.fire { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .edge.fire { animation: none; } .pdu { transition: none; } }

@@ -7,10 +7,10 @@ Hugo + 本地 CSS / 原生 JavaScript 构建的个人技术博客，保留 Paper
 需要 Hugo **0.158.0 或更高版本**（当前已在 0.173.1 验证）。
 
 ```bash
-hugo server --bind 127.0.0.1 --port 1313 --disableFastRender
+hugo server --bind 127.0.0.1 --port 1313 --disableFastRender --destination .hugo-preview
 ```
 
-打开 <http://127.0.0.1:1313/>。新文章保存在 `content/posts/`，`draft = false` 才会正式发布；草稿可用 `hugo server -D` 预览。
+打开 <http://127.0.0.1:1313/>。也可运行 `npm run dev`；开发输出在已忽略的 `.hugo-preview/` 中，不改写正式 `public/`。新文章保存在 `content/posts/`，`draft = false` 才会正式发布；草稿可在预览命令中加 `-D`。
 
 ## 构建与部署
 
@@ -24,12 +24,12 @@ hugo --gc --minify --cleanDestinationDir
 
 ## 页面与交互
 
-- 首页：专题手册、四篇导读、学习路径、作者介绍、生命周期速览。
-- `/posts/`：文章归档与主题筛选。
+- 首页：四组模块地图、完整手册、八篇导读、学习路径、作者介绍、生命周期速览。
+- `/posts/`：文章归档、模块筛选与主题筛选（组合手册同时归属 ComM / CanSM）。
 - `/tags/`、`/categories/`：标签和分类索引。
 - `/search/`：中文 / 英文全文检索；任意页面 `Ctrl/Cmd + K` 打开搜索。
 - 文章页：目录定位、阅读进度、代码复制、图片放大、移动端表格滚动。
-- `/lab/`：来自用户学习文档的经典 EcuM 状态教学演示，明确区分 Flex 实际工程。
+- `/lab/`：EcuM、BswM、CanNm 和 ComM / CanSM 四个教学演示，支持选择模块、URL 深链接与浏览器前进后退，只挂载一个 iframe。
 - `/about/`：作者、内容边界与素材授权。
 - `/index.xml`：RSS 订阅。
 
@@ -51,6 +51,33 @@ python scripts/import-ecum.py --source "E:\AutoSar\Document\EcuM状态管理学�
 - 导读：`content/posts/ecum-*.md`
 
 注意：原始笔记中的工程结论未在此次界面工作中重新核验，定时器数值以周期计，不应直接当作毫秒。动态演示不是 Flex 工程仿真。
+
+## 导入 BswM、NM、ComM / CanSM
+
+```powershell
+python scripts/import-state-notes.py --source "E:\AutoSar\Document"
+```
+
+可加 `--module bswm`、`--module nm` 或 `--module communication` 单独导入。默认拒绝覆盖已有文件；更新前先 review，再显式添加 `--force`。所有源文件保持不变。
+
+保留 ComM / CanSM 原文的合并结构，不人为拆散跨模块调用链；另写 ComM 和 CanSM 两篇导读便于按模块进入。
+
+| 专题 | 完整手册 | 配图 | 导读 | 独立演示 |
+| --- | --- | --- | --- | --- |
+| EcuM | `content/posts/ecum-handbook/` | 19 | 4 | `/lab/ecum/` |
+| BswM | `content/posts/bswm-handbook/` | 6 | 1 | `/lab/bswm/` |
+| NM | `content/posts/nm-handbook/` | 17 | 1 | `/lab/nm/` |
+| ComM / CanSM | `content/posts/comm-cansm-handbook/` | 26 | 2 | `/lab/comm-cansm/` |
+
+`data/notebook.json` 统一管理专题元数据、导入文件名、章节锚点、配图数量与实验步骤。首页、实验室、自动化检查均读取该文件，避免硬编码文章数。专题合计 12 篇文章、68 张配图。
+
+动态演示里的原本地标准截图库链接改为博客对应章节，完整保留原始教学脚本，并额外标明边界：
+
+- BswM：示例立即 SWC 请求不等同所有 RTE 端口的真实调度。
+- NM：该工程配置为 ComM LIGHT，无实际 Nm/CanNm 协议栈；CanNm 演示是规范学习模型。
+- ComM / CanSM：硬件确认与计时已简化，教学 SILENT 按钮不代表真实 SWC 接口允许任意模式值。
+
+共享演示样式在 `static/css/ecum-lab.css`，延续深空蓝 / 电光青界面。导入不会连带发布标准 PDF、其他工程源码或整个文档目录。
 
 ## 自动化检查
 
@@ -75,4 +102,4 @@ python scripts/check-site.py
 
 背景 `static/images/dimension-bg.jpg` 取自 **Dimension by HTML5 UP / @ajlkn**，依据 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 使用。页面已保留原作者与许可链接，原始许可位于 `static/licenses/dimension.txt`。布局与交互为重新设计。
 
-EcuM 内容由用户提供；标准配图保留出处，相关标准、供应商名称及商标归各自权利人所有。
+各模块学习内容由用户提供；标准配图保留出处，相关标准、供应商名称及商标归各自权利人所有。

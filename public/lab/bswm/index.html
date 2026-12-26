@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BswM 模式仲裁动态演示（AUTOSAR SWS BSWModeManager §7/§9）</title>
+<style>
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;margin:0;background:#f4f6f9;color:#222}
+  header{background:#274a33;color:#fff;padding:14px 22px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:12px;color:#d3e2d7}
+  #wrap{display:flex;gap:14px;padding:14px;align-items:flex-start;flex-wrap:wrap}
+  #left{width:262px;flex:none}
+  #mid{flex:1;min-width:700px}
+  #right{width:350px;flex:none}
+  .card{background:#fff;border:1px solid #d8dee6;border-radius:8px;padding:12px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:14px;color:#274a33}
+  button.ev{display:block;width:100%;margin:5px 0;padding:7px 9px;font-size:12.5px;text-align:left;
+        border:1px solid #b9c4d0;border-radius:6px;background:#eef5ef;cursor:pointer}
+  button.ev:hover{background:#dceade}
+  button.ev{white-space:normal;word-break:break-word;overflow-wrap:break-word;line-height:1.4}
+  .row{display:flex;gap:6px}.row button.ev{flex:1;min-width:0}
+  svg{width:100%;height:auto;background:#fff;border:1px solid #d8dee6;border-radius:8px}
+  .state rect{fill:#e8f0e9;stroke:#5b7893;stroke-width:1.5}
+  .state text{font-size:12.5px;fill:#22384c}
+  .state{cursor:pointer}
+  .state.active rect{fill:#ffd766;stroke:#b8860b;stroke-width:2.5}
+  .edge{stroke:#8fa3b8;stroke-width:1.6;fill:none;marker-end:url(#arr);cursor:pointer}
+  .edge:hover{stroke:#3f6f9f;stroke-width:2.4}
+  .edge.fire{stroke:#d9480f;stroke-width:3;marker-end:url(#arrFire);stroke-dasharray:7 5;animation:dash .6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-24}}
+  .elabel{font-size:10.5px;fill:#4a5a6b;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+  .pstep{display:flex;gap:8px;margin:6px 0}
+  .pstep div{flex:1;text-align:center;padding:8px 4px;border:1.5px solid #b9c4d0;border-radius:8px;font-size:12px;background:#f4f8f4;color:#41586e}
+  .pstep div.on{background:#ffd766;border-color:#b8860b;color:#5a4500;font-weight:bold}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th,td{border:1px solid #d8dee6;padding:5px 7px;text-align:left;vertical-align:top}
+  th{background:#eef5ef}
+  tr.fire td{background:#ffe9c2}
+  .pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;color:#fff}
+  .pill.T{background:#3f8f5f}.pill.F{background:#98a4b3}
+  #log{font-size:12px;max-height:220px;overflow-y:auto;line-height:1.55}
+  #log div{border-bottom:1px dashed #e0e5eb;padding:3px 0}
+  #log .t{color:#8a97a5}
+  #funcs{font-size:12.5px;line-height:1.6}
+  #funcs .fn{margin:6px 0;padding:6px 8px;background:#f0f7f1;border-left:3px solid #3f8f5f;border-radius:4px}
+  .refs{margin-top:9px;padding:7px 9px;background:#f0f7f1;border-left:3px solid #3f8f5f;border-radius:4px;font-size:12px;line-height:1.7}
+  .refs b{color:#274a33}
+  .refs a{display:inline-block;margin:3px 6px 0 0;padding:2px 7px;border:1px solid #9cc4a8;border-radius:12px;background:#fff;color:#2f6040;text-decoration:none;font-size:11.5px}
+  .refs a:hover{background:#dceade;border-color:#5b9b70}
+  .stdlink{display:inline-block;margin-top:6px;padding:3px 9px;border:1px solid #9cc4a8;border-radius:12px;background:#2f5c40;color:#eaf6ec;text-decoration:none;font-size:11.5px}
+  .stdlink:hover{background:#3c7352}
+  .cond{font-size:12.5px;line-height:1.9}
+  .hint{margin-top:8px;padding:7px 9px;background:#fff7e0;border-left:3px solid #d0a000;border-radius:4px;
+        font-size:12.5px;line-height:1.6;color:#6b5300}
+  .hint b{color:#8a5a00}
+  .legend{font-size:11.5px;color:#5a6b7d;line-height:1.6}
+  label.sw{font-size:12.5px}
+</style>
+<link rel="stylesheet" href="/css/ecum-lab.css">
+</head>
+<body class="model-bswm">
+<header>
+  <h1>BswM 模式仲裁动态演示</h1>
+  <p>依据 AUTOSAR_SWS_BSWModeManager.pdf（R4.4.0）§7.1 仲裁 / §7.2 控制 / §7.2.1 处理周期 / §9 立即与延迟时序。状态机形状由"规则表"数据决定——此处用与工程同构的示例 ESH 规则集演示；点击规则行或跳转边查看函数作用。<br><a class="stdlink" target="_blank" rel="noopener" href="/posts/bswm-handbook/#reference">打开配套手册与标准配图索引</a></p>
+</header>
+<div class="model-warning"><b>教学模型边界：</b>示例 ESH 规则与加速定时器仅用于理解仲裁。原图将 SWC 请求简化为立即事件；实际 RTE 请求端口更新与 Generic 立即映射需按工程配置区分。 <a href="/posts/bswm-handbook/" target="_blank" rel="noopener">阅读完整手册</a> · <a href="/lab/?model=bswm" target="_blank" rel="noopener">返回实验室</a></div>
+<div id="wrap">
+  <div id="left">
+    <div class="card">
+      <h3>立即请求源（回调内当场仲裁）</h3>
+      <button class="ev" data-ev="runReq">SWC RunRequest=REQUESTED（立即）</button>
+      <button class="ev" data-ev="runRel">SWC RunRequest=RELEASED（立即）</button>
+      <button class="ev" data-ev="postReq">PostRunRequest=REQUESTED（立即）</button>
+      <button class="ev" data-ev="postRel">PostRunRequest=RELEASED（立即）</button>
+      <button class="ev" data-ev="cansm">BswM_CanSM_CurrentState（FULL/NO_COMM）</button>
+    </div>
+    <div class="card">
+      <h3>延迟请求源（只存值，等主函数）</h3>
+      <button class="ev" data-ev="ecumState">BswM_EcuM_CurrentState（RUN/SLEEP…）</button>
+      <button class="ev" data-ev="ecumWk">BswM_EcuM_CurrentWakeup（VALIDATED/EXPIRED）</button>
+      <button class="ev" data-ev="commMode">BswM_ComM_CurrentMode（FULL/NO_COM）</button>
+      <button class="ev" data-ev="nvm">NvM 作业完成通知（BswM_NvM_CurrentJobMode）</button>
+    </div>
+    <div class="card">
+      <h3>执行</h3>
+      <button class="ev" data-ev="main"><b>BswM_MainFunction()</b>（处理周期）</button>
+      <label class="sw"><input type="checkbox" id="auto"> 自动周期调用</label>
+      <button class="ev" data-ev="reset">复位演示</button>
+    </div>
+    <div class="card legend">
+      <b>读图提示</b><br>
+      · 立即源：回调→存值→<b>当场</b>仲裁+执行动作（不等主函数）。<br>
+      · 延迟源：回调只存值，主函数里统一仲裁。<br>
+      · 规则<b>边沿触发</b>：结果不变不重复执行动作列表。<br>
+      · 动作列表可<b>嵌套仲裁</b>（如 ExitRun→Nested），一周期连跳多级。<br>
+      · 青色=当前 ESH 状态；表格亮青色行=本拍触发执行的规则。
+    </div>
+  </div>
+  <div id="mid">
+    <div class="card">
+      <h3>模式处理周期（标准 Figure 3）</h3>
+      <div class="pstep">
+        <div id="p1">① 请求接收<br><span style="font-size:10.5px">立即排队 / 延迟存值</span></div>
+        <div id="p2">② 模式仲裁<br><span style="font-size:10.5px">评估规则表达式</span></div>
+        <div id="p3">③ 动作执行<br><span style="font-size:10.5px">动作列表 / 嵌套</span></div>
+        <div id="p4">④ 模式通知<br><span style="font-size:10.5px">RTE ModeSwitch / IPduGroup</span></div>
+      </div>
+    </div>
+    <svg viewBox="0 0 1100 410">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#8fa3b8"/></marker>
+        <marker id="arrFire" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d9480f"/></marker>
+      </defs>
+      <g class="edges">
+        <path class="edge" id="e_init_wake" d="M170,78 L250,78"/>
+        <path class="edge" id="e_wake_run" d="M410,78 L490,78"/>
+        <path class="edge" id="e_run_post" d="M630,78 L680,78"/>
+        <path class="edge" id="e_post_prep" d="M840,78 L900,78"/>
+        <path class="edge" id="e_post_run" d="M680,102 C650,140 600,140 628,102"/>
+        <path class="edge" id="e_wake_prep" d="M410,92 C500,140 800,150 940,106"/>
+        <path class="edge" id="e_prep_wait" d="M1000,106 L1000,215 L820,215 L820,250"/>
+        <path class="edge" id="e_wait_exec" d="M700,278 L600,278"/>
+        <path class="edge" id="e_wait_wake" d="M740,250 L740,228 L520,228 C450,228 360,205 320,155 C300,130 288,114 286,106"/>
+        <path class="edge" id="e_exec_wait" d="M480,306 C480,360 780,360 780,306"/>
+      </g>
+      <g class="state" id="sINIT"><rect x="20" y="50" width="150" height="56" rx="10"/><text x="95" y="74" text-anchor="middle">INIT</text><text x="95" y="92" text-anchor="middle" font-size="10">BswM_Init 后</text></g>
+      <g class="state" id="sWAKE"><rect x="250" y="50" width="160" height="56" rx="10"/><text x="330" y="74" text-anchor="middle">WAKEUP</text><text x="330" y="92" text-anchor="middle" font-size="10">启动后唤醒判定</text></g>
+      <g class="state" id="sRUN"><rect x="490" y="50" width="140" height="56" rx="10"/><text x="560" y="74" text-anchor="middle">RUN</text><text x="560" y="92" text-anchor="middle" font-size="10">通信允许</text></g>
+      <g class="state" id="sPOST"><rect x="680" y="50" width="160" height="56" rx="10"/><text x="760" y="74" text-anchor="middle">POST_RUN</text><text x="760" y="92" text-anchor="middle" font-size="10">收尾窗口</text></g>
+      <g class="state" id="sPREP"><rect x="900" y="50" width="160" height="56" rx="10"/><text x="980" y="74" text-anchor="middle">PREP_SHUTDOWN</text><text x="980" y="92" text-anchor="middle" font-size="10">关断准备</text></g>
+      <g class="state" id="sEXEC"><rect x="360" y="250" width="240" height="56" rx="10"/><text x="480" y="274" text-anchor="middle">交 EcuM 执行</text><text x="480" y="292" text-anchor="middle" font-size="10">GoToSelectedShutdownTarget</text></g>
+      <g class="state" id="sWAIT"><rect x="700" y="250" width="160" height="56" rx="10"/><text x="780" y="274" text-anchor="middle">WAIT_FOR_NVM</text><text x="780" y="292" text-anchor="middle" font-size="10">NvM_WriteAll</text></g>
+      <g class="labels">
+        <text class="elabel" x="210" y="30" text-anchor="middle">R_InitToWakeup</text>
+        <text class="elabel" x="450" y="30" text-anchor="middle">R_WakeupToRun</text>
+        <text class="elabel" x="655" y="26" text-anchor="middle">R_RunToPostRun</text>
+        <text class="elabel" x="655" y="39" text-anchor="middle">(+Nested)</text>
+        <text class="elabel" x="870" y="30" text-anchor="middle">ToPrepNested</text>
+        <text class="elabel" x="655" y="176" text-anchor="middle">嵌套回 RUN</text>
+        <text class="elabel" x="800" y="132" text-anchor="middle">无唤醒且无请求</text>
+        <text class="elabel" x="900" y="200" text-anchor="middle">R_PrepToWait</text>
+        <text class="elabel" x="650" y="240" text-anchor="middle">R_WaitToShutdown</text>
+        <text class="elabel" x="545" y="212" text-anchor="middle">来了唤醒</text>
+        <text class="elabel" x="630" y="380" text-anchor="middle">唤醒后回 WAIT 再仲裁</text>
+      </g>
+    </svg>
+    <div class="card">
+      <h3>示例规则表（数据驱动的状态机本体；点击行看函数）</h3>
+      <table id="rules">
+        <tr><th>规则</th><th>表达式（条件摘要）</th><th>TRUE 动作列表</th><th>上拍结果</th></tr>
+      </table>
+    </div>
+  </div>
+  <div id="right">
+    <div class="card">
+      <h3>模式请求 / 状态变量（仲裁的输入）</h3>
+      <div class="cond" id="vars"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="card">
+      <h3>函数作用说明</h3>
+      <div id="funcs">点击事件、规则行、状态或跳转边查看涉及函数及其作用。</div>
+    </div>
+    <div class="card">
+      <h3>事件日志</h3>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+<script>
+var NOTEBOOK_REFS={"bswm-cycle": "/posts/bswm-handbook/#processing", "bswm-immediate": "/posts/bswm-handbook/#configuration", "bswm-action": "/posts/bswm-handbook/#engine", "bswm-main": "/posts/bswm-handbook/#engine-main", "bswm-cansm": "/posts/bswm-handbook/#integration", "bswm-init": "/posts/bswm-handbook/#engine-init", "ecu-wakeup": "/posts/ecum-handbook/#ecu-wakeup", "ecu-run": "/posts/ecum-handbook/#ecu-run", "ecu-shutdown": "/posts/ecum-handbook/#ecu-shutdown", "nm-states": "/posts/nm-handbook/#states", "nm-repeat": "/posts/nm-handbook/#network-mode", "nm-normal": "/posts/nm-handbook/#network-mode", "nm-ready": "/posts/nm-handbook/#network-mode", "nm-prepare": "/posts/nm-handbook/#prepare-bus-sleep", "nm-timeout": "/posts/nm-handbook/#pdu-timers", "nm-cbv": "/posts/nm-handbook/#pdu-format", "nm-netreq": "/posts/nm-handbook/#states", "nm-rx": "/posts/nm-handbook/#tx-rx", "nm-rx-api": "/posts/nm-handbook/#tx-rx", "nm-timeout-ex": "/posts/nm-handbook/#pdu-timers"};
+function notebookRef(a){return NOTEBOOK_REFS[a]||"/posts/bswm-handbook/#reference";}
+</script>
+<script>
+"use strict";
+var FUNC={
+"BswM_Init":"初始化：队列信号量上锁、动作队列置 IDLE、规则状态取配置初值、各模式状态变量取初值；之后主函数开始仲裁。",
+"BswM_MainFunction":"周期处理：补处理立即请求→读 SWC 请求端口→定时器减1→仲裁全部延迟规则→执行动作→RTE 模式通知→IPduGroup 控制。",
+"BswM_RequestMode":"SWC 经 RTE 写模式请求端口（如 ESH RunRequest）；配置为立即用户时当场触发仲裁。",
+"BswM_ImmediateModeRequest":"立即请求入口：临界区内把请求置 QUEUED；若信号量空闲则当场 BswM_ProcessQueuedRequests 仲裁+执行。",
+"BswM_ProcessQueuedRequests":"循环取 QUEUED 请求→仲裁其关联规则→动作列表入队→执行；while 循环展开嵌套规则，一周期可连跳多级。",
+"BswM_ArbitrateRule":"仲裁核心：调规则表达式函数；TRUE 取 True 动作列表、FALSE 取 False 列表；结果与上拍相同且非 Conditional 则不执行（边沿触发）。",
+"BswM_ExecuteActionLists":"按队列顺序执行动作列表函数；执行期间置 BLOCKED 防重入、离开临界区允许抢占，执行完置 IDLE。",
+"BswM_ExecuteDeferredRules":"主函数内对全部延迟规则逐条仲裁，命中动作入队后统一执行。",
+"BswM_DecreaseTimer":"主函数内所有 BswM 定时器减1（SelfRunRequestTimer、NvM_WriteAllTimer 等）。",
+"BswM_UpdateTimer":"动作中启动/重装定时器（如进入 RUN 装 SelfRunRequestTimer=10）。",
+"BswM_ModeNotificationFct":"把模式切换经 RTE ModeSwitch 端口通知订阅 SWC（如 ESH_Mode）。",
+"BswM_ExecuteIpduGroupControl":"统一刷新 Com IPduGroup 的 Rx/Tx/DM 开关（CC 规则的动作落点）。",
+"BswM_EcuM_CurrentState":"EcuM 状态通知回调：存 EcuMModeState；本工程配置为延迟源，等主函数仲裁。",
+"BswM_EcuM_CurrentWakeup":"EcuM 唤醒源状态通知：按位掩码存各源状态（PENDING/VALIDATED/EXPIRED）；延迟源。",
+"BswM_ComM_CurrentMode":"ComM 通道模式通知：存 ComMChannelState；延迟源。",
+"BswM_CanSM_CurrentState":"CanSM 通道状态通知：存 CanSMChannelState；本工程配置为立即源，当场仲裁 CC 规则。",
+"BswM_NvM_CurrentJobMode":"NvM 作业模式通知（WriteAll 完成等）：存 NvMJobState，供 WAIT_FOR_NVM 规则判断。",
+"BswM_SwcModeRequestUpdateFct":"主函数内读取 RTE 请求端口（RunRequest/PostRunRequest）到本地变量。",
+"ComM_CommunicationAllowed":"动作：告知 ComM 是否允许通信（进 RUN 置 TRUE，退 RUN 置 FALSE）。",
+"EcuM_ClearValidatedWakeupEvent":"动作：清 EcuM validated 位表（退 RUN 时防旧唤醒阻止关机）。",
+"EcuM_GetValidatedWakeupEvents":"规则表达式读取 EcuM validated 唤醒位表（!=0 表示有确认唤醒）。",
+"EcuM_GetPendingWakeupEvents":"规则表达式读取 pending 唤醒位表。",
+"EcuM_GoToSelectedShutdownTarget":"动作：交 EcuM 执行睡眠/关机序列（SLEEP→GoHalt/GoPoll；OFF/RESET→GoDown）。",
+"NvM_WriteAll":"动作：触发全量 NvM 写块（WAIT_FOR_NVM 进入时）。",
+"NvM_CancelWriteAll":"动作：取消全量写（WAIT_FOR_NVM 期间来了唤醒）。",
+"ESH_ComM_CheckPendingRequests":"动作：汇总 ComM 各通道 pending 请求到 ESH_ComMPendingRequests 变量，供嵌套规则判断。",
+"BswM_Action_RuleHandler":"动作中手动触发嵌套规则仲裁（如 ExitRun 内触发 RunToPostRunNested）。",
+"BswM_RuleControl":"运行时启用/停用某规则（停用后仲裁跳过）。",
+"Rte_Switch":"RTE 模式切换：动作列表把 ESH_Mode 等模式通知 SWC。"
+};
+var V={esh:"INIT",runReq:1,postReq:1,validated:1,pending:0,comm:"FULL",cansm:"FULL",nvmDone:true,selfT:0,writeT:0};
+var logEl=document.getElementById("log"),funcsEl=document.getElementById("funcs");
+function log(m){var d=document.createElement("div");d.innerHTML='<span class="t">['+new Date().toLocaleTimeString()+']</span> '+m;logEl.prepend(d);while(logEl.children.length>80)logEl.lastChild.remove();}
+var REF={"BswM_Init":"bswm-init","BswM_MainFunction":"bswm-main","BswM_DecreaseTimer":"bswm-main","BswM_ExecuteDeferredRules":"bswm-main","BswM_SwcModeRequestUpdateFct":"bswm-main","BswM_RequestMode":"bswm-immediate","BswM_ImmediateModeRequest":"bswm-immediate","BswM_ProcessQueuedRequests":"bswm-immediate","BswM_ArbitrateRule":"bswm-cycle","BswM_ExecuteActionLists":"bswm-action","BswM_ModeNotificationFct":"bswm-action","BswM_ExecuteIpduGroupControl":"bswm-action","BswM_UpdateTimer":"bswm-action","BswM_CanSM_CurrentState":"bswm-cansm","BswM_EcuM_CurrentState":"bswm-immediate","BswM_EcuM_CurrentWakeup":"bswm-immediate","BswM_ComM_CurrentMode":"bswm-immediate","BswM_NvM_CurrentJobMode":"bswm-immediate","EcuM_GetValidatedWakeupEvents":"ecu-wakeup","EcuM_GetPendingWakeupEvents":"ecu-wakeup","EcuM_ClearValidatedWakeupEvent":"ecu-run","EcuM_GoToSelectedShutdownTarget":"ecu-shutdown","NvM_WriteAll":"bswm-action","NvM_CancelWriteAll":"bswm-action","Rte_Switch":"bswm-action","ComM_CommunicationAllowed":"bswm-action","BswM_Action_RuleHandler":"bswm-cycle","BswM_RuleControl":"bswm-cycle"};
+var REFNAME={"bswm-cycle":"模式处理周期","bswm-immediate":"立即 vs 延迟","bswm-action":"动作列表","bswm-main":"BswM_MainFunction","bswm-cansm":"CanSM 回调","bswm-init":"BswM_Init","ecu-wakeup":"EcuM 唤醒源","ecu-run":"RUN/POST_RUN 仲裁","ecu-shutdown":"SHUTDOWN 下电"};
+var STREF={INIT:"bswm-cycle",WAKEUP:"bswm-cycle",RUN:"bswm-cycle",POST:"bswm-action",PREP:"bswm-main",WAIT:"bswm-main",EXEC:"bswm-action"};
+function refAnchors(names){
+  var a=[];(names||[]).forEach(function(n){if(REF[n])a.push(REF[n]);});
+  if(!a.length&&STREF[V.esh])a.push(STREF[V.esh]);
+  var out=[],seen={};a.forEach(function(x){if(x&&!seen[x]&&out.length<4){seen[x]=1;out.push(x);}});
+  return out;
+}
+function refsHtml(anchors){
+  if(!anchors.length)return "";
+  var h='<div class="refs"><b>配套笔记（新标签页打开对应章节与配图）</b><br>';
+  anchors.forEach(function(a){h+='<a target="_blank" rel="noopener" href="'+notebookRef(a)+'">'+(REFNAME[a]||a)+'</a>';});
+  return h+'</div>';
+}
+function showFuncs(names,title){var h="<b>"+title+"</b>";names.forEach(function(n){h+='<div class="fn"><b>'+n+'</b><br>'+(FUNC[n]||"")+'</div>';});h+=refsHtml(refAnchors(names));funcsEl.innerHTML=h;}
+function fire(id){var e=document.getElementById(id);if(!e)return;e.classList.add("fire");setTimeout(function(){e.classList.remove("fire");},1400);}
+function pipe(steps){steps.forEach(function(s,i){setTimeout(function(){["p1","p2","p3","p4"].forEach(function(p){document.getElementById(p).classList.remove("on");});document.getElementById(s).classList.add("on");},i*350);});setTimeout(function(){["p1","p2","p3","p4"].forEach(function(p){document.getElementById(p).classList.remove("on");});},steps.length*350+600);}
+var RULES=[
+ {id:"R_InitToWakeup",cond:"ESH==INIT",expr:function(){return V.esh==="INIT";},al:"AL_InitToWakeup",edge:"e_init_wake",
+  act:function(){V.esh="WAKEUP";},f:["BswM_RequestMode","Rte_Switch"],desc:"→WAKEUP，RTE 模式 WAKEUP"},
+ {id:"R_WakeupToRun",cond:"ESH==WAKEUP 且 (validated!=0 或 ComM pending)",expr:function(){return V.esh==="WAKEUP"&&(V.validated>0||V.comm==="FULL");},al:"AL_WakeupToRun",edge:"e_wake_run",
+  act:function(){V.esh="RUN";V.comm="FULL";V.selfT=3;},f:["ComM_CommunicationAllowed","BswM_UpdateTimer","Rte_Switch"],desc:"ComM allowed TRUE、SelfRunTimer=10 →RUN"},
+ {id:"R_WakeupToPrep",cond:"ESH==WAKEUP 且 pending==0 且 validated==0 且 ComM 无请求",expr:function(){return V.esh==="WAKEUP"&&V.pending===0&&V.validated===0&&V.comm!=="FULL";},al:"AL_WakeupToPrep",edge:"e_wake_prep",
+  act:function(){V.esh="PREP";},f:["Rte_Switch","BswM_RequestMode"],desc:"→PREP_SHUTDOWN"},
+ {id:"R_RunToPostRun",cond:"ESH==RUN 且 两通道 NO_COMM 且 RunReq 全 RELEASED 且 SelfRunTimer 到期",expr:function(){return V.esh==="RUN"&&V.cansm==="NO"&&V.comm==="NO"&&V.runReq===0&&V.selfT===0;},al:"AL_ExitRun→Nested→AL_RunToPostRun",edge:"e_run_post",
+  act:function(){V.comm="NO";V.validated=0;V.esh="POST";},f:["ESH_ComM_CheckPendingRequests","BswM_Action_RuleHandler","ComM_CommunicationAllowed","EcuM_ClearValidatedWakeupEvent","Rte_Switch"],desc:"嵌套仲裁；ComM allowed FALSE、清 validated →POST_RUN"},
+ {id:"R_PostRunNested→ToRun",cond:"ESH==POST 且 (RunReq REQUESTED 或 validated!=0 或 ComM pending)",expr:function(){return V.esh==="POST"&&(V.runReq>0||V.validated>0||V.comm==="FULL");},al:"AL_PostRunToRun",edge:"e_post_run",
+  act:function(){V.esh="RUN";V.selfT=3;},f:["ComM_CommunicationAllowed","BswM_UpdateTimer","Rte_Switch"],desc:"→RUN"},
+ {id:"R_PostRunToPrepNested",cond:"ESH==POST 且 PostReq 全 RELEASED（且不满足回 RUN）",expr:function(){return V.esh==="POST"&&V.postReq===0&&!(V.runReq>0||V.validated>0||V.comm==="FULL");},al:"AL_PostRunToPrepShutdown",edge:"e_post_prep",
+  act:function(){V.esh="PREP";},f:["Rte_Switch","BswM_RequestMode"],desc:"→PREP_SHUTDOWN"},
+ {id:"R_PrepToWait",cond:"ESH==PREP 且 模式通知==SHUTDOWN",expr:function(){return V.esh==="PREP";},al:"AL_PrepShutdownToWaitForNvM",edge:"e_prep_wait",
+  act:function(){V.esh="WAIT";V.nvmDone=false;V.writeT=4;},f:["BswM_UpdateTimer","NvM_WriteAll","ESH_ComM_CheckPendingRequests","BswM_RequestMode"],desc:"NvM_WriteAll+6000 定时器 →WAIT_FOR_NVM"},
+ {id:"R_WaitToShutdown",cond:"ESH==WAIT 且 (NvM 完成或超时) 且 validated==0 且 ComM 无请求",expr:function(){return V.esh==="WAIT"&&(V.nvmDone||V.writeT===0)&&V.validated===0&&V.comm!=="FULL";},al:"AL_WaitForNvMToShutdown",edge:"e_wait_exec",
+  act:function(){V.esh="EXEC";},f:["EcuM_GoToSelectedShutdownTarget"],desc:"交 EcuM 执行睡眠/关机"},
+ {id:"R_WaitToWakeup",cond:"ESH==WAIT 且 (validated!=0 或 ComM pending)",expr:function(){return V.esh==="WAIT"&&(V.validated>0||V.comm==="FULL");},al:"AL_WaitForNvMWakeup",edge:"e_wait_wake",
+  act:function(){V.esh="WAKEUP";V.nvmDone=true;},f:["BswM_UpdateTimer","NvM_CancelWriteAll","Rte_Switch","BswM_RequestMode"],desc:"NvM_CancelWriteAll →WAKEUP"},
+ {id:"R_ExecBackToWait",cond:"ESH==EXEC 且 睡眠唤醒后需再仲裁（演示回环）",expr:function(){return V.esh==="EXEC"&&(V.validated>0||V.comm==="FULL");},al:"（回 WAIT 再走 WaitToWakeup）",edge:"e_exec_wait",
+  act:function(){V.esh="WAIT";V.nvmDone=true;},f:["EcuM_GetValidatedWakeupEvents","BswM_ComM_CurrentMode"],desc:"唤醒后回 WAIT_FOR_NVM 再仲裁"}
+];
+var lastRes={};
+function buildTable(){var t=document.getElementById("rules");RULES.forEach(function(r,i){var tr=document.createElement("tr");tr.id="r"+i;
+  tr.innerHTML="<td><b>"+r.id+"</b></td><td>"+r.cond+"</td><td>"+r.al+"<br><span style='color:#5a6b7d'>"+r.desc+"</span></td><td id='res"+i+"'><span class='pill F'>FALSE</span></td>";
+  tr.addEventListener("click",function(){showFuncs(r.f,r.id+" → "+r.al);});t.appendChild(tr);});}
+function arbitrate(trigger){
+  var fired=[];
+  RULES.forEach(function(r,i){
+    var res=r.expr();
+    var edgeFire=(res!==lastRes[r.id]);
+    lastRes[r.id]=res;
+    document.getElementById("res"+i).innerHTML="<span class='pill "+(res?"T":"F")+"'>"+(res?"TRUE":"FALSE")+"</span>";
+    document.getElementById("r"+i).classList.remove("fire");
+    if(res&&edgeFire){r.act();fired.push(r);fire(r.edge);document.getElementById("r"+i).classList.add("fire");
+      log("规则 <b>"+r.id+"</b> 边沿触发 → 执行 "+r.al+"："+r.desc);
+      showFuncs(r.f,r.id+" → "+r.al);}
+  });
+  if(fired.length===0&&trigger)log("仲裁：无规则边沿变化，不执行动作（边沿触发语义）");
+  paint();return fired;
+}
+function nextHint(){
+  switch(V.esh){
+    case "INIT":return "点 <b>BswM_MainFunction()</b>：首拍会 INIT→WAKEUP→RUN 连跳。";
+    case "WAKEUP":
+      if(V.validated>0||V.comm==="FULL")return "点 <b>BswM_MainFunction()</b> → RUN。";
+      return "点 <b>BswM_MainFunction()</b> → PREP_SHUTDOWN（无唤醒、无请求）。";
+    case "RUN":
+      if(V.cansm==="FULL")return "点 <b>BswM_CanSM_CurrentState</b> 切到 NO_COMM（立即源，当场仲裁）。";
+      if(V.comm==="FULL")return "点 <b>BswM_ComM_CurrentMode</b> 切到 NO_COM（延迟源），再点 MainFunction 仲裁。";
+      if(V.runReq>0)return "点 <b>SWC RunRequest=RELEASED</b>（立即源），把请求清掉。";
+      if(V.selfT>0)return "再连续点 <b>BswM_MainFunction()</b> "+V.selfT+" 次，SelfRunTimer 到 0 才进 POST_RUN。";
+      return "点 <b>BswM_MainFunction()</b> → POST_RUN（含 Nested 嵌套）。";
+    case "POST":
+      if(V.runReq>0||V.validated>0||V.comm==="FULL")return "当前有回 RUN 的条件。想继续关机：先确保 RunReq=0、validated=0、ComM=NO；点 MainFunction 会回 RUN。";
+      if(V.postReq>0)return "点 <b>PostRunRequest=RELEASED</b>，再点 <b>MainFunction</b> → PREP_SHUTDOWN。";
+      return "点 <b>BswM_MainFunction()</b> → PREP_SHUTDOWN。";
+    case "PREP":return "点 <b>BswM_MainFunction()</b> → WAIT_FOR_NVM（启动 NvM_WriteAll）。";
+    case "WAIT":
+      if(V.validated>0||V.comm==="FULL")return "当前有唤醒/通信请求：点 MainFunction 会回 WAKEUP；想关机需先清掉。";
+      if(V.nvmDone)return "NvM 已完成，点 <b>BswM_MainFunction()</b> → 交 EcuM 执行。";
+      return "点 <b>MainFunction</b> 等 WriteAll 完成（剩 "+V.writeT+" 步），或点 <b>NvM 作业完成通知</b> 立即完成。";
+    case "EXEC":return "演示终点。点 <b>BswM_ComM_CurrentMode</b> 切 FULL（或 EcuM 唤醒），再点 MainFunction 回 WAIT 继续。";
+  }
+  return "";
+}
+function paint(){
+  ["INIT","WAKE","RUN","POST","PREP","WAIT","EXEC"].forEach(function(k){document.getElementById("s"+k).classList.toggle("active",
+    (k==="WAKE"&&V.esh==="WAKEUP")||(k==="PREP"&&V.esh==="PREP")||(k==="WAIT"&&V.esh==="WAIT")||(k==="EXEC"&&V.esh==="EXEC")||k===V.esh);});
+  document.getElementById("vars").innerHTML=
+    "ESH_State：<b>"+V.esh+"</b><br>RunRequest："+(V.runReq?"REQUESTED":"RELEASED")+
+    "　PostRunRequest："+(V.postReq?"REQUESTED":"RELEASED")+
+    "<br>EcuM validated："+V.validated+"　pending："+V.pending+
+    "<br>ComM 通道模式："+V.comm+"　CanSM："+V.cansm+
+    "<br>NvM WriteAll："+(V.nvmDone?"完成":"进行中（剩 "+V.writeT+" 步）")+
+    "　SelfRunTimer："+V.selfT+" 步";
+  document.getElementById("hint").innerHTML="下一步："+nextHint();
+}
+function immediate(){pipe(["p1","p2","p3"]);arbitrate(true);}
+function deferredStore(){pipe(["p1"]);log("延迟源：仅更新状态变量，等 BswM_MainFunction 仲裁");paint();}
+var EV={
+ runReq:function(){V.runReq=1;log("BswM_RequestMode(RunRequest, REQUESTED)（立即源）");showFuncs(["BswM_RequestMode","BswM_ImmediateModeRequest"],"SWC 立即请求");immediate();},
+ runRel:function(){V.runReq=0;log("BswM_RequestMode(RunRequest, RELEASED)（立即源）");showFuncs(["BswM_RequestMode","BswM_ImmediateModeRequest"],"SWC 立即请求");immediate();},
+ postReq:function(){V.postReq=1;log("PostRunRequest=REQUESTED（立即源）");immediate();},
+ postRel:function(){V.postReq=0;log("PostRunRequest=RELEASED（立即源）");immediate();},
+ cansm:function(){V.cansm=(V.cansm==="FULL"?"NO":"FULL");log("BswM_CanSM_CurrentState("+V.cansm+")（立即源）");showFuncs(["BswM_CanSM_CurrentState","BswM_ImmediateModeRequest","BswM_ExecuteIpduGroupControl"],"CanSM 立即通知");immediate();},
+ ecumState:function(){log("BswM_EcuM_CurrentState(...)（延迟源，存值）");showFuncs(["BswM_EcuM_CurrentState"],"EcuM 延迟通知");deferredStore();},
+ ecumWk:function(){if(V.validated>0){V.validated=0;log("BswM_EcuM_CurrentWakeup(EXPIRED)：validated 清 0（延迟源）");}else{V.validated=1;log("BswM_EcuM_CurrentWakeup(VALIDATED)：validated=1（延迟源）");}showFuncs(["BswM_EcuM_CurrentWakeup","EcuM_GetValidatedWakeupEvents"],"EcuM 唤醒通知");deferredStore();},
+ commMode:function(){V.comm=(V.comm==="FULL"?"NO":"FULL");log("BswM_ComM_CurrentMode("+V.comm+")（延迟源）");showFuncs(["BswM_ComM_CurrentMode"],"ComM 延迟通知");deferredStore();},
+ nvm:function(){V.nvmDone=true;V.writeT=0;log("BswM_NvM_CurrentJobMode：WriteAll 完成（延迟源）");showFuncs(["BswM_NvM_CurrentJobMode"],"NvM 通知");deferredStore();},
+ main:function(){pipe(["p1","p2","p3","p4"]);
+   if(V.selfT>0)V.selfT--;
+   if(V.writeT>0)V.writeT--;
+   log("<b>BswM_MainFunction</b>：定时器减1 → 仲裁延迟规则 → 执行动作 → 模式通知");
+   showFuncs(["BswM_MainFunction","BswM_DecreaseTimer","BswM_ExecuteDeferredRules","BswM_ArbitrateRule","BswM_ExecuteActionLists","BswM_ModeNotificationFct","BswM_ExecuteIpduGroupControl"],"BswM_MainFunction 处理周期");
+   arbitrate(true);},
+ reset:function(){V={esh:"INIT",runReq:1,postReq:1,validated:1,pending:0,comm:"FULL",cansm:"FULL",nvmDone:true,selfT:0,writeT:0};lastRes={};log("复位演示到 INIT");paint();}
+};
+document.querySelectorAll("button.ev").forEach(function(b){b.addEventListener("click",function(){EV[b.dataset.ev]();});});
+document.getElementById("auto").addEventListener("change",function(e){if(e.target.checked){window._tm=setInterval(function(){EV.main();},1500);}else{clearInterval(window._tm);}});
+var EDGE={
+ e_init_wake:{t:"INIT→WAKEUP（R_InitToWakeup）",f:["BswM_RequestMode","Rte_Switch"]},
+ e_wake_run:{t:"WAKEUP→RUN（R_WakeupToRun）",f:["ComM_CommunicationAllowed","BswM_UpdateTimer","Rte_Switch"]},
+ e_wake_prep:{t:"WAKEUP→PREP（R_WakeupToPrep）",f:["Rte_Switch"]},
+ e_run_post:{t:"RUN→POST_RUN（R_RunToPostRun+嵌套）",f:["ESH_ComM_CheckPendingRequests","BswM_Action_RuleHandler","ComM_CommunicationAllowed","EcuM_ClearValidatedWakeupEvent"]},
+ e_post_run:{t:"POST_RUN→RUN（PostRunNested）",f:["ComM_CommunicationAllowed","BswM_UpdateTimer"]},
+ e_post_prep:{t:"POST_RUN→PREP（ToPrepNested）",f:["Rte_Switch"]},
+ e_prep_wait:{t:"PREP→WAIT_FOR_NVM（R_PrepToWait）",f:["BswM_UpdateTimer","NvM_WriteAll"]},
+ e_wait_exec:{t:"WAIT→交EcuM执行（R_WaitToShutdown）",f:["EcuM_GoToSelectedShutdownTarget"]},
+ e_wait_wake:{t:"WAIT→WAKEUP（R_WaitToWakeup）",f:["NvM_CancelWriteAll","BswM_UpdateTimer"]},
+ e_exec_wait:{t:"EXEC→WAIT（唤醒后再仲裁）",f:["EcuM_GetValidatedWakeupEvents"]}
+};
+Object.keys(EDGE).forEach(function(id){document.getElementById(id).addEventListener("click",function(){showFuncs(EDGE[id].f,EDGE[id].t);});});
+var ST={INIT:["BswM_Init"],WAKE:["BswM_EcuM_CurrentWakeup","EcuM_GetValidatedWakeupEvents"],RUN:["ComM_CommunicationAllowed","BswM_UpdateTimer"],POST:["EcuM_ClearValidatedWakeupEvent","ESH_ComM_CheckPendingRequests"],PREP:["Rte_Switch"],WAIT:["NvM_WriteAll","BswM_NvM_CurrentJobMode"],EXEC:["EcuM_GoToSelectedShutdownTarget"]};
+Object.keys(ST).forEach(function(k){document.getElementById("s"+k).addEventListener("click",function(){showFuncs(ST[k],"状态 "+k+" 相关函数");});});
+buildTable();
+log("演示就绪：INIT。点击 BswM_MainFunction 看首拍仲裁（InitToWakeup→WakeupToRun 可连跳）。");
+paint();
+</script>
+</body>
+</html>

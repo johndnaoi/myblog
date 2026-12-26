@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CanNm 状态机动态演示（AUTOSAR CP R4.4.0 §7.2/§7.20）</title>
+<style>
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;margin:0;background:#f4f6f9;color:#222}
+  header{background:#1f3b57;color:#fff;padding:14px 22px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:12px;color:#cfd9e4}
+  #wrap{display:flex;gap:14px;padding:14px;align-items:flex-start;flex-wrap:wrap}
+  #left{width:250px;flex:none}
+  #mid{flex:1;min-width:640px}
+  #right{width:330px;flex:none}
+  .card{background:#fff;border:1px solid #d8dee6;border-radius:8px;padding:12px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:14px;color:#1f3b57}
+  button.ev{display:block;width:100%;margin:5px 0;padding:7px 9px;font-size:13px;text-align:left;
+        border:1px solid #b9c4d0;border-radius:6px;background:#eef3f8;cursor:pointer}
+  button.ev:hover{background:#dce8f3}
+  button.ev:disabled{opacity:.45;cursor:not-allowed}
+  .mode{font-size:13px;margin:2px 0}
+  .hint{margin-top:8px;padding:7px 9px;background:#fff7e0;border-left:3px solid #d0a000;border-radius:4px;
+        font-size:12.5px;line-height:1.6;color:#6b5300}
+  .refs{margin-top:8px;padding:7px 9px;background:#eef6ff;border-left:3px solid #4a90d9;border-radius:4px;font-size:12px;line-height:1.7}
+  .refs b{color:#1f3b57}
+  .refs a{display:inline-block;margin:3px 6px 0 0;padding:2px 7px;border:1px solid #9db8d2;border-radius:12px;background:#fff;color:#1f4f7d;text-decoration:none;font-size:11.5px}
+  .refs a:hover{background:#dcebf8;border-color:#5b8cba}
+  .stdlink{display:inline-block;margin-top:6px;padding:3px 9px;border:1px solid #8fb0cf;border-radius:12px;background:#2b4a66;color:#eaf3fb;text-decoration:none;font-size:11.5px}
+  .stdlink:hover{background:#375d7e}
+  .hint b{color:#8a5a00}
+  svg{width:100%;height:auto;background:#fff;border:1px solid #d8dee6;border-radius:8px}
+  .state rect{fill:#e8eef5;stroke:#5b7893;stroke-width:1.5;rx:10}
+  .state text{font-size:13px;fill:#22384c}
+  .state.active rect{fill:#ffd766;stroke:#b8860b;stroke-width:2.5}
+  .edge{stroke:#8fa3b8;stroke-width:1.6;fill:none;marker-end:url(#arr)}
+  .edge.fire{stroke:#d9480f;stroke-width:3;marker-end:url(#arrFire);stroke-dasharray:7 5;animation:dash .6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-24}}
+  .elabel{font-size:10.5px;fill:#5a6b7d;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .timerbar{height:14px;background:#e3e8ee;border-radius:7px;overflow:hidden;margin:3px 0 8px}
+  .timerbar i{display:block;height:100%;background:#3f8f5f;width:0%}
+  .timerbar.warn i{background:#c9762b}
+  #log{font-size:12px;max-height:300px;overflow-y:auto;line-height:1.55}
+  #log div{border-bottom:1px dashed #e0e5eb;padding:3px 0}
+  #log .t{color:#8a97a5}
+  .bus{position:relative;height:46px;background:#2b3947;border-radius:8px;margin:6px 0;overflow:hidden}
+  .bus .node{position:absolute;top:9px;width:70px;height:28px;border-radius:6px;background:#41586e;color:#dfe8f1;
+        font-size:11px;text-align:center;line-height:28px}
+  .pdu{position:absolute;top:16px;width:34px;height:14px;border-radius:3px;background:#ffd766;color:#5a4500;
+        font-size:9px;text-align:center;line-height:14px;transition:left 1s linear}
+  .legend{font-size:11.5px;color:#5a6b7d;line-height:1.6}
+  label.sw{font-size:13px}
+</style>
+<link rel="stylesheet" href="/css/ecum-lab.css">
+</head>
+<body class="model-nm">
+<header>
+  <h1>CanNm 状态机动态演示</h1>
+  <p>依据 AUTOSAR_SWS_CANNetworkManagement.pdf（R4.4.0）§7.2、§7.7、§7.19、§7.20 Figure 7-5 的教学简化模型；完整边条件以规范原文为准。<br><a class="stdlink" target="_blank" rel="noopener" href="/posts/nm-handbook/#reference">打开配套手册与标准配图索引</a></p>
+</header>
+<div class="model-warning"><b>教学模型边界：</b>CanNm 规范的简化教学模型，不代表该工程实际运行了 NM。原文工程配置为 ComM LIGHT，无 Nm/CanNm 协议栈；PDU 字段位置与完整跳转条件需查具体配置和标准。 <a href="/posts/nm-handbook/" target="_blank" rel="noopener">阅读完整手册</a> · <a href="/lab/?model=nm" target="_blank" rel="noopener">返回实验室</a></div>
+<div id="wrap">
+  <div id="left">
+    <div class="card">
+      <h3>视角</h3>
+      <label class="sw"><input type="radio" name="view" value="single" checked> 单节点（本 ECU）</label><br>
+      <label class="sw"><input type="radio" name="view" value="dual"> 双节点（协调睡眠演示）</label>
+    </div>
+    <div class="card">
+      <h3>事件 / API（点击触发）</h3>
+      <button class="ev" data-ev="netReq">CanNm_NetworkRequest（本地要通信）</button>
+      <button class="ev" data-ev="passive">CanNm_PassiveStartUp（被动启动）</button>
+      <button class="ev" data-ev="netRel">CanNm_NetworkRelease（释放网络）</button>
+      <button class="ev" data-ev="rx">收到 NM PDU（RxIndication）</button>
+      <button class="ev" data-ev="rxRMR">收到 NM PDU（CBV.RepeatMsgReq=1）</button>
+      <button class="ev" data-ev="nmTimeout">NM-Timeout Timer 到期（快进）</button>
+      <button class="ev" data-ev="waitDone">WaitBusSleep Timer 到期（快进）</button>
+      <button class="ev" data-ev="repDone">RepeatMessage 阶段结束（快进）</button>
+      <button class="ev" data-ev="wakeup">总线唤醒 / 唤醒帧</button>
+      <button class="ev" data-ev="reset">复位到 Bus-Sleep</button>
+    </div>
+    <div class="card legend">
+      <b>读图提示</b><br>
+      · 青色 = 当前状态；亮青色虚线 = 刚发生的跳转。<br>
+      · 收到任何 NM PDU 都会重启 NM-Timeout（协调睡眠的核心）。<br>
+      · Ready Sleep 停发但监听；最后一个停发者决定全网何时睡。<br>
+      · 定时器条为教学加速值，非真实配置。
+    </div>
+  </div>
+  <div id="mid">
+    <svg viewBox="0 0 840 540">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0L10,5L0,10z" fill="#8fa3b8"/></marker>
+        <marker id="arrFire" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0L10,5L0,10z" fill="#d9480f"/></marker>
+      </defs>
+      <rect x="20" y="18" width="800" height="250" rx="12" fill="none" stroke="#b9c4d0" stroke-dasharray="5 4"/>
+      <text x="32" y="40" font-size="12" fill="#5a6b7d">Network Mode</text>
+      <g class="edges">
+        <path class="edge" id="e_bs_rms" d="M310,458 C100,455 42,300 62,124"/>
+        <path class="edge" id="e_rms_nos" d="M220,96 L310,96"/>
+        <path class="edge" id="e_rms_rss" d="M220,124 C290,210 520,210 570,124"/>
+        <path class="edge" id="e_nos_rss" d="M480,96 L570,96"/>
+        <path class="edge" id="e_rss_nos" d="M570,118 C530,145 505,145 480,98"/>
+        <path class="edge" id="e_nos_rms" d="M335,124 C310,158 240,158 205,124"/>
+        <path class="edge" id="e_rss_rms" d="M570,110 C480,160 300,160 220,110"/>
+        <path class="edge" id="e_rss_pbs" d="M700,124 C740,200 560,290 470,320"/>
+        <path class="edge" id="e_pbs_rms" d="M320,340 C190,330 80,240 78,124"/>
+        <path class="edge" id="e_pbs_bs" d="M395,376 L395,430"/>
+        <path class="edge" id="e_nos_self" d="M450,68 C470,44 495,48 478,68"/>
+      </g>
+      <g class="state" id="sRMS"><rect x="50" y="68" width="170" height="56" rx="10"/><text x="135" y="92" text-anchor="middle">Repeat Message</text><text x="135" y="110" text-anchor="middle" font-size="10.5">immediate 周期连发</text></g>
+      <g class="state" id="sNOS"><rect x="310" y="68" width="170" height="56" rx="10"/><text x="395" y="92" text-anchor="middle">Normal Operation</text><text x="395" y="110" text-anchor="middle" font-size="10.5">周期发 NM PDU</text></g>
+      <g class="state" id="sRSS"><rect x="570" y="68" width="170" height="56" rx="10"/><text x="655" y="92" text-anchor="middle">Ready Sleep</text><text x="655" y="110" text-anchor="middle" font-size="10.5">停发 · 监听 · 等超时</text></g>
+      <g class="state" id="sPBS"><rect x="310" y="320" width="170" height="56" rx="10"/><text x="395" y="344" text-anchor="middle">Prepare Bus-Sleep</text><text x="395" y="362" text-anchor="middle" font-size="10.5">WaitBusSleep 收尾窗口</text></g>
+      <g class="state" id="sBS"><rect x="310" y="430" width="170" height="56" rx="10"/><text x="395" y="454" text-anchor="middle">Bus-Sleep</text><text x="395" y="472" text-anchor="middle" font-size="10.5">停发停收 · 可休眠</text></g>
+      <g class="labels">
+        <text class="elabel" x="265" y="84" text-anchor="middle">repDone 且仍请求</text>
+        <text class="elabel" x="525" y="84" text-anchor="middle">NetworkRelease</text>
+        <text class="elabel" x="395" y="234" text-anchor="middle">repDone 且已释放</text>
+        <text class="elabel" x="515" y="132" text-anchor="middle">NetworkRequest</text>
+        <text class="elabel" x="270" y="182" text-anchor="middle">Rx(CBV.RMR=1)</text>
+        <text class="elabel" x="400" y="174" text-anchor="middle">Rx NM PDU</text>
+        <text class="elabel" x="500" y="34">Rx：重启 NM-Timeout</text>
+        <text class="elabel" x="670" y="250">NM-Timeout 到期</text>
+        <text class="elabel" x="405" y="408">WaitBusSleep 到期</text>
+        <text class="elabel" x="105" y="190">Rx / NetworkRequest</text>
+        <text class="elabel" x="110" y="292">NetworkRequest /</text>
+        <text class="elabel" x="110" y="306">PassiveStartUp /</text>
+        <text class="elabel" x="110" y="320">总线唤醒</text>
+      </g>
+    </svg>
+    <div class="card">
+      <h3>总线（NM PDU 动画）</h3>
+      <div class="bus" id="bus">
+        <div class="node" style="left:12px">本 ECU</div>
+        <div class="node" id="nodeB" style="right:12px;display:none">节点 B</div>
+      </div>
+      <div class="legend" id="busnote">单节点视角：仅演示本 ECU 的发送行为。</div>
+    </div>
+  </div>
+  <div id="right">
+    <div class="card">
+      <h3>当前状态与定时器</h3>
+      <div class="mode" id="cur">Bus-Sleep Mode / Bus-Sleep</div>
+      <div class="hint" id="hint"></div>
+      <div class="refs" id="refs"></div>
+      <div class="mode">NM-Timeout Timer（剩 <span id="tNm">0</span> 步）</div><div class="timerbar" id="tbNm"><i></i></div>
+      <div class="mode">WaitBusSleep Timer（剩 <span id="tWait">0</span> 步）</div><div class="timerbar warn" id="tbWait"><i></i></div>
+      <div class="mode">RepeatMessage 阶段（剩 <span id="tRep">0</span> 步）</div><div class="timerbar warn" id="tbRep"><i></i></div>
+      <div class="mode" id="txstate">发送：停止</div>
+    </div>
+    <div class="card">
+      <h3>事件日志</h3>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+<script>
+var NOTEBOOK_REFS={"bswm-cycle": "/posts/bswm-handbook/#processing", "bswm-immediate": "/posts/bswm-handbook/#configuration", "bswm-action": "/posts/bswm-handbook/#engine", "bswm-main": "/posts/bswm-handbook/#engine-main", "bswm-cansm": "/posts/bswm-handbook/#integration", "bswm-init": "/posts/bswm-handbook/#engine-init", "ecu-wakeup": "/posts/ecum-handbook/#ecu-wakeup", "ecu-run": "/posts/ecum-handbook/#ecu-run", "ecu-shutdown": "/posts/ecum-handbook/#ecu-shutdown", "nm-states": "/posts/nm-handbook/#states", "nm-repeat": "/posts/nm-handbook/#network-mode", "nm-normal": "/posts/nm-handbook/#network-mode", "nm-ready": "/posts/nm-handbook/#network-mode", "nm-prepare": "/posts/nm-handbook/#prepare-bus-sleep", "nm-timeout": "/posts/nm-handbook/#pdu-timers", "nm-cbv": "/posts/nm-handbook/#pdu-format", "nm-netreq": "/posts/nm-handbook/#states", "nm-rx": "/posts/nm-handbook/#tx-rx", "nm-rx-api": "/posts/nm-handbook/#tx-rx", "nm-timeout-ex": "/posts/nm-handbook/#pdu-timers"};
+function notebookRef(a){return NOTEBOOK_REFS[a]||"/posts/nm-handbook/#reference";}
+</script>
+<script>
+"use strict";
+var S={RMS:"Repeat Message",NOS:"Normal Operation",RSS:"Ready Sleep",PBS:"Prepare Bus-Sleep",BS:"Bus-Sleep"};
+var MODE={RMS:"Network Mode",NOS:"Network Mode",RSS:"Network Mode",PBS:"Prepare Bus-Sleep Mode",BS:"Bus-Sleep Mode"};
+var st="BS", requested=false, dual=false;
+var T={nm:0,nmMax:8,wait:0,waitMax:5,rep:0,repMax:4};
+var bReq=true, bState="NOS";   // 双节点视角下节点B
+var logEl=document.getElementById("log");
+function log(msg){var d=document.createElement("div");d.innerHTML='<span class="t">['+new Date().toLocaleTimeString()+']</span> '+msg;logEl.prepend(d);while(logEl.children.length>60)logEl.lastChild.remove();}
+function nextHint(){
+  switch(st){
+    case "BS":return "点 <b>CanNm_NetworkRequest</b> 或 <b>收到 NM PDU / 总线唤醒</b> → Repeat Message。";
+    case "RMS":return "自动倒计时（RepeatMessage 剩 "+T.rep+" 步）；也可点「RepeatMessage 阶段结束（快进）」。想停发先点 NetworkRelease。";
+    case "NOS":return "点 <b>CanNm_NetworkRelease</b> → Ready Sleep；进入 Ready Sleep 后 NM-Timeout 到期才去 Prepare Bus-Sleep。";
+    case "RSS":return "NM-Timeout 自动倒计时（剩 "+T.nm+" 步），到期 → Prepare Bus-Sleep；收到 NM PDU 会回 Repeat Message。";
+    case "PBS":return "WaitBusSleep 自动倒计时（剩 "+T.wait+" 步）；也可点「WaitBusSleep Timer 到期（快进）」→ Bus-Sleep。";
+  }
+  return "";
+}
+var REFNAME={"nm-states":"CanNm 状态总览","nm-repeat":"Repeat Message","nm-normal":"Normal Operation","nm-ready":"Ready Sleep","nm-prepare":"Prepare Bus-Sleep","nm-timeout":"NM-Timeout","nm-cbv":"CBV 控制位","nm-netreq":"NetworkRequest","nm-rx":"收到 NM PDU","nm-rx-api":"CanNm_RxIndication","nm-timeout-ex":"多节点超时时序"};
+var STREF={RMS:"nm-repeat",NOS:"nm-normal",RSS:"nm-ready",PBS:"nm-prepare",BS:"nm-states"};
+var EVREF={netReq:"nm-netreq",passive:"nm-states",netRel:"nm-ready",rx:"nm-rx",rxRMR:"nm-cbv",nmTimeout:"nm-timeout",waitDone:"nm-prepare",repDone:"nm-repeat",wakeup:"nm-states",reset:"nm-states"};
+var lastEv="";
+function nmRefs(){
+  var a=[];if(STREF[st])a.push(STREF[st]);
+  if(lastEv&&EVREF[lastEv])a.push(EVREF[lastEv]);
+  if(st==="RSS"||st==="PBS")a.push("nm-timeout");
+  if(st==="RMS")a.push("nm-cbv");
+  if(st==="NOS")a.push("nm-netreq");
+  var out=[],seen={};a.forEach(function(x){if(x&&!seen[x]&&out.length<4){seen[x]=1;out.push(x);}});
+  return out;
+}
+function refsHtml(anchors){
+  if(!anchors.length)return "";
+  var h='<b>配套笔记（新标签页打开对应章节与配图）</b><br>';
+  anchors.forEach(function(a){h+='<a target="_blank" rel="noopener" href="'+notebookRef(a)+'">'+(REFNAME[a]||a)+'</a>';});
+  return h;
+}
+function paint(){
+  ["RMS","NOS","RSS","PBS","BS"].forEach(function(k){document.getElementById("s"+k).classList.toggle("active",k===st);});
+  document.getElementById("cur").textContent=MODE[st]+" / "+S[st]+(dual?"　|　节点B: "+S[bState]:"");
+  document.getElementById("hint").innerHTML="下一步："+nextHint();
+  document.getElementById("refs").innerHTML=refsHtml(nmRefs());
+  document.getElementById("tNm").textContent=T.nm;
+  document.getElementById("tWait").textContent=T.wait;
+  document.getElementById("tRep").textContent=T.rep;
+  document.getElementById("tbNm").firstElementChild.style.width=(T.nm>0?100*T.nm/T.nmMax:0)+"%";
+  document.getElementById("tbWait").firstElementChild.style.width=(T.wait>0?100*T.wait/T.waitMax:0)+"%";
+  document.getElementById("tbRep").firstElementChild.style.width=(T.rep>0?100*T.rep/T.repMax:0)+"%";
+  document.getElementById("txstate").textContent="发送："+(st==="RMS"?"immediate 快速连发":st==="NOS"?"周期发送":"停止");
+  document.getElementById("nodeB").style.display=dual?"block":"none";
+  document.getElementById("busnote").textContent=dual?"双节点视角：节点B 独立请求/释放；双方都停发后 NM-Timeout 才走完。":"单节点视角：仅演示本 ECU 的发送行为。";
+}
+function fire(id){var e=document.getElementById(id);if(!e)return;e.classList.add("fire");setTimeout(function(){e.classList.remove("fire");},1200);}
+function sendPdu(fromRight){
+  var bus=document.getElementById("bus");var p=document.createElement("div");p.className="pdu";p.textContent="NM";
+  p.style.left=fromRight?"calc(100% - 120px)":"90px";bus.appendChild(p);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){p.style.left=fromRight?"90px":"calc(100% - 120px)";});});
+  setTimeout(function(){p.remove();},1100);
+}
+function goto(to,edge,why){fire(edge);log("跳转：<b>"+S[st]+" → "+S[to]+"</b>（"+why+"）");st=to;
+  if(to==="RMS"){T.rep=T.repMax;T.nm=T.nmMax;}
+  if(to==="NOS"){T.rep=0;T.nm=T.nmMax;}
+  if(to==="RSS"){T.rep=0;}
+  if(to==="PBS"){T.wait=T.waitMax;T.nm=0;}
+  if(to==="BS"){T.wait=0;T.nm=0;T.rep=0;}
+  paint();}
+function restartNm(){T.nm=T.nmMax;}
+var EV={
+  netReq:function(){requested=true;
+    if(st==="BS"||st==="PBS")goto("RMS","e_"+(st==="BS"?"bs_rms":"pbs_rms"),"CanNm_NetworkRequest");
+    else if(st==="RSS")goto("NOS","e_rss_nos","CanNm_NetworkRequest");
+    else log("NetworkRequest：网络已被请求，保持 "+S[st]);paint();},
+  passive:function(){if(st==="BS")goto("RMS","e_bs_rms","CanNm_PassiveStartUp");else log("PassiveStartUp：仅 Bus-Sleep 下有效");},
+  netRel:function(){requested=false;
+    if(st==="NOS")goto("RSS","e_nos_rss","CanNm_NetworkRelease");
+    else log("NetworkRelease：当前不在 Normal Operation，记录释放意愿");paint();},
+  rx:function(){sendPdu(true);restartNm();
+    if(st==="BS")goto("RMS","e_bs_rms","收到 NM PDU（总线仍清醒）");
+    else if(st==="PBS")goto("RMS","e_pbs_rms","Prepare Bus-Sleep 期间收到 NM PDU");
+    else if(st==="RSS")goto("RMS","e_rss_rms","Ready Sleep 收到 NM PDU");
+    else{fire("e_nos_self");log("Rx NM PDU：重启 NM-Timeout Timer（"+S[st]+"）");}
+    paint();},
+  rxRMR:function(){sendPdu(true);restartNm();
+    if(st==="NOS")goto("RMS","e_nos_rms","CBV.RepeatMessageRequest=1");
+    else if(st==="RSS")goto("RMS","e_rss_rms","CBV.RepeatMessageRequest=1");
+    else log("Rx(RMR=1)：已在 Repeat Message 或睡眠态，按 Rx 处理");paint();},
+  nmTimeout:function(){if(st==="RSS"){goto("PBS","e_rss_pbs","NM-Timeout 到期");}else log("NM-Timeout 到期：仅 Ready Sleep 下触发进入 Prepare Bus-Sleep");},
+  waitDone:function(){if(st==="PBS")goto("BS","e_pbs_bs","WaitBusSleep 到期");else log("WaitBusSleep 到期：仅 Prepare Bus-Sleep 下有效");},
+  repDone:function(){if(st==="RMS")goto(requested?"NOS":"RSS",requested?"e_rms_nos":"e_rms_rss","RepeatMessage 阶段结束");else log("repDone：仅 Repeat Message 下有效");},
+  wakeup:function(){if(st==="BS")goto("RMS","e_bs_rms","总线唤醒");else log("总线唤醒：当前已清醒");},
+  reset:function(){st="BS";requested=false;T.nm=T.wait=T.rep=0;log("复位到 Bus-Sleep");paint();}
+};
+document.querySelectorAll("button.ev").forEach(function(b){b.addEventListener("click",function(){lastEv=b.dataset.ev;EV[b.dataset.ev]();});});
+document.querySelectorAll("input[name=view]").forEach(function(r){r.addEventListener("change",function(){dual=(r.value==="dual");bReq=true;bState="NOS";log("切换视角："+(dual?"双节点":"单节点"));paint();});});
+setInterval(function(){
+  var changed=false;
+  if(T.rep>0){T.rep--;changed=true;if(T.rep===0&&st==="RMS"){goto(requested?"NOS":"RSS",requested?"e_rms_nos":"e_rms_rss","RepeatMessageTime 到期");}}
+  if(T.wait>0){T.wait--;changed=true;if(T.wait===0&&st==="PBS"){goto("BS","e_pbs_bs","WaitBusSleepTime 到期");}}
+  if(T.nm>0&&(st==="NOS"||st==="RSS")){T.nm--;changed=true;
+    if(T.nm===0&&st==="RSS"){goto("PBS","e_rss_pbs","NM-TimeoutTime 到期（无人再发 NM PDU）");}}
+  if(st==="RMS"||st==="NOS"){sendPdu(false);}
+  if(dual){
+    if(bState==="NOS"||bState==="RMS"){sendPdu(true);restartNm();if(st==="RSS"){goto("RMS","e_rss_rms","节点B 仍在发 NM PDU");}}
+    if(bReq&&Math.random()<0.06){bReq=false;bState="RSS";log("节点B 释放网络 → Ready Sleep（停发）");}
+    if(!bReq&&bState==="RSS"&&T.nm===0){bState="PBS";log("节点B 进入 Prepare Bus-Sleep");}
+    if(bState==="PBS"){bState="BS";log("节点B 进入 Bus-Sleep");}
+    if(!bReq&&Math.random()<0.05){bReq=true;bState="RMS";log("节点B 重新请求网络 → Repeat Message");}
+  }
+  if(changed)paint();
+},1000);
+log("演示就绪：初始 Bus-Sleep。点击左侧事件开始。");
+paint();
+</script>
+</body>
+</html>

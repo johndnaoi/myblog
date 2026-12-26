@@ -10,7 +10,7 @@ hiddenInRss = true
 
 我是 YuSheng Song，一名关注汽车电子与嵌入式系统的车载软件工程师。
 
-这个博客是我的公开学习笔记：不仅记录「怎么做」，也尽量追问「为什么」。目前从 **AUTOSAR ECU 状态管理** 开始，沿着标准、配置与调用链，把理解逐步整理出来。
+这个博客是我的公开学习笔记：不仅记录「怎么做」，也尽量追问「为什么」。目前围绕 **EcuM、BswM、NM 与 ComM / CanSM**，沿着标准、配置与调用链，把生命周期、模式仲裁和车载通信串联起来。
 
 ## 在这里读到什么
 
@@ -23,7 +23,12 @@ hiddenInRss = true
 
 ## 如何使用这些笔记
 
-建议先从 [EcuM 学习路线](../#notes) 的四篇导读进入，再对照 [完整工程手册](../posts/ecum-handbook/) 查阅配置、代码位置与标准配图。
+建议先从首页的 [模块地图](../#collections-heading) 进入，选择导读，再对照完整手册查阅配置、代码位置与标准配图：
+
+- [EcuM：生命周期与唤醒](../posts/ecum-handbook/)
+- [BswM：模式仲裁与动作列表](../posts/bswm-handbook/)
+- [NM：CanNm 教学与 LIGHT 工程边界](../posts/nm-handbook/)
+- [ComM / CanSM：通信请求与硬件执行](../posts/comm-cansm-handbook/)
 
 文章中的行号、宏值、定时器周期与 callout 行为，均有对应的工程上下文，不能直接外推到所有 AUTOSAR 实现。本站内容用于学习交流，不替代标准原文、供应商文档或生产项目评审。
 
@@ -41,4 +46,4 @@ hiddenInRss = true
 
 背景图片来自 [Dimension by HTML5 UP](https://html5up.net/dimension)，以 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授权使用；页面布局、配色与交互已重新设计。[素材原始许可](../licenses/dimension.txt) 随站点保留。
 
-EcuM 手册及动态演示来自本人的学习文档。标准配图的原始出处与 PDF 页码保留在手册中，AUTOSAR 标准原文与相关标识的权利归各自权利人所有。
+上述手册及动态演示来自本人的学习文档。标准配图的原始出处与 PDF 页码保留在手册中，AUTOSAR 标准原文与相关标识的权利归各自权利人所有。

@@ -11,6 +11,9 @@ eyebrow = "03 / SLEEP & SHUTDOWN"
 shortTitle = "理解休眠与下电"
 pathHint = "NvM 等待、Halt / Poll 与回退"
 guide = true
+modules = ["ecum"]
+collection = "ecum"
+lab = "ecum"
 weight = 30
 sourceNote = "专题导读，整理自个人 EcuM 状态管理学习文档第 5、6、7 节。以下列出的睡眠模式、掩码与空桩行为均是该工程的配置事实。"
 +++

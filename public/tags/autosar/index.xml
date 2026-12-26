@@ -1,1 +1,26 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>AUTOSAR on 车载软件工程师笔记</title><link>https://myblog.356018.xyz/tags/autosar/</link><description>Recent content in AUTOSAR on 车载软件工程师笔记</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Fri, 25 Dec 2026 21:00:00 +0800</lastBuildDate><atom:link href="https://myblog.356018.xyz/tags/autosar/index.xml" rel="self" type="application/rss+xml"/><item><title>EcuM 状态管理：从启动到休眠的完整链路</title><link>https://myblog.356018.xyz/posts/ecum-handbook/</link><pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-handbook/</guid><description>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>AUTOSAR on 车载软件工程师笔记</title>
+    <link>http://localhost:1313/tags/autosar/</link>
+    <description>Recent content in AUTOSAR on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 26 Dec 2026 09:00:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/autosar/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>EcuM 状态管理：从启动到休眠的完整链路</title>
+      <link>http://localhost:1313/posts/ecum-handbook/</link>
+      <pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-handbook/</guid>
+      <description>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</description>
+    </item>
+    <item>
+      <title>BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册</title>
+      <link>http://localhost:1313/posts/bswm-handbook/</link>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/bswm-handbook/</guid>
+      <description>以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。</description>
+    </item>
+  </channel>
+</rss>

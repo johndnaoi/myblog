@@ -1,4 +1,4 @@
-<article class="note-card" data-note-card data-topic="{{ .Params.topic | default "reference" }}">
+<article class="note-card" data-note-card data-topic="{{ .Params.topic | default "reference" }}" data-modules="{{ delimit (.Params.modules | default (slice "ecum")) " " }}">
   <div class="note-card-top"><span class="topic-icon topic-{{ .Params.topic | default "reference" }}">{{ partial "notebook/icon.html" (.Params.icon | default "book") }}</span><span class="note-kicker">{{ .Params.eyebrow | default "ENGINEERING NOTES" }}</span><span class="card-arrow">{{ partial "notebook/icon.html" "arrow" }}</span></div>
   <div class="card-tags">{{ range first 2 .Params.tags }}<span class="badge">{{ . }}</span>{{ end }}</div>
   <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>

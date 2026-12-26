@@ -1,4 +1,6 @@
 {{ define "main" }}
+{{ $lab := .Params.lab | default "ecum" }}
+{{ $labURL := printf "lab/?model=%s" $lab | relURL }}
 <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
 <div class="container article-page">
   <div class="article-breadcrumb"><a href="{{ "" | relURL }}">首页</a><span>/</span><a href="{{ if eq .Section "posts" }}{{ "posts/" | relURL }}{{ else }}{{ "" | relURL }}{{ end }}">{{ if eq .Section "posts" }}学习笔记{{ else }}关于{{ end }}</a><span>/</span><span>{{ .Params.shortTitle | default .Title }}</span></div>
@@ -6,13 +8,15 @@
   <div class="reading-layout">
     <article class="article-body" id="article-body">
       {{ if .Params.sourceNote }}<div class="reading-notice">{{ partial "notebook/icon.html" "book" }}<p>{{ .Params.sourceNote }}</p></div>{{ end }}
+      {{ with .Params.editorialNote }}<div class="reading-notice editorial-notice">{{ partial "notebook/icon.html" "activity" }}<p><strong>阅读边界：</strong>{{ . }}</p></div>{{ end }}
       <div class="prose">{{ .Content }}</div>
-      {{ if eq .Section "posts" }}<div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="{{ "lab/" | relURL }}">在交互实验室中继续探索 {{ partial "notebook/icon.html" "arrow" }}</a></div>
+      {{ if eq .Section "posts" }}<div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="{{ $labURL }}">在配套交互实验室中继续探索 {{ partial "notebook/icon.html" "arrow" }}</a></div>
       <nav class="article-navigation" aria-label="相邻文章">{{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>继续阅读</small><strong>{{ .Title }}</strong></a>{{ end }}{{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>另一篇笔记</small><strong>{{ .Title }}</strong></a>{{ end }}</nav>{{ end }}
     </article>
     <aside class="article-aside">
       <div class="toc-card"><div class="toc-heading">{{ partial "notebook/icon.html" "layers" }} 本文目录 <span id="reading-percent">0%</span></div>{{ .TableOfContents }}<a class="toc-top" href="#top">回到开头 ↑</a></div>
-      <a class="aside-lab" href="{{ "lab/" | relURL }}">{{ partial "notebook/icon.html" "activity" }}<strong>让抽象状态，看得见</strong><span>打开 EcuM 交互实验室 →</span></a>
+      {{ with .Params.collection }}{{ $id := . }}{{ range hugo.Data.notebook.collections }}{{ if eq .id $id }}<div class="reading-series"><span class="section-index">LEARNING SERIES</span><h2>{{ .title }}</h2><a href="{{ printf "posts/%s/" .handbook | relURL }}">完整手册 →</a>{{ range .guides }}{{ with site.GetPage (printf "/posts/%s" .) }}<a href="{{ .RelPermalink }}">{{ .Params.shortTitle }} →</a>{{ end }}{{ end }}</div>{{ end }}{{ end }}{{ end }}
+      <a class="aside-lab" href="{{ $labURL }}">{{ partial "notebook/icon.html" "activity" }}<strong>让抽象状态，看得见</strong><span>打开配套交互演示 →</span></a>
     </aside>
   </div>
 </div>

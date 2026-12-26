@@ -1,1 +1,47 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>BswM on 车载软件工程师笔记</title><link>https://myblog.356018.xyz/tags/bswm/</link><description>Recent content in BswM on 车载软件工程师笔记</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Fri, 25 Dec 2026 21:04:00 +0800</lastBuildDate><atom:link href="https://myblog.356018.xyz/tags/bswm/index.xml" rel="self" type="application/rss+xml"/><item><title>先分清职责：EcuM Flex 与 BswM 如何协作？</title><link>https://myblog.356018.xyz/posts/ecum-architecture/</link><pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-architecture/</guid><description>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</description></item><item><title>从上电到 RUN：沿着 EcuM 启动链路读代码</title><link>https://myblog.356018.xyz/posts/ecum-startup/</link><pubDate>Fri, 25 Dec 2026 21:03:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-startup/</guid><description>以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</description></item><item><title>EcuM 状态管理：从启动到休眠的完整链路</title><link>https://myblog.356018.xyz/posts/ecum-handbook/</link><pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-handbook/</guid><description>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>BswM on 车载软件工程师笔记</title>
+    <link>http://localhost:1313/tags/bswm/</link>
+    <description>Recent content in BswM on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 26 Dec 2026 09:04:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/bswm/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>先分清职责：EcuM Flex 与 BswM 如何协作？</title>
+      <link>http://localhost:1313/posts/ecum-architecture/</link>
+      <pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-architecture/</guid>
+      <description>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</description>
+    </item>
+    <item>
+      <title>从上电到 RUN：沿着 EcuM 启动链路读代码</title>
+      <link>http://localhost:1313/posts/ecum-startup/</link>
+      <pubDate>Fri, 25 Dec 2026 21:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-startup/</guid>
+      <description>以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</description>
+    </item>
+    <item>
+      <title>EcuM 状态管理：从启动到休眠的完整链路</title>
+      <link>http://localhost:1313/posts/ecum-handbook/</link>
+      <pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-handbook/</guid>
+      <description>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</description>
+    </item>
+    <item>
+      <title>BswM 不是另一个 switch：从请求到规则与动作列表</title>
+      <link>http://localhost:1313/posts/bswm-arbitration/</link>
+      <pubDate>Sat, 26 Dec 2026 09:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/bswm-arbitration/</guid>
+      <description>把 BswM 拆成请求输入、规则仲裁和动作执行，区分立即与延迟处理，以及边沿触发、Conditional 和嵌套规则。</description>
+    </item>
+    <item>
+      <title>BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册</title>
+      <link>http://localhost:1313/posts/bswm-handbook/</link>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/bswm-handbook/</guid>
+      <description>以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。</description>
+    </item>
+  </channel>
+</rss>

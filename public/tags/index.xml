@@ -1,1 +1,152 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Tags on 车载软件工程师笔记</title><link>https://myblog.356018.xyz/tags/</link><description>Recent content in Tags on 车载软件工程师笔记</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Fri, 25 Dec 2026 21:04:00 +0800</lastBuildDate><atom:link href="https://myblog.356018.xyz/tags/index.xml" rel="self" type="application/rss+xml"/><item><title>BswM</title><link>https://myblog.356018.xyz/tags/bswm/</link><pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/bswm/</guid><description/></item><item><title>EcuM</title><link>https://myblog.356018.xyz/tags/ecum/</link><pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/ecum/</guid><description/></item><item><title>架构设计</title><link>https://myblog.356018.xyz/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/</link><pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/</guid><description/></item><item><title>启动流程</title><link>https://myblog.356018.xyz/tags/%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/</link><pubDate>Fri, 25 Dec 2026 21:03:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/</guid><description/></item><item><title>NvM</title><link>https://myblog.356018.xyz/tags/nvm/</link><pubDate>Fri, 25 Dec 2026 21:02:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/nvm/</guid><description/></item><item><title>低功耗</title><link>https://myblog.356018.xyz/tags/%E4%BD%8E%E5%8A%9F%E8%80%97/</link><pubDate>Fri, 25 Dec 2026 21:02:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/%E4%BD%8E%E5%8A%9F%E8%80%97/</guid><description/></item><item><title>CAN</title><link>https://myblog.356018.xyz/tags/can/</link><pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/can/</guid><description/></item><item><title>唤醒验证</title><link>https://myblog.356018.xyz/tags/%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81/</link><pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81/</guid><description/></item><item><title>AUTOSAR</title><link>https://myblog.356018.xyz/tags/autosar/</link><pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/autosar/</guid><description/></item><item><title>状态管理</title><link>https://myblog.356018.xyz/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/</link><pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate><guid>https://myblog.356018.xyz/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/</guid><description/></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Tags on 车载软件工程师笔记</title>
+    <link>http://localhost:1313/tags/</link>
+    <description>Recent content in Tags on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 26 Dec 2026 09:04:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>BswM</title>
+      <link>http://localhost:1313/tags/bswm/</link>
+      <pubDate>Sat, 26 Dec 2026 09:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/bswm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>规则引擎</title>
+      <link>http://localhost:1313/tags/%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E/</link>
+      <pubDate>Sat, 26 Dec 2026 09:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>模式仲裁</title>
+      <link>http://localhost:1313/tags/%E6%A8%A1%E5%BC%8F%E4%BB%B2%E8%A3%81/</link>
+      <pubDate>Sat, 26 Dec 2026 09:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E6%A8%A1%E5%BC%8F%E4%BB%B2%E8%A3%81/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>CanNm</title>
+      <link>http://localhost:1313/tags/cannm/</link>
+      <pubDate>Sat, 26 Dec 2026 09:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/cannm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>LIGHT</title>
+      <link>http://localhost:1313/tags/light/</link>
+      <pubDate>Sat, 26 Dec 2026 09:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/light/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>NM</title>
+      <link>http://localhost:1313/tags/nm/</link>
+      <pubDate>Sat, 26 Dec 2026 09:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/nm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>网络管理</title>
+      <link>http://localhost:1313/tags/%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86/</link>
+      <pubDate>Sat, 26 Dec 2026 09:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>ComM</title>
+      <link>http://localhost:1313/tags/comm/</link>
+      <pubDate>Sat, 26 Dec 2026 09:02:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/comm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>通信管理</title>
+      <link>http://localhost:1313/tags/%E9%80%9A%E4%BF%A1%E7%AE%A1%E7%90%86/</link>
+      <pubDate>Sat, 26 Dec 2026 09:02:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E9%80%9A%E4%BF%A1%E7%AE%A1%E7%90%86/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>BusOff</title>
+      <link>http://localhost:1313/tags/busoff/</link>
+      <pubDate>Sat, 26 Dec 2026 09:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/busoff/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>CAN</title>
+      <link>http://localhost:1313/tags/can/</link>
+      <pubDate>Sat, 26 Dec 2026 09:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/can/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>CanSM</title>
+      <link>http://localhost:1313/tags/cansm/</link>
+      <pubDate>Sat, 26 Dec 2026 09:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/cansm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>AUTOSAR</title>
+      <link>http://localhost:1313/tags/autosar/</link>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/autosar/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>EcuM</title>
+      <link>http://localhost:1313/tags/ecum/</link>
+      <pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/ecum/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>架构设计</title>
+      <link>http://localhost:1313/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/</link>
+      <pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>启动流程</title>
+      <link>http://localhost:1313/tags/%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/</link>
+      <pubDate>Fri, 25 Dec 2026 21:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>NvM</title>
+      <link>http://localhost:1313/tags/nvm/</link>
+      <pubDate>Fri, 25 Dec 2026 21:02:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/nvm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>低功耗</title>
+      <link>http://localhost:1313/tags/%E4%BD%8E%E5%8A%9F%E8%80%97/</link>
+      <pubDate>Fri, 25 Dec 2026 21:02:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E4%BD%8E%E5%8A%9F%E8%80%97/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>唤醒验证</title>
+      <link>http://localhost:1313/tags/%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81/</link>
+      <pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>状态管理</title>
+      <link>http://localhost:1313/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/</link>
+      <pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/</guid>
+      <description></description>
+    </item>
+  </channel>
+</rss>

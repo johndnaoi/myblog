@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>CanSM on 车载软件工程师笔记</title>
+    <link>http://localhost:1313/tags/cansm/</link>
+    <description>Recent content in CanSM on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 26 Dec 2026 09:01:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/cansm/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>CanSM 如何把请求变成硬件状态：启停子态与 BusOff 恢复</title>
+      <link>http://localhost:1313/posts/cansm-busoff/</link>
+      <pubDate>Sat, 26 Dec 2026 09:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/cansm-busoff/</guid>
+      <description>沿 PRE_FULLCOM、PRE_NOCOM 和 BOR 理解硬件动作与确认，区分稳定态、过渡态，以及 L1 / L2 恢复的目的。</description>
+    </item>
+    <item>
+      <title>ComM 与 CanSM：通信请求、硬件切换与 BusOff 联动手册</title>
+      <link>http://localhost:1313/posts/comm-cansm-handbook/</link>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/comm-cansm-handbook/</guid>
+      <description>一条请求链，两级状态机：从通信意愿到硬件启停与 BusOff 恢复。</description>
+    </item>
+  </channel>
+</rss>

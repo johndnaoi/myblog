@@ -1,1 +1,96 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>车载软件工程师笔记</title><link>https://myblog.356018.xyz/</link><description>Recent content on 车载软件工程师笔记</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Fri, 25 Dec 2026 21:04:00 +0800</lastBuildDate><atom:link href="https://myblog.356018.xyz/index.xml" rel="self" type="application/rss+xml"/><item><title>先分清职责：EcuM Flex 与 BswM 如何协作？</title><link>https://myblog.356018.xyz/posts/ecum-architecture/</link><pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-architecture/</guid><description>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</description></item><item><title>从上电到 RUN：沿着 EcuM 启动链路读代码</title><link>https://myblog.356018.xyz/posts/ecum-startup/</link><pubDate>Fri, 25 Dec 2026 21:03:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-startup/</guid><description>以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</description></item><item><title>一次有序的休眠：NvM 等待、Halt 与 Poll</title><link>https://myblog.356018.xyz/posts/ecum-sleep/</link><pubDate>Fri, 25 Dec 2026 21:02:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-sleep/</guid><description>从应用释放请求开始，梳理 BswM 的下电准备、NvM 写入等待，以及 EcuM 进入和退出低功耗的执行序列。</description></item><item><title>唤醒不等于有效：读懂三张位表与验证窗口</title><link>https://myblog.356018.xyz/posts/ecum-wakeup/</link><pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-wakeup/</guid><description>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</description></item><item><title>EcuM 状态管理：从启动到休眠的完整链路</title><link>https://myblog.356018.xyz/posts/ecum-handbook/</link><pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-handbook/</guid><description>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>车载软件工程师笔记</title>
+    <link>http://localhost:1313/</link>
+    <description>Recent content on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 26 Dec 2026 09:04:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>先分清职责：EcuM Flex 与 BswM 如何协作？</title>
+      <link>http://localhost:1313/posts/ecum-architecture/</link>
+      <pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-architecture/</guid>
+      <description>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</description>
+    </item>
+    <item>
+      <title>从上电到 RUN：沿着 EcuM 启动链路读代码</title>
+      <link>http://localhost:1313/posts/ecum-startup/</link>
+      <pubDate>Fri, 25 Dec 2026 21:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-startup/</guid>
+      <description>以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</description>
+    </item>
+    <item>
+      <title>一次有序的休眠：NvM 等待、Halt 与 Poll</title>
+      <link>http://localhost:1313/posts/ecum-sleep/</link>
+      <pubDate>Fri, 25 Dec 2026 21:02:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-sleep/</guid>
+      <description>从应用释放请求开始，梳理 BswM 的下电准备、NvM 写入等待，以及 EcuM 进入和退出低功耗的执行序列。</description>
+    </item>
+    <item>
+      <title>唤醒不等于有效：读懂三张位表与验证窗口</title>
+      <link>http://localhost:1313/posts/ecum-wakeup/</link>
+      <pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-wakeup/</guid>
+      <description>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</description>
+    </item>
+    <item>
+      <title>EcuM 状态管理：从启动到休眠的完整链路</title>
+      <link>http://localhost:1313/posts/ecum-handbook/</link>
+      <pubDate>Fri, 25 Dec 2026 21:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-handbook/</guid>
+      <description>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</description>
+    </item>
+    <item>
+      <title>BswM 不是另一个 switch：从请求到规则与动作列表</title>
+      <link>http://localhost:1313/posts/bswm-arbitration/</link>
+      <pubDate>Sat, 26 Dec 2026 09:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/bswm-arbitration/</guid>
+      <description>把 BswM 拆成请求输入、规则仲裁和动作执行，区分立即与延迟处理，以及边沿触发、Conditional 和嵌套规则。</description>
+    </item>
+    <item>
+      <title>BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册</title>
+      <link>http://localhost:1313/posts/bswm-handbook/</link>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/bswm-handbook/</guid>
+      <description>以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。</description>
+    </item>
+    <item>
+      <title>释放请求后为什么还不睡？CanNm 协调与 LIGHT 的边界</title>
+      <link>http://localhost:1313/posts/nm-coordinated-sleep/</link>
+      <pubDate>Sat, 26 Dec 2026 09:03:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/nm-coordinated-sleep/</guid>
+      <description>从 CanNm 的三模式、五状态理解网络释放与超时，再回到工程：ComM LIGHT 定时器并不是总线 NM 协议。</description>
+    </item>
+    <item>
+      <title>NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册</title>
+      <link>http://localhost:1313/posts/nm-handbook/</link>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/nm-handbook/</guid>
+      <description>理解 CanNm 的模式、状态与定时器，并与工程中的 LIGHT 变体对照。</description>
+    </item>
+    <item>
+      <title>ComM 请求已提交，为什么总线还没 FULL？</title>
+      <link>http://localhost:1313/posts/comm-request-chain/</link>
+      <pubDate>Sat, 26 Dec 2026 09:02:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/comm-request-chain/</guid>
+      <description>区分 ComM 的三种对外模式与五个内部状态，沿 CommunicationAllowed、迁移表和 CanSM 实际模式上报追踪一条通信请求。</description>
+    </item>
+    <item>
+      <title>CanSM 如何把请求变成硬件状态：启停子态与 BusOff 恢复</title>
+      <link>http://localhost:1313/posts/cansm-busoff/</link>
+      <pubDate>Sat, 26 Dec 2026 09:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/cansm-busoff/</guid>
+      <description>沿 PRE_FULLCOM、PRE_NOCOM 和 BOR 理解硬件动作与确认，区分稳定态、过渡态，以及 L1 / L2 恢复的目的。</description>
+    </item>
+    <item>
+      <title>ComM 与 CanSM：通信请求、硬件切换与 BusOff 联动手册</title>
+      <link>http://localhost:1313/posts/comm-cansm-handbook/</link>
+      <pubDate>Sat, 26 Dec 2026 09:00:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/comm-cansm-handbook/</guid>
+      <description>一条请求链，两级状态机：从通信意愿到硬件启停与 BusOff 恢复。</description>
+    </item>
+  </channel>
+</rss>

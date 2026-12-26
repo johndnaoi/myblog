@@ -11,6 +11,9 @@ eyebrow = "04 / WAKEUP VALIDATION"
 shortTitle = "掌握唤醒与验证"
 pathHint = "三张位表与验证超时闭环"
 guide = true
+modules = ["ecum"]
+collection = "ecum"
+lab = "ecum"
 weight = 40
 sourceNote = "专题导读，整理自个人 EcuM 状态管理学习文档第 8、13 节。CAN00 验证时间、唤醒源掩码和空桩结论仅适用于笔记中的工程。"
 +++

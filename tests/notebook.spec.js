@@ -1,11 +1,14 @@
 const { test, expect } = require("@playwright/test");
+const { collections } = require("../data/notebook.json");
+const publishedCount = collections.reduce((total, item) => total + item.guides.length + 1, 0);
 
 test("homepage renders the real content and fits the viewport", async ({ page }, testInfo) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("h1")).toContainText("每一行代码");
-  await expect(page.locator("[data-note-card]")).toHaveCount(5);
+  await expect(page.locator("[data-note-card]")).toHaveCount(publishedCount);
+  await expect(page.locator(".collection-card")).toHaveCount(collections.length);
   await expect(page.locator(".learning-card li")).toHaveCount(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
@@ -18,7 +21,7 @@ test("topic filters show the correct cards and reset", async ({ page }) => {
   await expect(page.locator("[data-note-card]:visible")).toHaveCount(1);
   await expect(page.locator("[data-note-card]:visible")).toContainText("一次有序的休眠");
   await page.getByRole("button", { name: /全部笔记/ }).click();
-  await expect(page.locator("[data-note-card]:visible")).toHaveCount(5);
+  await expect(page.locator("[data-note-card]:visible")).toHaveCount(publishedCount);
 });
 
 test("theme toggles, persists, and keeps its accessible label", async ({ page }) => {
@@ -117,11 +120,11 @@ test("handbook has a complete table of contents, code copy and image preview", a
 
 test("archive and taxonomy pages are populated", async ({ page }) => {
   await page.goto("/posts/");
-  await expect(page.locator("[data-note-card]")).toHaveCount(5);
+  await expect(page.locator("[data-note-card]")).toHaveCount(publishedCount);
   await page.goto("/tags/");
   await expect(page.locator(".term-card").first()).toBeVisible();
   await page.locator(".term-card").filter({ hasText: /^#EcuM/ }).click();
-  await expect(page.locator("[data-note-card]")).toHaveCount(5);
+  await expect(page.locator("[data-note-card]")).toHaveCount(collections.find(item => item.id === "ecum").guides.length + 1);
 });
 
 test("teaching lab starts and advances without script errors", async ({ page }) => {
@@ -202,7 +205,7 @@ test("site remains navigable when JavaScript is disabled", async ({ browser, bas
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport, isMobile, hasTouch });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.locator("[data-note-card]")).toHaveCount(5);
+  await expect(page.locator("[data-note-card]")).toHaveCount(publishedCount);
   await page.locator(".note-card h3 a").first().click();
   await expect(page.locator(".prose h2").first()).toBeVisible();
   await page.goto("/search/");
@@ -211,4 +214,137 @@ test("site remains navigable when JavaScript is disabled", async ({ browser, bas
   // Playwright's text engine intentionally skips noscript; inspect rendered text.
   expect(await fallback.evaluate(element => element.innerText)).toContain("全文搜索需要 JavaScript");
   await context.close();
+});
+
+for (const collection of collections.filter(item => item.id !== "ecum")) {
+  test(`${collection.id} handbook includes source sections, all diagrams and its own simulator link`, async ({ page, request }) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(`/posts/${collection.handbook}/`);
+    await expect(page.locator("h1")).toHaveText(collection.bookTitle);
+    await expect(page.locator(".prose img")).toHaveCount(collection.images);
+    await expect(page.locator(".prose h2")).toHaveCount(collection.anchors.length + 1);
+    await expect(page.locator(".editorial-notice")).toContainText(collection.warning);
+    await expect(page.locator(".aside-lab")).toHaveAttribute("href", `/lab/?model=${collection.lab}`);
+    await expect(page.locator(".reading-series a")).toHaveCount(collection.guides.length + 1);
+    for (const image of await page.locator(".prose img").evaluateAll(images => images.map(img => img.getAttribute("src")))) {
+      expect((await request.get(image)).ok()).toBe(true);
+    }
+    expect(await page.locator(".prose").textContent()).not.toMatch(/[A-Za-z]:\\/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("module filters include combined ComM CanSM handbook without mixing unrelated modules", async ({ page }) => {
+  await page.goto("/posts/");
+  for (const [module, count] of [["ecum", 5], ["bswm", 2], ["nm", 2], ["comm", 2], ["cansm", 2]]) {
+    await page.locator(`[data-filter="module:${module}"]`).click();
+    const cards = page.locator("[data-note-card]:visible");
+    await expect(cards).toHaveCount(count);
+    for (const modules of await cards.evaluateAll(items => items.map(card => card.dataset.modules.split(" ")))) {
+      expect(modules).toContain(module);
+    }
+  }
+  await page.locator('[data-filter="reference"]').click();
+  await expect(page.locator("[data-note-card]:visible")).toHaveCount(collections.length);
+});
+
+test("new module content is searchable from the shared full text index", async ({ page }) => {
+  await page.goto("/search/");
+  const area = page.locator(".search-page-area");
+  for (const [term, slug] of [
+    ["BswM_ArbitrateRule", "bswm-handbook"],
+    ["CanNmRepeatMessageTime", "nm-handbook"],
+    ["CanSMBorTimeL2", "comm-cansm-handbook"]
+  ]) {
+    await area.getByRole("searchbox").fill(term);
+    await expect(area.locator(`.search-result[href="/posts/${slug}/"]`)).toBeVisible();
+  }
+});
+
+test("lab selector supports deep links, switching, history and invalid-model fallback", async ({ page }, testInfo) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/lab/?model=bswm");
+  await expect(page.locator('[data-lab-panel="bswm"]')).toBeVisible();
+  await expect(page.locator(".lab-frame")).toHaveAttribute("src", "/lab/bswm/");
+  await page.locator('[data-lab-select="nm"]').click();
+  await expect(page).toHaveURL(/model=nm/);
+  await expect(page.locator(".lab-frame")).toHaveAttribute("src", "/lab/nm/");
+  await expect(page.locator('[data-lab-panel="nm"]')).toContainText("无 Nm/CanNm");
+  await page.goBack();
+  await expect(page.locator('[data-lab-panel="bswm"]')).toBeVisible();
+  await page.locator('[data-lab-select="comm-cansm"]').click();
+  await expect(page.locator(".lab-frame")).toHaveAttribute("src", "/lab/comm-cansm/");
+  await expect(page.locator("iframe")).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath("expanded-lab.png"), fullPage: true });
+  await page.goto("/lab/?model=unknown");
+  await expect(page.locator(".lab-frame")).toHaveAttribute("src", "/lab/ecum/");
+  expect(errors).toEqual([]);
+});
+
+test("BswM simulator keeps deferred storage distinct from immediate rule processing", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/lab/bswm/");
+  await page.locator('[data-ev="commMode"]').click();
+  await expect(page.locator("#vars")).toContainText("ESH_State：INIT");
+  await expect(page.locator("#log")).toContainText("延迟源：仅更新状态变量");
+  await page.locator('[data-ev="main"]').click();
+  await expect(page.locator("#vars")).toContainText("ESH_State：RUN");
+  await page.locator('[data-ev="cansm"]').click();
+  await expect(page.locator("#log")).toContainText("立即源");
+  await page.locator("#sINIT").click();
+  await expect(page.locator("#funcs a").first()).toHaveAttribute("href", "/posts/bswm-handbook/#engine-init");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("CanNm teaching model advances through release, timeout, bus sleep and wakeup", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.clock.install();
+  await page.goto("/lab/nm/");
+  await page.locator('[data-ev="netReq"]').click();
+  await expect(page.locator("#cur")).toContainText("Repeat Message");
+  await page.locator('[data-ev="repDone"]').click();
+  await expect(page.locator("#cur")).toContainText("Normal Operation");
+  await page.locator('[data-ev="netRel"]').click();
+  await expect(page.locator("#cur")).toContainText("Ready Sleep");
+  await page.locator('[data-ev="nmTimeout"]').click();
+  await expect(page.locator("#cur")).toContainText("Prepare Bus-Sleep");
+  await page.locator('[data-ev="waitDone"]').click();
+  await expect(page.locator("#cur")).toHaveText("Bus-Sleep Mode / Bus-Sleep");
+  await page.locator('[data-ev="wakeup"]').click();
+  await expect(page.locator("#cur")).toContainText("Repeat Message");
+  await expect(page.locator("#refs a").first()).toHaveAttribute("href", "/posts/nm-handbook/#network-mode");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("ComM CanSM model waits for permission, starts hardware and recovers from BusOff", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/lab/comm-cansm/");
+  await page.locator('[data-ev="deny"]').click();
+  await page.locator('[data-ev="reqFull"]').click();
+  await page.locator('[data-ev="main"]').click();
+  await expect(page.locator("#cond")).toContainText("NO_COM_REQ_PENDING");
+  await expect(page.locator("#cond")).toContainText("S_NOCOM");
+  await page.locator('[data-ev="allow"]').click();
+  await expect(page.locator("#cond")).toContainText("S_PRE_FULLCOM");
+  await page.locator('[data-ev="main"]').click();
+  await page.locator('[data-ev="main"]').click();
+  await expect(page.locator("#cond")).toContainText("S_FULLCOM");
+  await page.locator('[data-ev="busoff"]').click();
+  await expect(page.locator("#cond")).toContainText("BUS_OFF 恢复");
+  await page.locator('[data-ev="borDone"]').click();
+  await expect(page.locator("#cond")).toContainText("S_FULLCOM");
+  await page.locator('[data-ev="reqNo"]').click();
+  for (let i = 0; i < 10; i++) await page.locator('[data-ev="main"]').click();
+  await expect(page.locator("#cond")).toContainText("S_NOCOM");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
 });

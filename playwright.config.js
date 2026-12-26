@@ -20,6 +20,8 @@ module.exports = defineConfig({
     command: "python -m http.server 1313 --bind 127.0.0.1 --directory public",
     url: "http://127.0.0.1:1313",
     reuseExistingServer: !process.env.CI,
+    stdout: "ignore",
+    stderr: "ignore",
     timeout: 15000
   }
 });

@@ -1,5 +1,10 @@
 <div class="filter-controls js-only" role="group" aria-label="按主题筛选文章">
   <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">全部笔记 <span>{{ len (where site.RegularPages "Section" "posts") }}</span></button>
+  <button type="button" class="filter-button" data-filter="module:ecum" aria-pressed="false">EcuM</button>
+  <button type="button" class="filter-button" data-filter="module:bswm" aria-pressed="false">BswM</button>
+  <button type="button" class="filter-button" data-filter="module:nm" aria-pressed="false">NM</button>
+  <button type="button" class="filter-button" data-filter="module:comm" aria-pressed="false">ComM</button>
+  <button type="button" class="filter-button" data-filter="module:cansm" aria-pressed="false">CanSM</button>
   <button type="button" class="filter-button" data-filter="architecture" aria-pressed="false">架构原理</button>
   <button type="button" class="filter-button" data-filter="startup" aria-pressed="false">启动与运行</button>
   <button type="button" class="filter-button" data-filter="sleep" aria-pressed="false">低功耗</button>

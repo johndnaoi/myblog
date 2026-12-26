@@ -1,16 +1,291 @@
-<!doctype html><html lang=zh-CN data-theme=dark><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><script>document.documentElement.classList.add("js");try{const e=localStorage.getItem("notebook-theme");(e==="light"||e==="dark")&&(document.documentElement.dataset.theme=e)}catch{}</script><title>EcuM 状态管理：从启动到休眠的完整链路 · 车载软件工程师笔记</title><meta name=description content="结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。"><meta name=author content="YuSheng Song"><meta name=theme-color content="#060b18"><link rel=canonical href=https://myblog.356018.xyz/posts/ecum-handbook/><meta property="og:title" content="EcuM 状态管理：从启动到休眠的完整链路"><meta property="og:description" content="结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。"><meta property="og:type" content="article"><meta property="og:url" content="https://myblog.356018.xyz/posts/ecum-handbook/"><meta property="og:image" content="https://myblog.356018.xyz/images/social-card.svg"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=alternate type=application/rss+xml title=车载软件工程师笔记 href=/index.xml><link rel=stylesheet href=/css/notebook.min.29bccbff82cf418d2ac3aafe79feb6287092ae4ba015ee075a3d9fed5cc7f6e6.css integrity="sha256-KbzL/4LPQY0qw6r+ef62KHCSrkugFe4HWj2f7VzH9uY="><script defer src=/js/notebook.min.b49188418f15012c5efbc2a8513e242747c60fb93777f7e539c070fc22473ebd.js integrity="sha256-tJGIQY8VASxe+8KoUT4kJ0fGD7k3d/flOcBw/CJHPr0="></script></head><body id=top data-search-index=/index.json class=is-inner><a class=skip-link href=#main>跳转到主要内容</a><div class=ambient aria-hidden=true></div><header class=site-header><div class="header-inner container"><a class=brand href=/ aria-label=车载软件工程师笔记，首页><span class=brand-mark><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M13 3l-2 18"/></svg>
-</span><span class=brand-name>车载软件工程师<span class=brand-light>笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span></a><nav class=desktop-nav aria-label=主导航><a href=/>首页</a>
-<a href=/posts/ aria-current=page>文章</a>
-<a href=/lab/>交互实验室<span class=nav-dot></span></a>
-<a href=/about/>关于</a></nav><div class=header-actions><a class=search-trigger href=/search/ data-open-search aria-label=搜索文章><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>EcuM 状态管理：从启动到休眠的完整链路 · 车载软件工程师笔记</title>
+  <meta name="description" content="结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。">
+  <meta name="author" content="YuSheng Song">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="http://localhost:1313/posts/ecum-handbook/">
+  <meta property="og:title" content="EcuM 状态管理：从启动到休眠的完整链路">
+  <meta property="og:description" content="结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="http://localhost:1313/posts/ecum-handbook/">
+  <meta property="og:image" content="http://localhost:1313/images/social-card.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
+  
+  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  
+  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  
+</head>
+<body id="top" data-search-index="/index.json" class="is-inner">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="/" aria-label="车载软件工程师笔记，首页">
+      <span class="brand-mark"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" >首页</a>
+      <a href="/posts/" aria-current="page">文章</a>
+      <a href="/lab/" >交互实验室<span class="nav-dot"></span></a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="/search/" data-open-search aria-label="搜索文章"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
 <span>搜索笔记</span><kbd>Ctrl K</kbd></a>
-<button class="icon-button theme-toggle js-only" type=button aria-label=切换明暗主题 title=切换明暗主题><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5.0 0111 3.5 8.5 8.5.0 1020.5 13z"/></svg></button><details class=mobile-menu><summary aria-label=打开导航菜单><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav aria-label=移动端导航><a href=/>首页</a><a href=/posts/>全部文章</a><a href=/lab/>交互实验室</a><a href=/about/>关于我</a><a href=/tags/>标签索引</a></nav></details></div></div></header><main id=main class=site-main><div class=reading-progress aria-hidden=true><span id=reading-progress></span></div><div class="container article-page"><div class=article-breadcrumb><a href=/>首页</a><span>/</span><a href=/posts/>学习笔记</a><span>/</span><span>EcuM 完整手册</span></div><header class=article-header><div class=card-tags><a class=badge href=/tags/ecum/>EcuM</a><a class=badge href=/tags/autosar/>AUTOSAR</a><a class=badge href=/tags/bswm/>BswM</a><a class=badge href=/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/>状态管理</a></div><h1>EcuM 状态管理：从启动到休眠的完整链路</h1><p class=article-description>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</p><div class=article-meta><span class=mini-avatar>YS</span><span>YuSheng Song</span><span>·</span><time datetime=2026-12-25>2026.12.25</time><span>·</span><span>20 分钟阅读</span><button class="copy-link js-only" type=button><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 01-6-6l5-5a4 4 0 016 0m4 4 1-1a4 4 0 016 6l-5 5a4 4 0 01-6 0" transform="translate(1 0) scale(.9)"/></svg>
-复制链接</button></div></header><div class=reading-layout><article class=article-body id=article-body><div class=reading-notice><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg><p>根据个人 EcuM 学习文档整理，保留工程配置、调用链与 19 张标准配图。工程结论来自原始笔记，本次未重新核验工程源码；配置与空桩行为仅适用于文中工程。</p></div><div class=prose><blockquote><p>结合工程代码与 AUTOSAR 标准文档整理，供学习使用。</p><ul><li><strong>工程</strong>：<code>S32K144_Start_new_IAR</code>（下文路径均相对该工程根目录）
-（Vector MICROSAR EcuM，SW 9.2.0 / AR 4.0.3，DaVinci Configurator 5.18.37 生成，IAR 编译，单核 S32K14x）</li><li><strong>标准</strong>：<code>AUTOSAR_SWS_ECUStateManager.pdf</code>
-（AUTOSAR CP Release 4.4.0，Document ID 078，共 195 页；下文截图均出自该 PDF，页码为 PDF 页码）</li><li>文中 <code>文件:行号</code> 均相对工程根目录；标准章节号以 PDF 目录为准。</li></ul></blockquote><hr><h2 id=architecture>0. 先说结论：本工程的状态机长什么样</h2><p>读这套代码最容易踩的坑是：<strong>EcuM.c 里那个巨大的 <code>EcuM_Statemachine()</code> switch（STARTUP_TWO→APP_RUN→APP_POST_RUN→PREP_SHUTDOWN→GO_SLEEP→SLEEP→WAKEUP_*→GO_OFF_ONE）在本工程里根本不参与编译</strong>。</p><p>证据在 <code>Appl\GenData\EcuM_Cfg.h:65</code>：</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-c data-lang=c><span class=line><span class=cl><span class=cp># define ECUM_FIXED_BEHAVIOR   (STD_OFF)   </span><span class=cm>/* EcuM Fixed 机制关闭 */</span><span class=cp>
-</span></span></span><span class=line><span class=cl><span class=cp># define ECUM_MODE_HANDLING    (STD_OFF)
-</span></span></span></code></pre></div><p>即本工程启用的是 <strong>EcuM Flex</strong> 机制。Flex 机制下：</p><ul><li><strong>EcuM 只负责"执行"</strong>：启动/关闭/睡眠序列、唤醒源管理（pending/validated/expired 三张位表）、向 BswM/ComM 上报事件；</li><li><strong>&ldquo;状态跳转的决策"在 BswM</strong>：DaVinci 生成的 ESH（ECU State Handling）规则状态机 <code>INIT → WAKEUP → RUN → POST_RUN → PREP_SHUTDOWN → WAIT_FOR_NVM →（SLEEP / OFF / RESET）</code>，见 <code>Appl\GenData\BswM_Lcfg.c</code>；</li><li><strong>应用 SWC（CtLedTask）负责"表达意愿&rdquo;</strong>：写 RUN/POST_RUN 请求、选择 shutdown target。</li></ul><p>这正对应标准 §7.10 <em>EcuM Mode Handling</em> 的架构分工（截图见 §3.1）。所以本文按"标准阶段 → 工程实际链路"的顺序讲，最后附 Fixed 机制对照，避免把两套机制读混。</p><hr><h2 id=ecu-phase>1. 标准视角：EcuM 的五个阶段</h2><p>标准 §7.1（PDF p27–31）把 ECU 生命周期分为 <strong>STARTUP、UP、SHUTDOWN、SLEEP、OFF</strong> 五个阶段，Figure 1 给出总览：</p><p><img alt="Figure 1 – Phases of the ECU Manager（PDF p29）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p029_fig01_EcuM%E9%98%B6%E6%AE%B5%E6%80%BB%E8%A7%88.png width=1191></p><p>读图要点：</p><table><thead><tr><th>阶段</th><th>子序列</th><th>含义</th></tr></thead><tbody><tr><td>STARTUP</td><td>StartPreOS → StartPostOS</td><td>OS 启动前初始化最小 BSW；OS 启动后初始化 SchM/BswM/其余 BSW</td></tr><tr><td>UP</td><td>（运行期）</td><td>正常执行应用与通信；睡眠结束后如需验证唤醒源，进入 WakeupValidation</td></tr><tr><td>SLEEP</td><td>GoSleep → Halt / Poll → WakeUpRestart</td><td>进入低功耗、等待唤醒、唤醒后恢复</td></tr><tr><td>SHUTDOWN</td><td>OffPreOS → OffPostOS</td><td>OS 关闭前去初始化 BswM/SchM；OS 关闭后执行 Reset/SwitchOff</td></tr><tr><td>OFF</td><td>—</td><td>断电终点；若 ShutdownTarget=RESET 则从 OffPostOS 回到 STARTUP</td></tr></tbody></table><p>模块间关系见 Figure 2（§7.2，p32）：EcuM 向下驱动 Mcu/OS，向上与 BswM、ComM、NvM、Dem 及 SWC 交互。</p><p><img alt="Figure 2 – ECU Manager Module Relationships（PDF p32）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p032_fig02_%E6%A8%A1%E5%9D%97%E5%85%B3%E7%B3%BB.png width=1191></p><hr><h2 id=configuration>2. 工程配置事实（一切分析的锚点）</h2><p>以下全部来自生成代码，非推测：</p><table><thead><tr><th>配置项</th><th>值</th><th>出处</th></tr></thead><tbody><tr><td>机制</td><td>EcuM Flex（<code>ECUM_FIXED_BEHAVIOR=STD_OFF</code>）</td><td><code>Appl\GenData\EcuM_Cfg.h:65</code></td></tr><tr><td>核数</td><td>1（<code>ECUM_NUMBER_OF_CORES=1</code>）</td><td><code>EcuM_Cfg.h:126</code></td></tr><tr><td>睡眠模式列表</td><td>2 个：<strong>Polling</strong>（McuMode=POLLING，唤醒源掩码 224=CAN00|CAN01|KL15）、<strong>Halt</strong>（McuMode=HALT，掩码 128=KL15）</td><td><code>Appl\GenData\EcuM_Cfg.c:141-145</code></td></tr><tr><td>唤醒源列表</td><td>8 个，见下表</td><td><code>EcuM_Cfg.c:167-177</code></td></tr><tr><td>唤醒验证</td><td>仅 CAN00 配置 ValidationTime=200（MainFunction 周期数）；其余 0=不验证直接 validated</td><td>同上</td></tr><tr><td>轮询唤醒源</td><td>CAN00（Polling=TRUE）</td><td>同上</td></tr><tr><td>默认关机目标</td><td><code>ECUM_STATE_OFF</code></td><td><code>Appl\GenData\EcuM_PrivateCfg.h:81</code></td></tr><tr><td>EcuM 内置 NvM/Dem/ComM 支持</td><td>全 OFF（这些模块的 shutdown 联动改由 BswM 规则完成）</td><td><code>EcuM_Cfg.h:69-71</code></td></tr><tr><td>闹钟/多核/分区</td><td>OFF</td><td><code>EcuM_Cfg.h:49,59,206</code></td></tr><tr><td>BswM 定时器</td><td>SelfRunRequestTimer=10、NvM_WriteAllTimer=6000、NvM_CancelWriteAllTimer=6000</td><td><code>BswM_Lcfg.c:1278,1340,1260</code></td></tr></tbody></table><p>唤醒源位表（<code>Appl\Source\EcuM_Callout_Stubs.c:58-68</code> 注释与 <code>EcuM_Cfg.c</code> 一致）：</p><table><thead><tr><th>位</th><th>宏</th><th>含义</th><th>Polling</th><th>ComM 通道</th><th>ValidationTime</th></tr></thead><tbody><tr><td>1</td><td>ECUM_WKSOURCE_POWER</td><td>上电</td><td>F</td><td>—</td><td>0</td></tr><tr><td>2</td><td>ECUM_WKSOURCE_RESET</td><td>复位</td><td>F</td><td>—</td><td>0</td></tr><tr><td>4</td><td>ECUM_WKSOURCE_INTERNAL_RESET</td><td>内部复位</td><td>F</td><td>—</td><td>0</td></tr><tr><td>8</td><td>ECUM_WKSOURCE_INTERNAL_WDG</td><td>内部看门狗</td><td>F</td><td>—</td><td>0</td></tr><tr><td>16</td><td>ECUM_WKSOURCE_EXTERNAL_WDG</td><td>外部看门狗</td><td>F</td><td>—</td><td>0</td></tr><tr><td>32</td><td>CN_CAN00_5e566ad9</td><td>CAN00 唤醒</td><td><strong>T</strong></td><td>CN_CAN00</td><td><strong>200</strong></td></tr><tr><td>64</td><td>CN_CAN01_29515a4f</td><td>CAN01 唤醒</td><td>F</td><td>CN_CAN01</td><td>0</td></tr><tr><td>128</td><td>ECUM_WKSOURCE_USER_KL15</td><td>KL15 硬线唤醒</td><td>F</td><td>—</td><td>0</td></tr></tbody></table><hr><h2 id=ecu-startup>3. 启动链路（STARTUP）</h2><h3 id=31-标准图>3.1 标准图</h3><p><img alt="Figure 3 – STARTUP Phase（PDF p34）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p034_fig03_STARTUP%E9%98%B6%E6%AE%B5.png width=1191></p><p><img alt="Figure 4 – StartPreOS Sequence（PDF p36）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p036_fig04_StartPreOS%E5%BA%8F%E5%88%97.png width=1191></p><p><img alt="Figure 5 – StartPostOS Sequence（PDF p38）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p038_fig05_StartPostOS%E5%BA%8F%E5%88%97.png width=1191></p><p>标准 §7.3 规定：StartPreOS 在 <code>EcuM_Init</code> 中完成（DriverInitZero/One、启动 OS）；StartPostOS 在 OS 启动后由 <code>EcuM_StartupTwo</code> 完成（SchM/BswM 初始化、其余 BSW、Rte_Start）。</p><h3 id=32-工程实际执行链路>3.2 工程实际执行链路</h3><pre tabindex=0><code>main()                                  Appl\BrsAsrMain.c:357
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
+</button>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</summary>
+        <nav aria-label="移动端导航">
+          <a href="/">首页</a><a href="/posts/">全部文章</a><a href="/lab/">交互实验室</a><a href="/about/">关于我</a><a href="/tags/">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+  <main id="main" class="site-main">
+
+
+<div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+<div class="container article-page">
+  <div class="article-breadcrumb"><a href="/">首页</a><span>/</span><a href="/posts/">学习笔记</a><span>/</span><span>EcuM 完整手册</span></div>
+  <header class="article-header"><div class="card-tags"><a class="badge" href="/tags/ecum/">EcuM</a><a class="badge" href="/tags/autosar/">AUTOSAR</a><a class="badge" href="/tags/bswm/">BswM</a><a class="badge" href="/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/">状态管理</a></div><h1>EcuM 状态管理：从启动到休眠的完整链路</h1><p class="article-description">结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</p><div class="article-meta"><span class="mini-avatar">YS</span><span>YuSheng Song</span><span>·</span><time datetime="2026-12-25">2026.12.25</time><span>·</span><span>20 分钟阅读</span><button class="copy-link js-only" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m4 4 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/></svg>
+ 复制链接</button></div></header>
+  <div class="reading-layout">
+    <article class="article-body" id="article-body">
+      <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p>根据个人 EcuM 学习文档整理，保留工程配置、调用链与 19 张标准配图。工程结论来自原始笔记，本次未重新核验工程源码；配置与空桩行为仅适用于文中工程。</p></div>
+      
+      <div class="prose"><blockquote>
+<p>结合工程代码与 AUTOSAR 标准文档整理，供学习使用。</p>
+<ul>
+<li><strong>工程</strong>：<code>S32K144_Start_new_IAR</code>（下文路径均相对该工程根目录）
+（Vector MICROSAR EcuM，SW 9.2.0 / AR 4.0.3，DaVinci Configurator 5.18.37 生成，IAR 编译，单核 S32K14x）</li>
+<li><strong>标准</strong>：<code>AUTOSAR_SWS_ECUStateManager.pdf</code>
+（AUTOSAR CP Release 4.4.0，Document ID 078，共 195 页；下文截图均出自该 PDF，页码为 PDF 页码）</li>
+<li>文中 <code>文件:行号</code> 均相对工程根目录；标准章节号以 PDF 目录为准。</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="architecture">0. 先说结论：本工程的状态机长什么样</h2>
+<p>读这套代码最容易踩的坑是：<strong>EcuM.c 里那个巨大的 <code>EcuM_Statemachine()</code> switch（STARTUP_TWO→APP_RUN→APP_POST_RUN→PREP_SHUTDOWN→GO_SLEEP→SLEEP→WAKEUP_*→GO_OFF_ONE）在本工程里根本不参与编译</strong>。</p>
+<p>证据在 <code>Appl\GenData\EcuM_Cfg.h:65</code>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp"># define ECUM_FIXED_BEHAVIOR   (STD_OFF)   </span><span class="cm">/* EcuM Fixed 机制关闭 */</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define ECUM_MODE_HANDLING    (STD_OFF)
+</span></span></span></code></pre></div><p>即本工程启用的是 <strong>EcuM Flex</strong> 机制。Flex 机制下：</p>
+<ul>
+<li><strong>EcuM 只负责&quot;执行&quot;</strong>：启动/关闭/睡眠序列、唤醒源管理（pending/validated/expired 三张位表）、向 BswM/ComM 上报事件；</li>
+<li><strong>&ldquo;状态跳转的决策&quot;在 BswM</strong>：DaVinci 生成的 ESH（ECU State Handling）规则状态机 <code>INIT → WAKEUP → RUN → POST_RUN → PREP_SHUTDOWN → WAIT_FOR_NVM →（SLEEP / OFF / RESET）</code>，见 <code>Appl\GenData\BswM_Lcfg.c</code>；</li>
+<li><strong>应用 SWC（CtLedTask）负责&quot;表达意愿&rdquo;</strong>：写 RUN/POST_RUN 请求、选择 shutdown target。</li>
+</ul>
+<p>这正对应标准 §7.10 <em>EcuM Mode Handling</em> 的架构分工（截图见 §3.1）。所以本文按&quot;标准阶段 → 工程实际链路&quot;的顺序讲，最后附 Fixed 机制对照，避免把两套机制读混。</p>
+<hr>
+<h2 id="ecu-phase">1. 标准视角：EcuM 的五个阶段</h2>
+<p>标准 §7.1（PDF p27–31）把 ECU 生命周期分为 <strong>STARTUP、UP、SHUTDOWN、SLEEP、OFF</strong> 五个阶段，Figure 1 给出总览：</p>
+<p><img alt="Figure 1 – Phases of the ECU Manager（PDF p29）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p029_fig01_EcuM%E9%98%B6%E6%AE%B5%E6%80%BB%E8%A7%88.png" width="1191"></p>
+<p>读图要点：</p>
+<table>
+	<thead>
+			<tr>
+					<th>阶段</th>
+					<th>子序列</th>
+					<th>含义</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>STARTUP</td>
+					<td>StartPreOS → StartPostOS</td>
+					<td>OS 启动前初始化最小 BSW；OS 启动后初始化 SchM/BswM/其余 BSW</td>
+			</tr>
+			<tr>
+					<td>UP</td>
+					<td>（运行期）</td>
+					<td>正常执行应用与通信；睡眠结束后如需验证唤醒源，进入 WakeupValidation</td>
+			</tr>
+			<tr>
+					<td>SLEEP</td>
+					<td>GoSleep → Halt / Poll → WakeUpRestart</td>
+					<td>进入低功耗、等待唤醒、唤醒后恢复</td>
+			</tr>
+			<tr>
+					<td>SHUTDOWN</td>
+					<td>OffPreOS → OffPostOS</td>
+					<td>OS 关闭前去初始化 BswM/SchM；OS 关闭后执行 Reset/SwitchOff</td>
+			</tr>
+			<tr>
+					<td>OFF</td>
+					<td>—</td>
+					<td>断电终点；若 ShutdownTarget=RESET 则从 OffPostOS 回到 STARTUP</td>
+			</tr>
+	</tbody>
+</table>
+<p>模块间关系见 Figure 2（§7.2，p32）：EcuM 向下驱动 Mcu/OS，向上与 BswM、ComM、NvM、Dem 及 SWC 交互。</p>
+<p><img alt="Figure 2 – ECU Manager Module Relationships（PDF p32）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p032_fig02_%E6%A8%A1%E5%9D%97%E5%85%B3%E7%B3%BB.png" width="1191"></p>
+<hr>
+<h2 id="configuration">2. 工程配置事实（一切分析的锚点）</h2>
+<p>以下全部来自生成代码，非推测：</p>
+<table>
+	<thead>
+			<tr>
+					<th>配置项</th>
+					<th>值</th>
+					<th>出处</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>机制</td>
+					<td>EcuM Flex（<code>ECUM_FIXED_BEHAVIOR=STD_OFF</code>）</td>
+					<td><code>Appl\GenData\EcuM_Cfg.h:65</code></td>
+			</tr>
+			<tr>
+					<td>核数</td>
+					<td>1（<code>ECUM_NUMBER_OF_CORES=1</code>）</td>
+					<td><code>EcuM_Cfg.h:126</code></td>
+			</tr>
+			<tr>
+					<td>睡眠模式列表</td>
+					<td>2 个：<strong>Polling</strong>（McuMode=POLLING，唤醒源掩码 224=CAN00|CAN01|KL15）、<strong>Halt</strong>（McuMode=HALT，掩码 128=KL15）</td>
+					<td><code>Appl\GenData\EcuM_Cfg.c:141-145</code></td>
+			</tr>
+			<tr>
+					<td>唤醒源列表</td>
+					<td>8 个，见下表</td>
+					<td><code>EcuM_Cfg.c:167-177</code></td>
+			</tr>
+			<tr>
+					<td>唤醒验证</td>
+					<td>仅 CAN00 配置 ValidationTime=200（MainFunction 周期数）；其余 0=不验证直接 validated</td>
+					<td>同上</td>
+			</tr>
+			<tr>
+					<td>轮询唤醒源</td>
+					<td>CAN00（Polling=TRUE）</td>
+					<td>同上</td>
+			</tr>
+			<tr>
+					<td>默认关机目标</td>
+					<td><code>ECUM_STATE_OFF</code></td>
+					<td><code>Appl\GenData\EcuM_PrivateCfg.h:81</code></td>
+			</tr>
+			<tr>
+					<td>EcuM 内置 NvM/Dem/ComM 支持</td>
+					<td>全 OFF（这些模块的 shutdown 联动改由 BswM 规则完成）</td>
+					<td><code>EcuM_Cfg.h:69-71</code></td>
+			</tr>
+			<tr>
+					<td>闹钟/多核/分区</td>
+					<td>OFF</td>
+					<td><code>EcuM_Cfg.h:49,59,206</code></td>
+			</tr>
+			<tr>
+					<td>BswM 定时器</td>
+					<td>SelfRunRequestTimer=10、NvM_WriteAllTimer=6000、NvM_CancelWriteAllTimer=6000</td>
+					<td><code>BswM_Lcfg.c:1278,1340,1260</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>唤醒源位表（<code>Appl\Source\EcuM_Callout_Stubs.c:58-68</code> 注释与 <code>EcuM_Cfg.c</code> 一致）：</p>
+<table>
+	<thead>
+			<tr>
+					<th>位</th>
+					<th>宏</th>
+					<th>含义</th>
+					<th>Polling</th>
+					<th>ComM 通道</th>
+					<th>ValidationTime</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>1</td>
+					<td>ECUM_WKSOURCE_POWER</td>
+					<td>上电</td>
+					<td>F</td>
+					<td>—</td>
+					<td>0</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>ECUM_WKSOURCE_RESET</td>
+					<td>复位</td>
+					<td>F</td>
+					<td>—</td>
+					<td>0</td>
+			</tr>
+			<tr>
+					<td>4</td>
+					<td>ECUM_WKSOURCE_INTERNAL_RESET</td>
+					<td>内部复位</td>
+					<td>F</td>
+					<td>—</td>
+					<td>0</td>
+			</tr>
+			<tr>
+					<td>8</td>
+					<td>ECUM_WKSOURCE_INTERNAL_WDG</td>
+					<td>内部看门狗</td>
+					<td>F</td>
+					<td>—</td>
+					<td>0</td>
+			</tr>
+			<tr>
+					<td>16</td>
+					<td>ECUM_WKSOURCE_EXTERNAL_WDG</td>
+					<td>外部看门狗</td>
+					<td>F</td>
+					<td>—</td>
+					<td>0</td>
+			</tr>
+			<tr>
+					<td>32</td>
+					<td>CN_CAN00_5e566ad9</td>
+					<td>CAN00 唤醒</td>
+					<td><strong>T</strong></td>
+					<td>CN_CAN00</td>
+					<td><strong>200</strong></td>
+			</tr>
+			<tr>
+					<td>64</td>
+					<td>CN_CAN01_29515a4f</td>
+					<td>CAN01 唤醒</td>
+					<td>F</td>
+					<td>CN_CAN01</td>
+					<td>0</td>
+			</tr>
+			<tr>
+					<td>128</td>
+					<td>ECUM_WKSOURCE_USER_KL15</td>
+					<td>KL15 硬线唤醒</td>
+					<td>F</td>
+					<td>—</td>
+					<td>0</td>
+			</tr>
+	</tbody>
+</table>
+<hr>
+<h2 id="ecu-startup">3. 启动链路（STARTUP）</h2>
+<h3 id="31-标准图">3.1 标准图</h3>
+<p><img alt="Figure 3 – STARTUP Phase（PDF p34）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p034_fig03_STARTUP%E9%98%B6%E6%AE%B5.png" width="1191"></p>
+<p><img alt="Figure 4 – StartPreOS Sequence（PDF p36）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p036_fig04_StartPreOS%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<p><img alt="Figure 5 – StartPostOS Sequence（PDF p38）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p038_fig05_StartPostOS%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<p>标准 §7.3 规定：StartPreOS 在 <code>EcuM_Init</code> 中完成（DriverInitZero/One、启动 OS）；StartPostOS 在 OS 启动后由 <code>EcuM_StartupTwo</code> 完成（SchM/BswM 初始化、其余 BSW、Rte_Start）。</p>
+<h3 id="32-工程实际执行链路">3.2 工程实际执行链路</h3>
+<pre tabindex="0"><code>main()                                  Appl\BrsAsrMain.c:357
  ├─ Os_InitMemory(); Os_Init();         :365-366
  └─ EcuM_Init();  /* never returns */   :369
      │  BSW\EcuM\EcuM.c:3051
@@ -43,20 +318,78 @@
              │       BswM_EcuM_CurrentWakeup(RESET, VALIDATED)     :4407
              ├─ Os_EnableInterruptSource(全部中断)       :310-316
              └─ TerminateTask()
-</code></pre><p><code>BswM_Init</code> 之后，BswM 的 <strong>INIT 动作列表</strong>（<code>BswM_Lcfg.c:1145 BswM_ActionList_INIT_AL_Initialize</code>）完成剩余 BSW 初始化：</p><pre tabindex=0><code>Can_Init → CanIf_Init → Ea_Init → Com_Init → PduR_Init → BswM_NvM_ReadAll
+</code></pre><p><code>BswM_Init</code> 之后，BswM 的 <strong>INIT 动作列表</strong>（<code>BswM_Lcfg.c:1145 BswM_ActionList_INIT_AL_Initialize</code>）完成剩余 BSW 初始化：</p>
+<pre tabindex="0"><code>Can_Init → CanIf_Init → Ea_Init → Com_Init → PduR_Init → BswM_NvM_ReadAll
 → CanSM_Init → CanTp_Init → NvM_Init → BswM_INIT_NvMReadAll
 → BswM_AL_SetProgrammableInterrupts → ComM_Init → Dcm_Init
 → Base/Dio/Resource/vSet_Init → Rte_Start()
-</code></pre><p>随后 BswM 规则 <code>R_ESH_InitToWakeup</code>（<code>BswM_Lcfg.c:1621</code>，条件：ESH_State==INIT）执行 <code>AL_InitToWakeup</code>（:1288）：把 ESH 状态切到 <strong>WAKEUP</strong>，RTE 模式切 <code>RTE_MODE_ESH_Mode_WAKEUP</code>。</p><p><strong>WAKEUP 状态的两种出路</strong>（这就是 Flex 的"启动后先验证唤醒"）：</p><ul><li><code>R_ESH_WakeupToRun</code>（:1605）：<code>EcuM_GetValidatedWakeupEvents()!=0</code> 或 ComM 有 pending 请求，且 NvM 就绪/超时、模式通知==WAKEUP → <code>AL_WakeupToRun</code>（:1273）：ComM 两通道 CommunicationAllowed(TRUE)、SelfRunRequestTimer=10、ESH→<strong>RUN</strong>。
-上电启动时 RESET 源已在 <code>EcuM_Init</code> 被置为 validated，因此<strong>正常上电走这条路直接进 RUN</strong>。</li><li><code>R_ESH_WakeupToPrep</code>（:1573）：pending==0 且 validated==0 且 ComM 无请求 → <code>AL_WakeupToPrep</code>（:1246）：ESH→<strong>PREP_SHUTDOWN</strong>（即"启动后发现没有任何唤醒理由，直接走关机/睡眠流程"）。</li></ul><blockquote><p>学习提示：标准 Figure 3 中"Startup 后进入 WakeupValidation 或 RUN"的分叉，在 Flex 工程里被实现为 BswM 的 WAKEUP 状态 + 上述两条规则，而不是 EcuM 内部 switch。</p></blockquote><hr><h2 id=ecu-run>4. 运行与退出运行（UP：RUN / POST_RUN）</h2><h3 id=41-谁在请求运行>4.1 谁在"请求运行"</h3><p>应用组件 <code>Appl\Source\CtLedTask.c</code> 通过 RTE 写 BswM 的请求端口：</p><ul><li><code>Rte_Write_..._ESH_RunRequest0/1_requestedMode(REQUESTED/RELEASED)</code></li><li><code>Rte_Write_..._PostRunRequest0/1_requestedMode(...)</code></li></ul><p>BswM 在周期处理中读入（<code>BswM_Lcfg.c:1048-1049</code>）。RTE 初值为 REQUESTED（<code>Appl\GenData\Rte.c:309-310</code>），即<strong>上电默认请求运行</strong>。</p><h3 id=42-run--post_run-的跳转条件>4.2 RUN → POST_RUN 的跳转条件</h3><p>规则 <code>R_ESH_RunToPostRun</code>（<code>BswM_Lcfg.c:1525</code>），条件全部满足才触发：</p><pre tabindex=0><code>ESH_State==RUN 且 模式通知==RUN
+</code></pre><p>随后 BswM 规则 <code>R_ESH_InitToWakeup</code>（<code>BswM_Lcfg.c:1621</code>，条件：ESH_State==INIT）执行 <code>AL_InitToWakeup</code>（:1288）：把 ESH 状态切到 <strong>WAKEUP</strong>，RTE 模式切 <code>RTE_MODE_ESH_Mode_WAKEUP</code>。</p>
+<p><strong>WAKEUP 状态的两种出路</strong>（这就是 Flex 的&quot;启动后先验证唤醒&quot;）：</p>
+<ul>
+<li><code>R_ESH_WakeupToRun</code>（:1605）：<code>EcuM_GetValidatedWakeupEvents()!=0</code> 或 ComM 有 pending 请求，且 NvM 就绪/超时、模式通知==WAKEUP → <code>AL_WakeupToRun</code>（:1273）：ComM 两通道 CommunicationAllowed(TRUE)、SelfRunRequestTimer=10、ESH→<strong>RUN</strong>。
+上电启动时 RESET 源已在 <code>EcuM_Init</code> 被置为 validated，因此<strong>正常上电走这条路直接进 RUN</strong>。</li>
+<li><code>R_ESH_WakeupToPrep</code>（:1573）：pending==0 且 validated==0 且 ComM 无请求 → <code>AL_WakeupToPrep</code>（:1246）：ESH→<strong>PREP_SHUTDOWN</strong>（即&quot;启动后发现没有任何唤醒理由，直接走关机/睡眠流程&quot;）。</li>
+</ul>
+<blockquote>
+<p>学习提示：标准 Figure 3 中&quot;Startup 后进入 WakeupValidation 或 RUN&quot;的分叉，在 Flex 工程里被实现为 BswM 的 WAKEUP 状态 + 上述两条规则，而不是 EcuM 内部 switch。</p>
+</blockquote>
+<hr>
+<h2 id="ecu-run">4. 运行与退出运行（UP：RUN / POST_RUN）</h2>
+<h3 id="41-谁在请求运行">4.1 谁在&quot;请求运行&quot;</h3>
+<p>应用组件 <code>Appl\Source\CtLedTask.c</code> 通过 RTE 写 BswM 的请求端口：</p>
+<ul>
+<li><code>Rte_Write_..._ESH_RunRequest0/1_requestedMode(REQUESTED/RELEASED)</code></li>
+<li><code>Rte_Write_..._PostRunRequest0/1_requestedMode(...)</code></li>
+</ul>
+<p>BswM 在周期处理中读入（<code>BswM_Lcfg.c:1048-1049</code>）。RTE 初值为 REQUESTED（<code>Appl\GenData\Rte.c:309-310</code>），即<strong>上电默认请求运行</strong>。</p>
+<h3 id="42-run--post_run-的跳转条件">4.2 RUN → POST_RUN 的跳转条件</h3>
+<p>规则 <code>R_ESH_RunToPostRun</code>（<code>BswM_Lcfg.c:1525</code>），条件全部满足才触发：</p>
+<pre tabindex="0"><code>ESH_State==RUN 且 模式通知==RUN
 且 ComM 通道0==COMM_NO_COMMUNICATION 且 通道1==COMM_NO_COMMUNICATION
 且 RunRequest0==RELEASED 且 RunRequest1==RELEASED
 且 SelfRunRequestTimer==EXPIRED        /* 进入 RUN 时启动的 10 周期自保持 */
-</code></pre><p>动作链：<code>AL_ExitRun</code>（:1201）→ <code>ESH_ComM_CheckPendingRequests()</code>（刷新 ComM pending 汇总）→ 嵌套规则 <code>RunToPostRunNested</code>（:1541，条件 ComM 无 pending）→ <code>AL_RunToPostRun</code>（:1217）：</p><pre tabindex=0><code>ComM_CommunicationAllowed(CAN00, FALSE); ComM_CommunicationAllowed(CAN01, FALSE);
+</code></pre><p>动作链：<code>AL_ExitRun</code>（:1201）→ <code>ESH_ComM_CheckPendingRequests()</code>（刷新 ComM pending 汇总）→ 嵌套规则 <code>RunToPostRunNested</code>（:1541，条件 ComM 无 pending）→ <code>AL_RunToPostRun</code>（:1217）：</p>
+<pre tabindex="0"><code>ComM_CommunicationAllowed(CAN00, FALSE); ComM_CommunicationAllowed(CAN01, FALSE);
 EcuM_ClearValidatedWakeupEvent(ALL_SOURCES);   /* 清掉 validated 位表 */
 BswM_ESH_OnEnterPostRun();
 ESH 模式→POSTRUN，ESH_State→POST_RUN
-</code></pre><h3 id=43-post_run-的三种出路>4.3 POST_RUN 的三种出路</h3><p>规则 <code>R_ESH_PostRun</code>（:1673，条件 ESH==POST_RUN 且模式通知==POSTRUN）→ <code>AL_ExitPostRun</code>（:1322）→ <code>ESH_ComM_CheckPendingRequests()</code> → 嵌套规则 <code>PostRunNested</code>（:1653）：</p><table><thead><tr><th>条件</th><th>动作</th><th>结果</th></tr></thead><tbody><tr><td>RunRequest 任一==REQUESTED，或 validated 唤醒!=0，或 ComM pending</td><td><code>AL_PostRunToRun</code>（:1308）：ComM allowed TRUE、SelfRunTimer=10</td><td><strong>回到 RUN</strong></td></tr><tr><td>否则 → <code>PostRunToPrepCheck</code>（:1299）→ 嵌套 <code>PostRunToPrepNested</code>（:1637）：PostRunRequest0/1 均 RELEASED</td><td><code>AL_PostRunToPrepShutdown</code>（宏别名=<code>AL_WakeupToPrep</code>，:167）</td><td><strong>进入 PREP_SHUTDOWN</strong></td></tr><tr><td>PostRunRequest 仍 REQUESTED</td><td>无动作</td><td>留在 POST_RUN（做下电前延时任务）</td></tr></tbody></table><blockquote><p>语义对照：RUN=正常通信与应用运行；POST_RUN=已无运行请求但允许"收尾"（NvM 写入准备、延时关断外设等）；任何新的运行请求/唤醒都能把 ECU 拉回 RUN。</p></blockquote><hr><h2 id=prepare-shutdown>5. 关机准备与 NvM 等待（PREP_SHUTDOWN / WAIT_FOR_NVM）</h2><p>标准 §7.4 的 SHUTDOWN 阶段图：</p><p><img alt="Figure 7 – SHUTDOWN Phase（PDF p43）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p043_fig07_SHUTDOWN%E9%98%B6%E6%AE%B5.png width=1191></p><p>工程链路：</p><pre tabindex=0><code>PREP_SHUTDOWN
+</code></pre><h3 id="43-post_run-的三种出路">4.3 POST_RUN 的三种出路</h3>
+<p>规则 <code>R_ESH_PostRun</code>（:1673，条件 ESH==POST_RUN 且模式通知==POSTRUN）→ <code>AL_ExitPostRun</code>（:1322）→ <code>ESH_ComM_CheckPendingRequests()</code> → 嵌套规则 <code>PostRunNested</code>（:1653）：</p>
+<table>
+	<thead>
+			<tr>
+					<th>条件</th>
+					<th>动作</th>
+					<th>结果</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>RunRequest 任一==REQUESTED，或 validated 唤醒!=0，或 ComM pending</td>
+					<td><code>AL_PostRunToRun</code>（:1308）：ComM allowed TRUE、SelfRunTimer=10</td>
+					<td><strong>回到 RUN</strong></td>
+			</tr>
+			<tr>
+					<td>否则 → <code>PostRunToPrepCheck</code>（:1299）→ 嵌套 <code>PostRunToPrepNested</code>（:1637）：PostRunRequest0/1 均 RELEASED</td>
+					<td><code>AL_PostRunToPrepShutdown</code>（宏别名=<code>AL_WakeupToPrep</code>，:167）</td>
+					<td><strong>进入 PREP_SHUTDOWN</strong></td>
+			</tr>
+			<tr>
+					<td>PostRunRequest 仍 REQUESTED</td>
+					<td>无动作</td>
+					<td>留在 POST_RUN（做下电前延时任务）</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote>
+<p>语义对照：RUN=正常通信与应用运行；POST_RUN=已无运行请求但允许&quot;收尾&quot;（NvM 写入准备、延时关断外设等）；任何新的运行请求/唤醒都能把 ECU 拉回 RUN。</p>
+</blockquote>
+<hr>
+<h2 id="prepare-shutdown">5. 关机准备与 NvM 等待（PREP_SHUTDOWN / WAIT_FOR_NVM）</h2>
+<p>标准 §7.4 的 SHUTDOWN 阶段图：</p>
+<p><img alt="Figure 7 – SHUTDOWN Phase（PDF p43）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p043_fig07_SHUTDOWN%E9%98%B6%E6%AE%B5.png" width="1191"></p>
+<p>工程链路：</p>
+<pre tabindex="0"><code>PREP_SHUTDOWN
   规则 R_ESH_PrepToWait (:1689)  条件: ESH==PREP_SHUTDOWN 且 模式通知==SHUTDOWN
   动作 AL_PrepShutdownToWaitForNvM (:1338):
       BswM_UpdateTimer(NvM_WriteAllTimer, 6000)
@@ -74,12 +407,28 @@ WAIT_FOR_NVM 的两条出路:
       → AL_WaitForNvMWakeup (:1257):
           NvM_CancelWriteAll(); CancelWriteAllTimer=6000
           ESH_State→WAKEUP  （随后按 §3.2 的 WAKEUP 规则回 RUN 或再关机）
-</code></pre><blockquote><p>学习提示：标准里 EcuM Fixed 机制在 EcuM 内部做 <code>NvM_WriteAll/CancelWriteAll</code> 等待（EcuM.c:1874/1937 的 <code>EcuM_WaitOnNvM*</code>，本工程不编译）；Flex 工程把同样的语义搬到了 BswM 的 WAIT_FOR_NVM 状态与两个定时器上。对照阅读时不要张冠李戴。</p></blockquote><hr><h2 id=ecu-sleep>6. 睡眠链路（SLEEP：GoSleep → Halt/Poll → WakeUpRestart）</h2><h3 id=61-标准图>6.1 标准图</h3><p><img alt="Figure 10 – SLEEP Phase（PDF p47）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p047_fig10_SLEEP%E9%98%B6%E6%AE%B5.png width=1191></p><p><img alt="Figure 11 – GoSleep Sequence（PDF p48）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p048_fig11_GoSleep%E5%BA%8F%E5%88%97.png width=1191></p><p><img alt="Figure 12 – Halt Sequence（PDF p50）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p050_fig12_Halt%E5%BA%8F%E5%88%97.png width=1191></p><p><img alt="Figure 13 – Poll Sequence（PDF p52）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p052_fig13_Poll%E5%BA%8F%E5%88%97.png width=1191></p><p><img alt="Figure 14 – WakeupRestart Sequence（PDF p54）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p054_fig14_WakeupRestart%E5%BA%8F%E5%88%97.png width=1191></p><h3 id=62-应用如何发起睡眠>6.2 应用如何发起睡眠</h3><p><code>CtLedTask.c:580 EcuSleepRequestHandle()</code>（Runnable 周期读 <code>sig_EcuSleepRequest</code> 信号，:487/:504）：</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-c data-lang=c><span class=line><span class=cl><span class=n>Rte_Call_</span><span class=p>...</span><span class=nf>_RequestComMode</span><span class=p>(</span><span class=n>COMM_NO_COMMUNICATION</span><span class=p>);</span>            <span class=cm>/* 两路 CAN 请求关通信 */</span>
-</span></span><span class=line><span class=cl><span class=nf>Rte_Call_EcuM_ShutdownTarget_SelectShutdownTarget</span><span class=p>(</span>
-</span></span><span class=line><span class=cl>        <span class=n>ECUM_STATE_SLEEP</span><span class=p>,</span> <span class=n>EcuMConf_EcuMSleepMode_EcuMSleepModeHalt</span><span class=p>);</span>  <span class=cm>/* :589 选 Halt */</span>
-</span></span><span class=line><span class=cl><span class=n>Rte_Write_</span><span class=p>...</span><span class=n>_RunRequest0</span><span class=o>/</span><span class=mi>1</span><span class=n>_requestedMode</span><span class=p>(</span><span class=n>RELEASED</span><span class=p>);</span>           <span class=cm>/* :592-593 */</span>
-</span></span><span class=line><span class=cl><span class=n>Rte_Write_</span><span class=p>...</span><span class=n>_PostRunRequest0</span><span class=o>/</span><span class=mi>1</span><span class=n>_requestedMode</span><span class=p>(</span><span class=n>RELEASED</span><span class=p>);</span>       <span class=cm>/* :595-596 */</span>
-</span></span></code></pre></div><p>即：<strong>应用只表达"我要睡、睡 Halt 模式"，真正的跳转仍由 BswM 规则逐状态推进</strong>（RUN→POST_RUN→PREP→WAIT_FOR_NVM→<code>EcuM_GoToSelectedShutdownTarget</code>）。</p><h3 id=63-ecum-侧执行序列flex-编译路径>6.3 EcuM 侧执行序列（Flex 编译路径）</h3><p><code>EcuM_GoToSelectedShutdownTarget</code>（<code>EcuM.c:4914</code>）：target==SLEEP 时按睡眠模式 Polling 标志选 <code>EcuM_GoPoll</code>（:4837）或 <code>EcuM_GoHalt</code>（:4758），二者都进入 <code>EcuM_EnterSleep</code>（:816）：</p><pre tabindex=0><code>EcuM_EnterSleep(SuspendMode)                       EcuM.c:816
+</code></pre><blockquote>
+<p>学习提示：标准里 EcuM Fixed 机制在 EcuM 内部做 <code>NvM_WriteAll/CancelWriteAll</code> 等待（EcuM.c:1874/1937 的 <code>EcuM_WaitOnNvM*</code>，本工程不编译）；Flex 工程把同样的语义搬到了 BswM 的 WAIT_FOR_NVM 状态与两个定时器上。对照阅读时不要张冠李戴。</p>
+</blockquote>
+<hr>
+<h2 id="ecu-sleep">6. 睡眠链路（SLEEP：GoSleep → Halt/Poll → WakeUpRestart）</h2>
+<h3 id="61-标准图">6.1 标准图</h3>
+<p><img alt="Figure 10 – SLEEP Phase（PDF p47）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p047_fig10_SLEEP%E9%98%B6%E6%AE%B5.png" width="1191"></p>
+<p><img alt="Figure 11 – GoSleep Sequence（PDF p48）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p048_fig11_GoSleep%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<p><img alt="Figure 12 – Halt Sequence（PDF p50）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p050_fig12_Halt%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<p><img alt="Figure 13 – Poll Sequence（PDF p52）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p052_fig13_Poll%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<p><img alt="Figure 14 – WakeupRestart Sequence（PDF p54）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p054_fig14_WakeupRestart%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<h3 id="62-应用如何发起睡眠">6.2 应用如何发起睡眠</h3>
+<p><code>CtLedTask.c:580 EcuSleepRequestHandle()</code>（Runnable 周期读 <code>sig_EcuSleepRequest</code> 信号，:487/:504）：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="n">Rte_Call_</span><span class="p">...</span><span class="nf">_RequestComMode</span><span class="p">(</span><span class="n">COMM_NO_COMMUNICATION</span><span class="p">);</span>            <span class="cm">/* 两路 CAN 请求关通信 */</span>
+</span></span><span class="line"><span class="cl"><span class="nf">Rte_Call_EcuM_ShutdownTarget_SelectShutdownTarget</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="n">ECUM_STATE_SLEEP</span><span class="p">,</span> <span class="n">EcuMConf_EcuMSleepMode_EcuMSleepModeHalt</span><span class="p">);</span>  <span class="cm">/* :589 选 Halt */</span>
+</span></span><span class="line"><span class="cl"><span class="n">Rte_Write_</span><span class="p">...</span><span class="n">_RunRequest0</span><span class="o">/</span><span class="mi">1</span><span class="n">_requestedMode</span><span class="p">(</span><span class="n">RELEASED</span><span class="p">);</span>           <span class="cm">/* :592-593 */</span>
+</span></span><span class="line"><span class="cl"><span class="n">Rte_Write_</span><span class="p">...</span><span class="n">_PostRunRequest0</span><span class="o">/</span><span class="mi">1</span><span class="n">_requestedMode</span><span class="p">(</span><span class="n">RELEASED</span><span class="p">);</span>       <span class="cm">/* :595-596 */</span>
+</span></span></code></pre></div><p>即：<strong>应用只表达&quot;我要睡、睡 Halt 模式&quot;，真正的跳转仍由 BswM 规则逐状态推进</strong>（RUN→POST_RUN→PREP→WAIT_FOR_NVM→<code>EcuM_GoToSelectedShutdownTarget</code>）。</p>
+<h3 id="63-ecum-侧执行序列flex-编译路径">6.3 EcuM 侧执行序列（Flex 编译路径）</h3>
+<p><code>EcuM_GoToSelectedShutdownTarget</code>（<code>EcuM.c:4914</code>）：target==SLEEP 时按睡眠模式 Polling 标志选 <code>EcuM_GoPoll</code>（:4837）或 <code>EcuM_GoHalt</code>（:4758），二者都进入 <code>EcuM_EnterSleep</code>（:816）：</p>
+<pre tabindex="0"><code>EcuM_EnterSleep(SuspendMode)                       EcuM.c:816
  ├─ 校验 target==SLEEP                              :826
  ├─ EcuM_SetModuleState(GO_SLEEP)                   :829
  ├─ Disable 上次睡眠遗留、本次不用的唤醒源           :839-842
@@ -108,7 +457,60 @@ WAIT_FOR_NVM 的两条出路:
  │   SetModuleState(WAKEUP_VALIDATION)              :947-967
  ├─ ECUM_DRIVERRESTART_LIST → EcuM_AL_DriverRestartList()  :972 (stub 空)
  └─ ReleaseResource(ECUM_SLEEP_RESOURCE)            :975
-</code></pre><p><strong>本工程定制点</strong>（<code>EcuM_Callout_Stubs.c</code>）：</p><ul><li><code>EcuM_McuSetMode</code>（:448）：睡前 <code>Can_SetControllerMode(CAN00/CAN01, CAN_T_SLEEP)</code>、<code>Spi_DeInit()</code>，再 <code>Mcu_SetMode(McuMode)</code> 进入 S32K 低功耗模式；</li><li><code>EcuM_CheckWakeup</code>（:528）：KL15 源被查询时直接 <code>EcuM_SetWakeupEvent(ECUM_WKSOURCE_USER_KL15)</code>（:550-553）——<strong>KL15 在 Polling 模式下靠轮询确认</strong>；</li><li><code>EcuM_Enable/DisableWakeupSources</code>、<code>EcuM_GenerateRamHash</code>、<code>EcuM_AL_DriverRestartList</code> 均为空桩（:493/:510/:422/:301），<code>EcuM_CheckRamHash</code> 恒返回 1（:435）——学习时注意这些是"待用户实现"的 callout，标准 §8.6.4 定义了它们的语义。</li></ul><h3 id=64-两种睡眠模式对比配置事实>6.4 两种睡眠模式对比（配置事实）</h3><table><thead><tr><th></th><th>EcuMSleepModePoling</th><th>EcuMSleepModeHalt</th></tr></thead><tbody><tr><td>Polling 标志</td><td>TRUE</td><td>FALSE</td></tr><tr><td>McuMode</td><td>POLLING</td><td>HALT</td></tr><tr><td>唤醒源掩码</td><td>224（CAN00+CAN01+KL15）</td><td>128（仅 KL15）</td></tr><tr><td>唤醒方式</td><td>CPU 不停，循环 <code>EcuM_CheckWakeup</code> 轮询 CAN00；KL15 轮询置位</td><td>CPU halt，靠唤醒中断（KL15/ICU 等硬件路径）退出 <code>Mcu_SetMode</code></td></tr></tbody></table><p>应用当前选择的是 <strong>Halt</strong>（CtLedTask.c:589）。</p><h3 id=65-睡眠中唤醒后的状态归宿>6.5 睡眠中/唤醒后的状态归宿</h3><p><code>EcuM_EnterSleep</code> 返回后 EcuM 内部状态为 RUN 或 WAKEUP_VALIDATION；<strong>BswM 的 ESH 状态此时仍停在 WAIT_FOR_NVM</strong>，由规则继续仲裁：</p><ul><li>唤醒了（validated!=0 或 ComM pending）→ <code>WaitToWakeup</code> → WAKEUP → <code>WakeupToRun</code> → RUN（恢复通信）；</li><li>唤醒全部 expired/被清除（validated==0、pending==0、ComM 无请求）→ <code>WaitToShutdown</code> → 再次 <code>EcuM_GoToSelectedShutdownTarget</code> → <strong>重新入睡</strong>（target 仍是 SLEEP）。</li></ul><p>这就是"睡下→被干扰唤醒→验证失败→再睡"的闭环，对应标准 Figure 10 中 WakeUpRestart 回 UP 或回 SLEEP 的分叉。</p><hr><h2 id=ecu-shutdown>7. 关闭链路（OFF / RESET：OffPreOS → OffPostOS）</h2><h3 id=71-标准图>7.1 标准图</h3><p><img alt="Figure 8 – OffPreOS Sequence（PDF p45）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p045_fig08_OffPreOS%E5%BA%8F%E5%88%97.png width=1191></p><p><img alt="Figure 9 – OffPostOS Sequence（PDF p46）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p046_fig09_OffPostOS%E5%BA%8F%E5%88%97.png width=1191></p><h3 id=72-工程执行链路>7.2 工程执行链路</h3><p>当 shutdown target 为 OFF/RESET（默认 OFF，<code>EcuM_PrivateCfg.h:81</code>；也可由应用 <code>SelectShutdownTarget</code> 改选）时，<code>EcuM_GoToSelectedShutdownTarget</code> 走 <code>EcuM_GoDown(ECUM_MODULE_ID)</code>（<code>EcuM.c:4973</code>，Flex 公开 API）：</p><pre tabindex=0><code>EcuM_GoDown(caller)                          EcuM.c:4973
+</code></pre><p><strong>本工程定制点</strong>（<code>EcuM_Callout_Stubs.c</code>）：</p>
+<ul>
+<li><code>EcuM_McuSetMode</code>（:448）：睡前 <code>Can_SetControllerMode(CAN00/CAN01, CAN_T_SLEEP)</code>、<code>Spi_DeInit()</code>，再 <code>Mcu_SetMode(McuMode)</code> 进入 S32K 低功耗模式；</li>
+<li><code>EcuM_CheckWakeup</code>（:528）：KL15 源被查询时直接 <code>EcuM_SetWakeupEvent(ECUM_WKSOURCE_USER_KL15)</code>（:550-553）——<strong>KL15 在 Polling 模式下靠轮询确认</strong>；</li>
+<li><code>EcuM_Enable/DisableWakeupSources</code>、<code>EcuM_GenerateRamHash</code>、<code>EcuM_AL_DriverRestartList</code> 均为空桩（:493/:510/:422/:301），<code>EcuM_CheckRamHash</code> 恒返回 1（:435）——学习时注意这些是&quot;待用户实现&quot;的 callout，标准 §8.6.4 定义了它们的语义。</li>
+</ul>
+<h3 id="64-两种睡眠模式对比配置事实">6.4 两种睡眠模式对比（配置事实）</h3>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>EcuMSleepModePoling</th>
+					<th>EcuMSleepModeHalt</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Polling 标志</td>
+					<td>TRUE</td>
+					<td>FALSE</td>
+			</tr>
+			<tr>
+					<td>McuMode</td>
+					<td>POLLING</td>
+					<td>HALT</td>
+			</tr>
+			<tr>
+					<td>唤醒源掩码</td>
+					<td>224（CAN00+CAN01+KL15）</td>
+					<td>128（仅 KL15）</td>
+			</tr>
+			<tr>
+					<td>唤醒方式</td>
+					<td>CPU 不停，循环 <code>EcuM_CheckWakeup</code> 轮询 CAN00；KL15 轮询置位</td>
+					<td>CPU  halt，靠唤醒中断（KL15/ICU 等硬件路径）退出 <code>Mcu_SetMode</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>应用当前选择的是 <strong>Halt</strong>（CtLedTask.c:589）。</p>
+<h3 id="65-睡眠中唤醒后的状态归宿">6.5 睡眠中/唤醒后的状态归宿</h3>
+<p><code>EcuM_EnterSleep</code> 返回后 EcuM 内部状态为 RUN 或 WAKEUP_VALIDATION；<strong>BswM 的 ESH 状态此时仍停在 WAIT_FOR_NVM</strong>，由规则继续仲裁：</p>
+<ul>
+<li>唤醒了（validated!=0 或 ComM pending）→ <code>WaitToWakeup</code> → WAKEUP → <code>WakeupToRun</code> → RUN（恢复通信）；</li>
+<li>唤醒全部 expired/被清除（validated==0、pending==0、ComM 无请求）→ <code>WaitToShutdown</code> → 再次 <code>EcuM_GoToSelectedShutdownTarget</code> → <strong>重新入睡</strong>（target 仍是 SLEEP）。</li>
+</ul>
+<p>这就是&quot;睡下→被干扰唤醒→验证失败→再睡&quot;的闭环，对应标准 Figure 10 中 WakeUpRestart 回 UP 或回 SLEEP 的分叉。</p>
+<hr>
+<h2 id="ecu-shutdown">7. 关闭链路（OFF / RESET：OffPreOS → OffPostOS）</h2>
+<h3 id="71-标准图">7.1 标准图</h3>
+<p><img alt="Figure 8 – OffPreOS Sequence（PDF p45）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p045_fig08_OffPreOS%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<p><img alt="Figure 9 – OffPostOS Sequence（PDF p46）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p046_fig09_OffPostOS%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<h3 id="72-工程执行链路">7.2 工程执行链路</h3>
+<p>当 shutdown target 为 OFF/RESET（默认 OFF，<code>EcuM_PrivateCfg.h:81</code>；也可由应用 <code>SelectShutdownTarget</code> 改选）时，<code>EcuM_GoToSelectedShutdownTarget</code> 走 <code>EcuM_GoDown(ECUM_MODULE_ID)</code>（<code>EcuM.c:4973</code>，Flex 公开 API）：</p>
+<pre tabindex="0"><code>EcuM_GoDown(caller)                          EcuM.c:4973
  ├─ DET 检查: 模块状态必须==RUN               :5006
  ├─ (FlexUser 白名单本工程未配置, 跳过)
  ├─ SetModuleState(GO_OFF_ONE)               :5056
@@ -126,21 +528,73 @@ WAIT_FOR_NVM 的两条出路:
          └─ switch(target):
              RESET → EcuM_AL_Reset(mode)      :3319 (stub 空, 需用户实现 Mcu_PerformReset)
              OFF   → EcuM_AL_SwitchOff()      :3324 (stub 空, 需用户实现断电动作)
-</code></pre><blockquote><p>⚠️ 本工程 <code>EcuM_AL_Reset</code> / <code>EcuM_AL_SwitchOff</code> 是空桩（Callouts:204/:217）。若真走到 OFF/RESET 目标，函数返回后 EcuM 会落入 <code>ECUM_STATE_ERROR</code> 并调 <code>EcuM_ErrorHook</code>（EcuM.c:2392 的 Fixed 路径不适用；Flex 下 GoDown 返回即异常）。<strong>当前应用只选 SLEEP，所以正常流程不会走到这里</strong>——但学习/改配置时要记得补实现。</p></blockquote><hr><h2 id=ecu-wakeup>8. 唤醒源管理与验证（UP 阶段的核心数据流）</h2><h3 id=81-标准图>8.1 标准图</h3><p><img alt="Figure 15 – Wakeup Source States（PDF p55）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p055_fig15_%E5%94%A4%E9%86%92%E6%BA%90%E7%8A%B6%E6%80%81.png width=1191></p><p><img alt="Figure 16 – The WakeupValidation Sequence（PDF p59）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p059_fig16_WakeupValidation%E5%BA%8F%E5%88%97.png width=1191></p><p>标准 §7.6.2–7.6.4：唤醒源有 <strong>NONE→ENABLED→PENDING→VALIDATED / EXPIRED</strong> 的状态流转；ValidationTimeout 内未被驱动确认则 expired。</p><h3 id=82-工程数据流位表--回调>8.2 工程数据流（位表 + 回调）</h3><p>EcuM 内部用三张位表：<code>EcuM_PendingWakeups</code> / <code>EcuM_ValidatedWakeups</code> / <code>EcuM_ExpiredWakeups</code>（另有 <code>EcuM_EnabledWakeups</code> 记录睡眠期使能的源）。</p><p><strong>上报入口</strong>：</p><table><thead><tr><th>调用方</th><th>位置</th><th>场景</th></tr></thead><tbody><tr><td>CanSM</td><td><code>BSW\CanSM\CanSM.c:4190</code></td><td>请求 NO_COMMUNICATION 过程中控制器进入 SLEEP 失败/检测到总线唤醒 → <code>EcuM_SetWakeupEvent(WakeupSource)</code></td></tr><tr><td>CanTrcv_30_Tja1043</td><td><code>CanTrcv_30_Tja1043.c:1554/:1596</code></td><td>收发器唤醒：轮询检查 <code>EcuM_CheckWakeup</code> / 中断确认 <code>EcuM_SetWakeupEvent</code></td></tr><tr><td>Polling 睡眠循环</td><td><code>EcuM.c:1648</code></td><td>对 polling 源周期调 <code>EcuM_CheckWakeup</code></td></tr><tr><td>KL15 callout</td><td><code>EcuM_Callout_Stubs.c:552</code></td><td><code>EcuM_CheckWakeup</code> 内直接置 KL15 事件</td></tr></tbody></table><p><strong><code>EcuM_SetWakeupEvent</code></strong>（EcuM.c:4492）：</p><pre tabindex=0><code>ValidationTime!=0 (仅 CAN00=200):
+</code></pre><blockquote>
+<p>⚠️ 本工程 <code>EcuM_AL_Reset</code> / <code>EcuM_AL_SwitchOff</code> 是空桩（Callouts:204/:217）。若真走到 OFF/RESET 目标，函数返回后 EcuM 会落入 <code>ECUM_STATE_ERROR</code> 并调 <code>EcuM_ErrorHook</code>（EcuM.c:2392 的 Fixed 路径不适用；Flex 下 GoDown 返回即异常）。<strong>当前应用只选 SLEEP，所以正常流程不会走到这里</strong>——但学习/改配置时要记得补实现。</p>
+</blockquote>
+<hr>
+<h2 id="ecu-wakeup">8. 唤醒源管理与验证（UP 阶段的核心数据流）</h2>
+<h3 id="81-标准图">8.1 标准图</h3>
+<p><img alt="Figure 15 – Wakeup Source States（PDF p55）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p055_fig15_%E5%94%A4%E9%86%92%E6%BA%90%E7%8A%B6%E6%80%81.png" width="1191"></p>
+<p><img alt="Figure 16 – The WakeupValidation Sequence（PDF p59）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p059_fig16_WakeupValidation%E5%BA%8F%E5%88%97.png" width="1191"></p>
+<p>标准 §7.6.2–7.6.4：唤醒源有 <strong>NONE→ENABLED→PENDING→VALIDATED / EXPIRED</strong> 的状态流转；ValidationTimeout 内未被驱动确认则 expired。</p>
+<h3 id="82-工程数据流位表--回调">8.2 工程数据流（位表 + 回调）</h3>
+<p>EcuM 内部用三张位表：<code>EcuM_PendingWakeups</code> / <code>EcuM_ValidatedWakeups</code> / <code>EcuM_ExpiredWakeups</code>（另有 <code>EcuM_EnabledWakeups</code> 记录睡眠期使能的源）。</p>
+<p><strong>上报入口</strong>：</p>
+<table>
+	<thead>
+			<tr>
+					<th>调用方</th>
+					<th>位置</th>
+					<th>场景</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>CanSM</td>
+					<td><code>BSW\CanSM\CanSM.c:4190</code></td>
+					<td>请求 NO_COMMUNICATION 过程中控制器进入 SLEEP 失败/检测到总线唤醒 → <code>EcuM_SetWakeupEvent(WakeupSource)</code></td>
+			</tr>
+			<tr>
+					<td>CanTrcv_30_Tja1043</td>
+					<td><code>CanTrcv_30_Tja1043.c:1554/:1596</code></td>
+					<td>收发器唤醒：轮询检查 <code>EcuM_CheckWakeup</code> / 中断确认 <code>EcuM_SetWakeupEvent</code></td>
+			</tr>
+			<tr>
+					<td>Polling 睡眠循环</td>
+					<td><code>EcuM.c:1648</code></td>
+					<td>对 polling 源周期调 <code>EcuM_CheckWakeup</code></td>
+			</tr>
+			<tr>
+					<td>KL15 callout</td>
+					<td><code>EcuM_Callout_Stubs.c:552</code></td>
+					<td><code>EcuM_CheckWakeup</code> 内直接置 KL15 事件</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong><code>EcuM_SetWakeupEvent</code></strong>（EcuM.c:4492）：</p>
+<pre tabindex="0"><code>ValidationTime!=0 (仅 CAN00=200):
     PendingWakeups |= src;  BswM_EcuM_CurrentWakeup(src, PENDING)   :4542-4550
     超时表清零, 等 MainFunction 启动验证
 ValidationTime==0 (其余源):
     直接 EcuM_ValidateWakeupEvent(src)                              :4570
-</code></pre><p><strong><code>EcuM_ValidateWakeupEvent</code></strong>（:4616）：</p><pre tabindex=0><code>ValidatedWakeups |= src;  BswM_EcuM_CurrentWakeup(src, VALIDATED)   :4661-4671
+</code></pre><p><strong><code>EcuM_ValidateWakeupEvent</code></strong>（:4616）：</p>
+<pre tabindex="0"><code>ValidatedWakeups |= src;  BswM_EcuM_CurrentWakeup(src, VALIDATED)   :4661-4671
 若源映射 ComM 通道且 ComM 已初始化:
     ComM_EcuM_WakeUpIndication(channel)                             :4702
 PendingWakeups &amp;= ~src;  超时表清零                                  :4723-4726
-</code></pre><p><strong>验证超时机制</strong> <code>EcuM_InternalWakeupValidation</code>（:1409，由 <code>EcuM_MainFunction</code> :2935 周期调用）：</p><pre tabindex=0><code>对每个 pending 源:
+</code></pre><p><strong>验证超时机制</strong> <code>EcuM_InternalWakeupValidation</code>（:1409，由 <code>EcuM_MainFunction</code> :2935 周期调用）：</p>
+<pre tabindex="0"><code>对每个 pending 源:
   首次: 装入 ValidationTime(200) → EcuM_StartWakeupSources(src) → EcuM_CheckValidation(src)
   之后每周期: 超时减1 → EcuM_CheckValidation(src)   /* 用户在此确认总线是否真有唤醒帧 */
   减到0仍 pending: ExpiredWakeups |= src; Pending &amp;= ~src;
         BswM_EcuM_CurrentWakeup(src, EXPIRED); EcuM_StopWakeupSources(src)   :1446-1457
-</code></pre><p>本工程 <code>EcuM_CheckValidation/Start/StopWakeupSources</code> 均为空桩（Callouts:603/:620/:637），意味着 <strong>CAN00 的 200 周期验证窗口内无人确认 → 必然 expired</strong>；真正能把 ECU 拉回 RUN 的是 CanSM/ComM 路径产生的 validated 事件或 ComM pending 请求。学习时这是一个很好的"配置与 callout 必须配套"的反例。</p><h3 id=83-can-唤醒标准时序图对照阅读>8.3 CAN 唤醒标准时序图（对照阅读）</h3><p><img alt="Figure 40 – CAN transceiver wake up by interrupt（PDF p162）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p162_fig40_CAN%E6%94%B6%E5%8F%91%E5%99%A8%E4%B8%AD%E6%96%AD%E5%94%A4%E9%86%92.png width=1191></p><p><img alt="Figure 43 – CAN wake up validation（PDF p166）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p166_fig43_CAN%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81.png width=1191></p><hr><h2 id=scheduling>9. 周期执行链路：谁在驱动这一切</h2><pre tabindex=0><code>OS 周期任务 (Rte_SystemApplication_OsCore0.c)
+</code></pre><p>本工程 <code>EcuM_CheckValidation/Start/StopWakeupSources</code> 均为空桩（Callouts:603/:620/:637），意味着 <strong>CAN00 的 200 周期验证窗口内无人确认 → 必然 expired</strong>；真正能把 ECU 拉回 RUN 的是 CanSM/ComM 路径产生的 validated 事件或 ComM pending 请求。学习时这是一个很好的&quot;配置与 callout 必须配套&quot;的反例。</p>
+<h3 id="83-can-唤醒标准时序图对照阅读">8.3 CAN 唤醒标准时序图（对照阅读）</h3>
+<p><img alt="Figure 40 – CAN transceiver wake up by interrupt（PDF p162）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p162_fig40_CAN%E6%94%B6%E5%8F%91%E5%99%A8%E4%B8%AD%E6%96%AD%E5%94%A4%E9%86%92.png" width="1191"></p>
+<p><img alt="Figure 43 – CAN wake up validation（PDF p166）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p166_fig43_CAN%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81.png" width="1191"></p>
+<hr>
+<h2 id="scheduling">9. 周期执行链路：谁在驱动这一切</h2>
+<pre tabindex="0"><code>OS 周期任务 (Rte_SystemApplication_OsCore0.c)
  ├─ :456  BswM_MainFunction()   → 逐条评估 ESH/CC 规则 → 执行动作列表（状态跳转决策）
  └─ :498  EcuM_MainFunction()   → EcuM.c:2880
      ├─ ComM 缓冲唤醒通知            :2921-2924
@@ -148,7 +602,11 @@ PendingWakeups &amp;= ~src;  超时表清零                                  :4
      ├─ BswM 缓冲通知                :2943-2947
      └─ Flex 快捷路径: 状态==WAKEUP_VALIDATION 且 validated!=0
          → Disable 睡眠源 + SetModuleState(RUN)   :2955-2968
-</code></pre><p>注意顺序：<strong>同一周期内 BswM 先评估、EcuM 后推进验证</strong>；BswM 读到的 <code>EcuM_GetValidatedWakeupEvents()/GetPendingWakeupEvents()</code> 是上一周期末的位表快照，这是分析时序问题时要注意的一点。</p><p>CC 规则（<code>BswM_Lcfg.c:1441-1784</code>）另按 CanSM 通道状态 + Dcm 通信控制开关 Com IPduGroup 的 Rx/Tx/DM，与 ESH 状态机解耦，属于通信管理范畴，本文不展开。</p><hr><h2 id=flow>10. 工程实际状态跳转总图（BswM ESH + EcuM 执行）</h2><pre tabindex=0><code>                 main→EcuM_Init→StartOS→Default_Init_Task→EcuM_StartupTwo
+</code></pre><p>注意顺序：<strong>同一周期内 BswM 先评估、EcuM 后推进验证</strong>；BswM 读到的 <code>EcuM_GetValidatedWakeupEvents()/GetPendingWakeupEvents()</code> 是上一周期末的位表快照，这是分析时序问题时要注意的一点。</p>
+<p>CC 规则（<code>BswM_Lcfg.c:1441-1784</code>）另按 CanSM 通道状态 + Dcm 通信控制开关 Com IPduGroup 的 Rx/Tx/DM，与 ESH 状态机解耦，属于通信管理范畴，本文不展开。</p>
+<hr>
+<h2 id="flow">10. 工程实际状态跳转总图（BswM ESH + EcuM 执行）</h2>
+<pre tabindex="0"><code>                 main→EcuM_Init→StartOS→Default_Init_Task→EcuM_StartupTwo
                  (SchM/BswM Init, BswM INIT 动作列表初始化其余 BSW, Rte_Start)
                                    │
                                    ▼
@@ -187,13 +645,361 @@ PendingWakeups &amp;= ~src;  超时表清零                                  :4
                                         │     有 validated → WaitToWakeup → WAKEUP → RUN
                                         │     全 expired  → WaitToShutdown → 再次 EnterSleep
                                         └──(WakeupToPrep: 启动即无唤醒理由)──▶ PREP_SHUTDOWN
-</code></pre><hr><h2 id=fixed>11. 对照阅读：EcuM Fixed 机制（本工程不编译）</h2><p>EcuM.c 中 <code>#if (ECUM_FIXED_BEHAVIOR == STD_ON)</code> 包裹的部分是另一套"状态机在 EcuM 内部"的实现，标准 §7.3–7.6 的序列图与它逐条对应，适合用来理解标准原文：</p><table><thead><tr><th>Fixed 状态（EcuM_Generated_Types.h:77-96）</th><th>跳转条件（EcuM_Statemachine, EcuM.c:2042）</th><th>对应标准</th></tr></thead><tbody><tr><td>STARTUP_TWO</td><td>validated!=0 → ActEnterRun；否则 → WAKEUP_VALIDATION</td><td>Fig 3/5</td></tr><tr><td>APP_RUN</td><td>RunReq==0 且 ComM 无请求 且 pending==0 且 timer==0 → APP_POST_RUN</td><td>§7.6</td></tr><tr><td>APP_POST_RUN</td><td>validated/ComM/RunReq 任一 → RUN；PostReq==0 → PREP_SHUTDOWN</td><td>§7.6</td></tr><tr><td>PREP_SHUTDOWN</td><td>target==SLEEP → GO_SLEEP；否则 GO_OFF_ONE</td><td>Fig 7/10</td></tr><tr><td>GO_SLEEP</td><td>有唤醒 → WAKEUP_VALIDATION；NvM_WriteAll 完成 → SLEEP</td><td>Fig 11</td></tr><tr><td>SLEEP</td><td>EnterSleep(Halt/Poll) → WAKEUP_VALIDATION</td><td>Fig 12/13</td></tr><tr><td>WAKEUP_VALIDATION</td><td>validated!=0 或 pending==0 → WAKEUP_REACTION</td><td>Fig 16</td></tr><tr><td>WAKEUP_REACTION</td><td>validated → RUN；否则 WAKEUP_WAKESLEEP</td><td>§7.5.5</td></tr><tr><td>WAKEUP_WAKESLEEP</td><td>按 target → GO_SLEEP / GO_OFF_ONE</td><td>Fig 14</td></tr><tr><td>GO_OFF_ONE</td><td>NvM 完成 → InternalGoDown → ShutdownOS</td><td>Fig 8</td></tr></tbody></table><p><strong>两套机制的分工差异一句话总结</strong>：Fixed = EcuM 自己仲裁 RUN/POST_RUN/睡眠/关机；Flex = EcuM 只提供执行序列与唤醒位表，仲裁交给 BswM 规则（本工程）。</p><hr><h2 id=api>12. 关键 API / Callout 速查表</h2><table><thead><tr><th>名称</th><th>方向</th><th>本工程位置</th><th>标准章节</th></tr></thead><tbody><tr><td>EcuM_Init / EcuM_StartupTwo / EcuM_Shutdown</td><td>序列入口</td><td>EcuM.c:3051/4337/3283</td><td>§8.3.2</td></tr><tr><td>EcuM_GoDown / GoHalt / GoPoll / GoToSelectedShutdownTarget</td><td>BswM→EcuM 执行</td><td>EcuM.c:4973/4758/4837/4914</td><td>§8.3.2.1</td></tr><tr><td>EcuM_SelectShutdownTarget / GetShutdownTarget / GetLastShutdownTarget</td><td>SWC/BswM→EcuM</td><td>EcuM.c:3357/3447/3505</td><td>§8.3.4</td></tr><tr><td>EcuM_SetWakeupEvent / ValidateWakeupEvent / CheckWakeup</td><td>驱动→EcuM</td><td>EcuM.c:4492/4616, Callouts:528</td><td>§8.5</td></tr><tr><td>EcuM_GetPending/Validated/ExpiredWakeupEvents</td><td>BswM 读位表</td><td>EcuM.c:3677/3842/3893</td><td>§8.3.5</td></tr><tr><td>EcuM_MainFunction</td><td>OS 周期</td><td>EcuM.c:2880</td><td>§8.4</td></tr><tr><td>EcuM_AL_DriverInitZero/One、EcuM_StartOS、EcuM_ShutdownOS</td><td>callout</td><td>Callouts:244/275/319/173</td><td>§8.6.2/8.6.3</td></tr><tr><td>EcuM_McuSetMode、Enable/DisableWakeupSources、CheckRamHash、GenerateRamHash、AL_DriverRestartList</td><td>睡眠 callout</td><td>Callouts:448/493/510/435/422/301</td><td>§8.6.4</td></tr><tr><td>EcuM_AL_Reset / AL_SwitchOff / OnGoOffOne/Two</td><td>关机 callout（<strong>空桩待实现</strong>）</td><td>Callouts:217/204/160/191</td><td>§8.6.3</td></tr><tr><td>BswM_EcuM_CurrentState / CurrentWakeup</td><td>EcuM→BswM 上报</td><td>EcuM.c 多处</td><td>BswM SWS</td></tr></tbody></table><hr><h2 id=checklist>13. 学习要点与本工程待完善项</h2><ol><li><strong>先认机制再读代码</strong>：<code>ECUM_FIXED_BEHAVIOR</code> 决定你该读 EcuM 内部 switch 还是 BswM ESH 规则；本工程读后者。</li><li><strong>状态三层分离</strong>：SWC 表达意愿（RunRequest/ShutdownTarget）→ BswM 仲裁状态 → EcuM 执行序列与唤醒位表。任何"状态不对"的问题按这三层逐层查。</li><li><strong>唤醒源三张位表</strong>是 Flex 的通用货币：pending（待验证）、validated（确认唤醒）、expired（验证超时）；BswM 规则全部围绕它们和 ComM pending 做条件。</li><li><strong>NvM 等待在 BswM</strong>：WAIT_FOR_NVM + 6000 周期双定时器（WriteAll/CancelWriteAll），对应 Fixed 机制里 EcuM 内部的 WaitOnNvM 逻辑。</li><li><strong>本工程空桩清单</strong>（改配置或上实车前必须补）：<code>EcuM_AL_Reset</code>、<code>EcuM_AL_SwitchOff</code>、<code>EcuM_Enable/DisableWakeupSources</code>、<code>EcuM_CheckValidation</code>、<code>EcuM_GenerateRamHash</code>（CheckRamHash 恒 1）、<code>EcuM_AL_DriverRestartList</code>。其中 CheckValidation 空桩导致 CAN00 的 200 周期验证必然 expired。</li><li><strong>OffPreOS 中"OFF 改判 RESET"</strong>（EcuM.c:5074-5093）是标准防丢唤醒的设计，面试/评审常问。</li><li>中断与调度锁的配对：<code>EcuM_GlobalSuspend/Restore</code> 保证 <code>Mcu_SetMode</code> 前后不丢唤醒中断；<code>GetResource(ECUM_SLEEP_RESOURCE)</code> 保证睡眠序列不被任务打断（EcuM.c:857/975）。</li></ol><hr><h2 id=reference>附录 A：标准截图索引（PDF 页码 → 文件）</h2><table><thead><tr><th>图</th><th>页</th><th>文件</th></tr></thead><tbody><tr><td>Fig 1 阶段总览</td><td>29</td><td>images/p029_fig01_EcuM阶段总览.png</td></tr><tr><td>Fig 2 模块关系</td><td>32</td><td>images/p032_fig02_模块关系.png</td></tr><tr><td>Fig 3 STARTUP</td><td>34</td><td>images/p034_fig03_STARTUP阶段.png</td></tr><tr><td>Fig 4 StartPreOS</td><td>36</td><td>images/p036_fig04_StartPreOS序列.png</td></tr><tr><td>Fig 5 StartPostOS</td><td>38</td><td>images/p038_fig05_StartPostOS序列.png</td></tr><tr><td>Fig 7 SHUTDOWN</td><td>43</td><td>images/p043_fig07_SHUTDOWN阶段.png</td></tr><tr><td>Fig 8 OffPreOS</td><td>45</td><td>images/p045_fig08_OffPreOS序列.png</td></tr><tr><td>Fig 9 OffPostOS</td><td>46</td><td>images/p046_fig09_OffPostOS序列.png</td></tr><tr><td>Fig 10 SLEEP</td><td>47</td><td>images/p047_fig10_SLEEP阶段.png</td></tr><tr><td>Fig 11 GoSleep</td><td>48</td><td>images/p048_fig11_GoSleep序列.png</td></tr><tr><td>Fig 12 Halt</td><td>50</td><td>images/p050_fig12_Halt序列.png</td></tr><tr><td>Fig 13 Poll</td><td>52</td><td>images/p052_fig13_Poll序列.png</td></tr><tr><td>Fig 14 WakeupRestart</td><td>54</td><td>images/p054_fig14_WakeupRestart序列.png</td></tr><tr><td>Fig 15 唤醒源状态</td><td>55</td><td>images/p055_fig15_唤醒源状态.png</td></tr><tr><td>Fig 16 WakeupValidation</td><td>59</td><td>images/p059_fig16_WakeupValidation序列.png</td></tr><tr><td>Fig 35 模式处理架构</td><td>90</td><td>images/p090_fig35_ECU模式处理架构.png</td></tr><tr><td>Fig 36 BootTarget</td><td>92</td><td>images/p092_fig36_BootTarget选择.png</td></tr><tr><td>Fig 40 CAN 收发器中断唤醒</td><td>162</td><td>images/p162_fig40_CAN收发器中断唤醒.png</td></tr><tr><td>Fig 43 CAN 唤醒验证</td><td>166</td><td>images/p166_fig43_CAN唤醒验证.png</td></tr></tbody></table><p><img alt="Figure 35 – Architectural Components of ECU Mode Handling（PDF p90）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p090_fig35_ECU%E6%A8%A1%E5%BC%8F%E5%A4%84%E7%90%86%E6%9E%B6%E6%9E%84.png width=1191></p><p><img alt="Figure 36 – Selection of Boot Targets（PDF p92）" decoding=async height=1684 loading=lazy src=/posts/ecum-handbook/images/p092_fig36_BootTarget%E9%80%89%E6%8B%A9.png width=1191></p><p>（完）</p></div><div class=article-end><span class=mono>END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href=/lab/>在交互实验室中继续探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><nav class=article-navigation aria-label=相邻文章><a href=/posts/ecum-wakeup/><small>另一篇笔记</small><strong>唤醒不等于有效：读懂三张位表与验证窗口</strong></a></nav></article><aside class=article-aside><div class=toc-card><div class=toc-heading><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9zM3 14l9 5 9-5M3 18l9 5 9-5"/></svg>
-本文目录 <span id=reading-percent>0%</span></div><nav id=TableOfContents><ul><li><a href=#architecture>0. 先说结论：本工程的状态机长什么样</a></li><li><a href=#ecu-phase>1. 标准视角：EcuM 的五个阶段</a></li><li><a href=#configuration>2. 工程配置事实（一切分析的锚点）</a></li><li><a href=#ecu-startup>3. 启动链路（STARTUP）</a><ul><li><a href=#31-标准图>3.1 标准图</a></li><li><a href=#32-工程实际执行链路>3.2 工程实际执行链路</a></li></ul></li><li><a href=#ecu-run>4. 运行与退出运行（UP：RUN / POST_RUN）</a><ul><li><a href=#41-谁在请求运行>4.1 谁在"请求运行"</a></li><li><a href=#42-run--post_run-的跳转条件>4.2 RUN → POST_RUN 的跳转条件</a></li><li><a href=#43-post_run-的三种出路>4.3 POST_RUN 的三种出路</a></li></ul></li><li><a href=#prepare-shutdown>5. 关机准备与 NvM 等待（PREP_SHUTDOWN / WAIT_FOR_NVM）</a></li><li><a href=#ecu-sleep>6. 睡眠链路（SLEEP：GoSleep → Halt/Poll → WakeUpRestart）</a><ul><li><a href=#61-标准图>6.1 标准图</a></li><li><a href=#62-应用如何发起睡眠>6.2 应用如何发起睡眠</a></li><li><a href=#63-ecum-侧执行序列flex-编译路径>6.3 EcuM 侧执行序列（Flex 编译路径）</a></li><li><a href=#64-两种睡眠模式对比配置事实>6.4 两种睡眠模式对比（配置事实）</a></li><li><a href=#65-睡眠中唤醒后的状态归宿>6.5 睡眠中/唤醒后的状态归宿</a></li></ul></li><li><a href=#ecu-shutdown>7. 关闭链路（OFF / RESET：OffPreOS → OffPostOS）</a><ul><li><a href=#71-标准图>7.1 标准图</a></li><li><a href=#72-工程执行链路>7.2 工程执行链路</a></li></ul></li><li><a href=#ecu-wakeup>8. 唤醒源管理与验证（UP 阶段的核心数据流）</a><ul><li><a href=#81-标准图>8.1 标准图</a></li><li><a href=#82-工程数据流位表--回调>8.2 工程数据流（位表 + 回调）</a></li><li><a href=#83-can-唤醒标准时序图对照阅读>8.3 CAN 唤醒标准时序图（对照阅读）</a></li></ul></li><li><a href=#scheduling>9. 周期执行链路：谁在驱动这一切</a></li><li><a href=#flow>10. 工程实际状态跳转总图（BswM ESH + EcuM 执行）</a></li><li><a href=#fixed>11. 对照阅读：EcuM Fixed 机制（本工程不编译）</a></li><li><a href=#api>12. 关键 API / Callout 速查表</a></li><li><a href=#checklist>13. 学习要点与本工程待完善项</a></li><li><a href=#reference>附录 A：标准截图索引（PDF 页码 → 文件）</a></li></ul></nav><a class=toc-top href=#top>回到开头 ↑</a></div><a class=aside-lab href=/lab/><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
-<strong>让抽象状态，看得见</strong><span>打开 EcuM 交互实验室 →</span></a></aside></div></div></main><footer class="site-footer container"><div class=footer-top><a class=footer-brand href=/><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
-<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a><div class=footer-links><a href=/posts/>文章归档</a><a href=/tags/>标签索引</a><a href=/index.xml><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0110 10M4 3a17 17 0 0117 17"/></svg>
-RSS 订阅</a><a href=https://github.com/johndnaoi/myblog target=_blank rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4.0 00-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6.0 00-1.5-3.9 5.2 5.2.0 00-.1-3.8S18 .9 15 3A13.4 13.4.0 009 3C6 .9 4.8 1.5 4.8 1.5a5.2 5.2.0 00-.1 3.8A5.6 5.6.0 003.2 9.2c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4.0 009 19.1V23"/></svg>
-源码</a></div></div><div class=footer-bottom><span>© 2026 YuSheng Song <span class=footer-divider>/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class=footer-divider>·</span> 背景来自 <a href=https://html5up.net/dimension target=_blank rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href=https://creativecommons.org/licenses/by/3.0/ target=_blank rel="noopener noreferrer">CC BY 3.0</a></span></div></footer><dialog id=search-dialog class=search-dialog aria-labelledby=search-title><div class=dialog-header><h2 id=search-title><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-搜索笔记</h2><button class=icon-button type=button data-close-dialog aria-label=关闭搜索><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class=search-area data-search-area><label class=sr-only for=dialog-query>搜索标题、正文或标签</label>
-<input id=dialog-query type=search placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete=off data-search-input><p class=search-status data-search-status role=status>输入关键词，查找标题、正文和标签。</p><div class=search-results data-search-results></div></div><div class=dialog-footer><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div></dialog><dialog id=image-dialog class=image-dialog aria-label=图片放大预览><button class=icon-button type=button data-close-dialog aria-label=关闭图片预览><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</code></pre><hr>
+<h2 id="fixed">11. 对照阅读：EcuM Fixed 机制（本工程不编译）</h2>
+<p>EcuM.c 中 <code>#if (ECUM_FIXED_BEHAVIOR == STD_ON)</code> 包裹的部分是另一套&quot;状态机在 EcuM 内部&quot;的实现，标准 §7.3–7.6 的序列图与它逐条对应，适合用来理解标准原文：</p>
+<table>
+	<thead>
+			<tr>
+					<th>Fixed 状态（EcuM_Generated_Types.h:77-96）</th>
+					<th>跳转条件（EcuM_Statemachine, EcuM.c:2042）</th>
+					<th>对应标准</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>STARTUP_TWO</td>
+					<td>validated!=0 → ActEnterRun；否则 → WAKEUP_VALIDATION</td>
+					<td>Fig 3/5</td>
+			</tr>
+			<tr>
+					<td>APP_RUN</td>
+					<td>RunReq==0 且 ComM 无请求 且 pending==0 且 timer==0 → APP_POST_RUN</td>
+					<td>§7.6</td>
+			</tr>
+			<tr>
+					<td>APP_POST_RUN</td>
+					<td>validated/ComM/RunReq 任一 → RUN；PostReq==0 → PREP_SHUTDOWN</td>
+					<td>§7.6</td>
+			</tr>
+			<tr>
+					<td>PREP_SHUTDOWN</td>
+					<td>target==SLEEP → GO_SLEEP；否则 GO_OFF_ONE</td>
+					<td>Fig 7/10</td>
+			</tr>
+			<tr>
+					<td>GO_SLEEP</td>
+					<td>有唤醒 → WAKEUP_VALIDATION；NvM_WriteAll 完成 → SLEEP</td>
+					<td>Fig 11</td>
+			</tr>
+			<tr>
+					<td>SLEEP</td>
+					<td>EnterSleep(Halt/Poll) → WAKEUP_VALIDATION</td>
+					<td>Fig 12/13</td>
+			</tr>
+			<tr>
+					<td>WAKEUP_VALIDATION</td>
+					<td>validated!=0 或 pending==0 → WAKEUP_REACTION</td>
+					<td>Fig 16</td>
+			</tr>
+			<tr>
+					<td>WAKEUP_REACTION</td>
+					<td>validated → RUN；否则 WAKEUP_WAKESLEEP</td>
+					<td>§7.5.5</td>
+			</tr>
+			<tr>
+					<td>WAKEUP_WAKESLEEP</td>
+					<td>按 target → GO_SLEEP / GO_OFF_ONE</td>
+					<td>Fig 14</td>
+			</tr>
+			<tr>
+					<td>GO_OFF_ONE</td>
+					<td>NvM 完成 → InternalGoDown → ShutdownOS</td>
+					<td>Fig 8</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>两套机制的分工差异一句话总结</strong>：Fixed = EcuM 自己仲裁 RUN/POST_RUN/睡眠/关机；Flex = EcuM 只提供执行序列与唤醒位表，仲裁交给 BswM 规则（本工程）。</p>
+<hr>
+<h2 id="api">12. 关键 API / Callout 速查表</h2>
+<table>
+	<thead>
+			<tr>
+					<th>名称</th>
+					<th>方向</th>
+					<th>本工程位置</th>
+					<th>标准章节</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>EcuM_Init / EcuM_StartupTwo / EcuM_Shutdown</td>
+					<td>序列入口</td>
+					<td>EcuM.c:3051/4337/3283</td>
+					<td>§8.3.2</td>
+			</tr>
+			<tr>
+					<td>EcuM_GoDown / GoHalt / GoPoll / GoToSelectedShutdownTarget</td>
+					<td>BswM→EcuM 执行</td>
+					<td>EcuM.c:4973/4758/4837/4914</td>
+					<td>§8.3.2.1</td>
+			</tr>
+			<tr>
+					<td>EcuM_SelectShutdownTarget / GetShutdownTarget / GetLastShutdownTarget</td>
+					<td>SWC/BswM→EcuM</td>
+					<td>EcuM.c:3357/3447/3505</td>
+					<td>§8.3.4</td>
+			</tr>
+			<tr>
+					<td>EcuM_SetWakeupEvent / ValidateWakeupEvent / CheckWakeup</td>
+					<td>驱动→EcuM</td>
+					<td>EcuM.c:4492/4616, Callouts:528</td>
+					<td>§8.5</td>
+			</tr>
+			<tr>
+					<td>EcuM_GetPending/Validated/ExpiredWakeupEvents</td>
+					<td>BswM 读位表</td>
+					<td>EcuM.c:3677/3842/3893</td>
+					<td>§8.3.5</td>
+			</tr>
+			<tr>
+					<td>EcuM_MainFunction</td>
+					<td>OS 周期</td>
+					<td>EcuM.c:2880</td>
+					<td>§8.4</td>
+			</tr>
+			<tr>
+					<td>EcuM_AL_DriverInitZero/One、EcuM_StartOS、EcuM_ShutdownOS</td>
+					<td>callout</td>
+					<td>Callouts:244/275/319/173</td>
+					<td>§8.6.2/8.6.3</td>
+			</tr>
+			<tr>
+					<td>EcuM_McuSetMode、Enable/DisableWakeupSources、CheckRamHash、GenerateRamHash、AL_DriverRestartList</td>
+					<td>睡眠 callout</td>
+					<td>Callouts:448/493/510/435/422/301</td>
+					<td>§8.6.4</td>
+			</tr>
+			<tr>
+					<td>EcuM_AL_Reset / AL_SwitchOff / OnGoOffOne/Two</td>
+					<td>关机 callout（<strong>空桩待实现</strong>）</td>
+					<td>Callouts:217/204/160/191</td>
+					<td>§8.6.3</td>
+			</tr>
+			<tr>
+					<td>BswM_EcuM_CurrentState / CurrentWakeup</td>
+					<td>EcuM→BswM 上报</td>
+					<td>EcuM.c 多处</td>
+					<td>BswM SWS</td>
+			</tr>
+	</tbody>
+</table>
+<hr>
+<h2 id="checklist">13. 学习要点与本工程待完善项</h2>
+<ol>
+<li><strong>先认机制再读代码</strong>：<code>ECUM_FIXED_BEHAVIOR</code> 决定你该读 EcuM 内部 switch 还是 BswM ESH 规则；本工程读后者。</li>
+<li><strong>状态三层分离</strong>：SWC 表达意愿（RunRequest/ShutdownTarget）→ BswM 仲裁状态 → EcuM 执行序列与唤醒位表。任何&quot;状态不对&quot;的问题按这三层逐层查。</li>
+<li><strong>唤醒源三张位表</strong>是 Flex 的通用货币：pending（待验证）、validated（确认唤醒）、expired（验证超时）；BswM 规则全部围绕它们和 ComM pending 做条件。</li>
+<li><strong>NvM 等待在 BswM</strong>：WAIT_FOR_NVM + 6000 周期双定时器（WriteAll/CancelWriteAll），对应 Fixed 机制里 EcuM 内部的 WaitOnNvM 逻辑。</li>
+<li><strong>本工程空桩清单</strong>（改配置或上实车前必须补）：<code>EcuM_AL_Reset</code>、<code>EcuM_AL_SwitchOff</code>、<code>EcuM_Enable/DisableWakeupSources</code>、<code>EcuM_CheckValidation</code>、<code>EcuM_GenerateRamHash</code>（CheckRamHash 恒 1）、<code>EcuM_AL_DriverRestartList</code>。其中 CheckValidation 空桩导致 CAN00 的 200 周期验证必然 expired。</li>
+<li><strong>OffPreOS 中&quot;OFF 改判 RESET&quot;</strong>（EcuM.c:5074-5093）是标准防丢唤醒的设计，面试/评审常问。</li>
+<li>中断与调度锁的配对：<code>EcuM_GlobalSuspend/Restore</code> 保证 <code>Mcu_SetMode</code> 前后不丢唤醒中断；<code>GetResource(ECUM_SLEEP_RESOURCE)</code> 保证睡眠序列不被任务打断（EcuM.c:857/975）。</li>
+</ol>
+<hr>
+<h2 id="reference">附录 A：标准截图索引（PDF 页码 → 文件）</h2>
+<table>
+	<thead>
+			<tr>
+					<th>图</th>
+					<th>页</th>
+					<th>文件</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Fig 1 阶段总览</td>
+					<td>29</td>
+					<td>images/p029_fig01_EcuM阶段总览.png</td>
+			</tr>
+			<tr>
+					<td>Fig 2 模块关系</td>
+					<td>32</td>
+					<td>images/p032_fig02_模块关系.png</td>
+			</tr>
+			<tr>
+					<td>Fig 3 STARTUP</td>
+					<td>34</td>
+					<td>images/p034_fig03_STARTUP阶段.png</td>
+			</tr>
+			<tr>
+					<td>Fig 4 StartPreOS</td>
+					<td>36</td>
+					<td>images/p036_fig04_StartPreOS序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 5 StartPostOS</td>
+					<td>38</td>
+					<td>images/p038_fig05_StartPostOS序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 7 SHUTDOWN</td>
+					<td>43</td>
+					<td>images/p043_fig07_SHUTDOWN阶段.png</td>
+			</tr>
+			<tr>
+					<td>Fig 8 OffPreOS</td>
+					<td>45</td>
+					<td>images/p045_fig08_OffPreOS序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 9 OffPostOS</td>
+					<td>46</td>
+					<td>images/p046_fig09_OffPostOS序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 10 SLEEP</td>
+					<td>47</td>
+					<td>images/p047_fig10_SLEEP阶段.png</td>
+			</tr>
+			<tr>
+					<td>Fig 11 GoSleep</td>
+					<td>48</td>
+					<td>images/p048_fig11_GoSleep序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 12 Halt</td>
+					<td>50</td>
+					<td>images/p050_fig12_Halt序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 13 Poll</td>
+					<td>52</td>
+					<td>images/p052_fig13_Poll序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 14 WakeupRestart</td>
+					<td>54</td>
+					<td>images/p054_fig14_WakeupRestart序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 15 唤醒源状态</td>
+					<td>55</td>
+					<td>images/p055_fig15_唤醒源状态.png</td>
+			</tr>
+			<tr>
+					<td>Fig 16 WakeupValidation</td>
+					<td>59</td>
+					<td>images/p059_fig16_WakeupValidation序列.png</td>
+			</tr>
+			<tr>
+					<td>Fig 35 模式处理架构</td>
+					<td>90</td>
+					<td>images/p090_fig35_ECU模式处理架构.png</td>
+			</tr>
+			<tr>
+					<td>Fig 36 BootTarget</td>
+					<td>92</td>
+					<td>images/p092_fig36_BootTarget选择.png</td>
+			</tr>
+			<tr>
+					<td>Fig 40 CAN 收发器中断唤醒</td>
+					<td>162</td>
+					<td>images/p162_fig40_CAN收发器中断唤醒.png</td>
+			</tr>
+			<tr>
+					<td>Fig 43 CAN 唤醒验证</td>
+					<td>166</td>
+					<td>images/p166_fig43_CAN唤醒验证.png</td>
+			</tr>
+	</tbody>
+</table>
+<p><img alt="Figure 35 – Architectural Components of ECU Mode Handling（PDF p90）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p090_fig35_ECU%E6%A8%A1%E5%BC%8F%E5%A4%84%E7%90%86%E6%9E%B6%E6%9E%84.png" width="1191"></p>
+<p><img alt="Figure 36 – Selection of Boot Targets（PDF p92）" decoding="async" height="1684" loading="lazy" src="/posts/ecum-handbook/images/p092_fig36_BootTarget%E9%80%89%E6%8B%A9.png" width="1191"></p>
+<p>（完）</p>
+</div>
+      <div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="/lab/?model=ecum">在配套交互实验室中继续探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <nav class="article-navigation" aria-label="相邻文章"><a href="/posts/bswm-arbitration/"><small>继续阅读</small><strong>BswM 不是另一个 switch：从请求到规则与动作列表</strong></a><a href="/posts/ecum-wakeup/"><small>另一篇笔记</small><strong>唤醒不等于有效：读懂三张位表与验证窗口</strong></a></nav>
+    </article>
+    <aside class="article-aside">
+      <div class="toc-card"><div class="toc-heading"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+ 本文目录 <span id="reading-percent">0%</span></div><nav id="TableOfContents">
+  <ul>
+    <li><a href="#architecture">0. 先说结论：本工程的状态机长什么样</a></li>
+    <li><a href="#ecu-phase">1. 标准视角：EcuM 的五个阶段</a></li>
+    <li><a href="#configuration">2. 工程配置事实（一切分析的锚点）</a></li>
+    <li><a href="#ecu-startup">3. 启动链路（STARTUP）</a>
+      <ul>
+        <li><a href="#31-标准图">3.1 标准图</a></li>
+        <li><a href="#32-工程实际执行链路">3.2 工程实际执行链路</a></li>
+      </ul>
+    </li>
+    <li><a href="#ecu-run">4. 运行与退出运行（UP：RUN / POST_RUN）</a>
+      <ul>
+        <li><a href="#41-谁在请求运行">4.1 谁在&quot;请求运行&quot;</a></li>
+        <li><a href="#42-run--post_run-的跳转条件">4.2 RUN → POST_RUN 的跳转条件</a></li>
+        <li><a href="#43-post_run-的三种出路">4.3 POST_RUN 的三种出路</a></li>
+      </ul>
+    </li>
+    <li><a href="#prepare-shutdown">5. 关机准备与 NvM 等待（PREP_SHUTDOWN / WAIT_FOR_NVM）</a></li>
+    <li><a href="#ecu-sleep">6. 睡眠链路（SLEEP：GoSleep → Halt/Poll → WakeUpRestart）</a>
+      <ul>
+        <li><a href="#61-标准图">6.1 标准图</a></li>
+        <li><a href="#62-应用如何发起睡眠">6.2 应用如何发起睡眠</a></li>
+        <li><a href="#63-ecum-侧执行序列flex-编译路径">6.3 EcuM 侧执行序列（Flex 编译路径）</a></li>
+        <li><a href="#64-两种睡眠模式对比配置事实">6.4 两种睡眠模式对比（配置事实）</a></li>
+        <li><a href="#65-睡眠中唤醒后的状态归宿">6.5 睡眠中/唤醒后的状态归宿</a></li>
+      </ul>
+    </li>
+    <li><a href="#ecu-shutdown">7. 关闭链路（OFF / RESET：OffPreOS → OffPostOS）</a>
+      <ul>
+        <li><a href="#71-标准图">7.1 标准图</a></li>
+        <li><a href="#72-工程执行链路">7.2 工程执行链路</a></li>
+      </ul>
+    </li>
+    <li><a href="#ecu-wakeup">8. 唤醒源管理与验证（UP 阶段的核心数据流）</a>
+      <ul>
+        <li><a href="#81-标准图">8.1 标准图</a></li>
+        <li><a href="#82-工程数据流位表--回调">8.2 工程数据流（位表 + 回调）</a></li>
+        <li><a href="#83-can-唤醒标准时序图对照阅读">8.3 CAN 唤醒标准时序图（对照阅读）</a></li>
+      </ul>
+    </li>
+    <li><a href="#scheduling">9. 周期执行链路：谁在驱动这一切</a></li>
+    <li><a href="#flow">10. 工程实际状态跳转总图（BswM ESH + EcuM 执行）</a></li>
+    <li><a href="#fixed">11. 对照阅读：EcuM Fixed 机制（本工程不编译）</a></li>
+    <li><a href="#api">12. 关键 API / Callout 速查表</a></li>
+    <li><a href="#checklist">13. 学习要点与本工程待完善项</a></li>
+    <li><a href="#reference">附录 A：标准截图索引（PDF 页码 → 文件）</a></li>
+  </ul>
+</nav><a class="toc-top" href="#top">回到开头 ↑</a></div>
+      <div class="reading-series"><span class="section-index">LEARNING SERIES</span><h2>EcuM · ECU 生命周期</h2><a href="/posts/ecum-handbook/">完整手册 →</a><a href="/posts/ecum-architecture/">先理解模块分工 →</a><a href="/posts/ecum-startup/">追踪启动与运行 →</a><a href="/posts/ecum-sleep/">理解休眠与下电 →</a><a href="/posts/ecum-wakeup/">掌握唤醒与验证 →</a></div>
+      <a class="aside-lab" href="/lab/?model=ecum"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<strong>让抽象状态，看得见</strong><span>打开配套交互演示 →</span></a>
+    </aside>
+  </div>
+</div>
+</main>
+  <footer class="site-footer container">
+  <div class="footer-top">
+    <a class="footer-brand" href="/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a>
+    <div class="footer-links"><a href="/posts/">文章归档</a><a href="/tags/">标签索引</a><a href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+ RSS 订阅</a><a href="https://github.com/johndnaoi/myblog" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 源码</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 YuSheng Song <span class="footer-divider">/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class="footer-divider">·</span> 背景来自 <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
+</footer>
+
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+ 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
 </button>
-<img alt id=preview-image><p id=preview-caption></p></dialog><div class=toast role=status aria-live=polite id=toast></div><a class=back-top href=#top aria-label=返回顶部><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></body></html>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>
+
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+</a>
+</body>
+</html>

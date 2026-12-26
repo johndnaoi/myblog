@@ -1,38 +1,311 @@
-<!doctype html><html lang=zh-CN data-theme=dark><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><script>document.documentElement.classList.add("js");try{const e=localStorage.getItem("notebook-theme");(e==="light"||e==="dark")&&(document.documentElement.dataset.theme=e)}catch{}</script><title>车载软件工程师笔记</title><meta name=description content="从 AUTOSAR 状态管理到车载通信，记录代码背后的原理与工程实践。"><meta name=author content="YuSheng Song"><meta name=theme-color content="#060b18"><link rel=canonical href=https://myblog.356018.xyz/><meta property="og:title" content="车载软件工程师笔记"><meta property="og:description" content="从 AUTOSAR 状态管理到车载通信，记录代码背后的原理与工程实践。"><meta property="og:type" content="website"><meta property="og:url" content="https://myblog.356018.xyz/"><meta property="og:image" content="https://myblog.356018.xyz/images/social-card.svg"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=alternate type=application/rss+xml title=车载软件工程师笔记 href=/index.xml><link rel=stylesheet href=/css/notebook.min.29bccbff82cf418d2ac3aafe79feb6287092ae4ba015ee075a3d9fed5cc7f6e6.css integrity="sha256-KbzL/4LPQY0qw6r+ef62KHCSrkugFe4HWj2f7VzH9uY="><script defer src=/js/notebook.min.b49188418f15012c5efbc2a8513e242747c60fb93777f7e539c070fc22473ebd.js integrity="sha256-tJGIQY8VASxe+8KoUT4kJ0fGD7k3d/flOcBw/CJHPr0="></script><meta name=generator content="Hugo 0.173.1"></head><body id=top data-search-index=/index.json class=is-home><a class=skip-link href=#main>跳转到主要内容</a><div class=ambient aria-hidden=true></div><header class=site-header><div class="header-inner container"><a class=brand href=/ aria-label=车载软件工程师笔记，首页><span class=brand-mark><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M13 3l-2 18"/></svg>
-</span><span class=brand-name>车载软件工程师<span class=brand-light>笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span></a><nav class=desktop-nav aria-label=主导航><a href=/ aria-current=page>首页</a>
-<a href=/posts/>文章</a>
-<a href=/lab/>交互实验室<span class=nav-dot></span></a>
-<a href=/about/>关于</a></nav><div class=header-actions><a class=search-trigger href=/search/ data-open-search aria-label=搜索文章><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>车载软件工程师笔记</title>
+  <meta name="description" content="从 AUTOSAR 状态管理到车载通信，记录代码背后的原理与工程实践。">
+  <meta name="author" content="YuSheng Song">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="http://localhost:1313/">
+  <meta property="og:title" content="车载软件工程师笔记">
+  <meta property="og:description" content="从 AUTOSAR 状态管理到车载通信，记录代码背后的原理与工程实践。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="http://localhost:1313/">
+  <meta property="og:image" content="http://localhost:1313/images/social-card.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
+  
+  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  
+  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  
+	<meta name="generator" content="Hugo 0.173.1">
+</head>
+<body id="top" data-search-index="/index.json" class="is-home">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="/" aria-label="车载软件工程师笔记，首页">
+      <span class="brand-mark"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" aria-current="page">首页</a>
+      <a href="/posts/" >文章</a>
+      <a href="/lab/" >交互实验室<span class="nav-dot"></span></a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="/search/" data-open-search aria-label="搜索文章"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
 <span>搜索笔记</span><kbd>Ctrl K</kbd></a>
-<button class="icon-button theme-toggle js-only" type=button aria-label=切换明暗主题 title=切换明暗主题><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5.0 0111 3.5 8.5 8.5.0 1020.5 13z"/></svg></button><details class=mobile-menu><summary aria-label=打开导航菜单><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav aria-label=移动端导航><a href=/>首页</a><a href=/posts/>全部文章</a><a href=/lab/>交互实验室</a><a href=/about/>关于我</a><a href=/tags/>标签索引</a></nav></details></div></div></header><main id=main class=site-main><div class=container><section class=hero aria-labelledby=hero-heading><div class=hero-copy><div class=eyebrow><span class=status-dot></span> AN ENGINEER'S DIGITAL GARDEN <span class=eyebrow-line></span></div><h1 id=hero-heading>深入底层，<br>让<span class=hero-accent>每一行代码</span><br>都有迹可循<span class=heading-dot>。</span></h1><p class=hero-description>你好，我是 YuSheng，一名车载软件工程师。<br>在这里，拆解 AUTOSAR 的复杂系统，<br class=desktop-break>记录从「理解原理」到「工程实践」的每一步。</p><div class=hero-actions><a class="button button-primary" href=#notes>开始探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-</a><a class="button button-quiet" href=/about/>关于我 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5A2 2 0 003 6v13a2 2 0 002 2h13a2 2 0 002-2v-5"/></svg></a></div><div class=hero-topics><span>专注于</span><span>AUTOSAR</span><i></i><span>嵌入式软件</span><i></i><span>车载通信</span></div></div><div class=hero-visual><div class="visual-orbit orbit-one" aria-hidden=true></div><div class="visual-orbit orbit-two" aria-hidden=true></div><div class=system-window><div class=window-bar><span class=window-dots><i></i><i></i><i></i></span><span>ecu_lifecycle.explorer</span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg></div><div class=system-body><div class=system-label><span>ECU STATE MANAGER</span><span class=mono>AUTOSAR CP</span></div><div class=chip-scene aria-hidden=true><svg class="circuit-lines" viewBox="0 0 420 190" fill="none"><g class="circuit-traces" stroke="currentColor"><path d="M0 45h75l36 36h48M0 145h94l25-25h40M420 45h-75l-36 36h-48m159 64h-94l-25-25h-40M210 0v48M172 0v26l19 22m57-48v26l-19 22m-19 94v48m-38 0v-26l19-22m57 48v-26l-19-22"/><circle cx="75" cy="45" r="3"/><circle cx="94" cy="145" r="3"/><circle cx="345" cy="45" r="3"/><circle cx="326" cy="145" r="3"/></g><g class="circuit-pulses" stroke="currentColor"><path d="M0 45h75l36 36h48m261 64h-94l-25-25h-40"/></g></svg><div class=ecu-chip><span class="chip-corner top-left"></span><span class="chip-corner bottom-right"></span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
-<strong>EcuM</strong><span>STATE · SEQUENCE · WAKEUP</span></div><span class="circuit-tag tag-left">BswM</span><span class="circuit-tag tag-right">ComM</span></div><div class=lifecycle-switch role=group aria-label="ECU 生命周期阶段"><button type=button data-phase=startup aria-pressed=false>STARTUP</button><span>→</span><button type=button class=active data-phase=run aria-pressed=true>UP</button><span>→</span><button type=button data-phase=sleep aria-pressed=false>SLEEP</button><span>→</span><button type=button data-phase=off aria-pressed=false>OFF</button></div><div class=system-message aria-live=polite><span class=terminal-prompt>›</span><div><span id=phase-title>分工清晰，系统才能有序运行。</span><small id=phase-detail>Flex 架构：SWC 表达意愿 · BswM 仲裁 · EcuM 执行</small></div><span class=terminal-cursor aria-hidden=true></span></div></div></div><div class=visual-caption><span class=status-dot></span> 生命周期速览 <span class=caption-line></span> 点击阶段，理解模块职责</div></div></section><section class=intro-strip aria-label=博客概览><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg>
-<strong>5</strong> 篇学习笔记</span><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9zM3 14l9 5 9-5M3 18l9 5 9-5"/></svg>
-<strong>01</strong> 个专题 · ECU 状态管理</span><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
-原理分析 + 代码追踪 + 动态演示</span><a href=/index.xml>保持更新 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0110 10M4 3a17 17 0 0117 17"/></svg></a></section><section class=featured-section aria-labelledby=featured-heading><div class=section-heading><div><span class=section-index>01 / FEATURED</span><h2 id=featured-heading>从这里，读懂 ECU 的一生<span>精选专题</span></h2></div><a class=text-link href=/lab/>进入交互实验室 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><article class=featured-card><div class=featured-content><div class=featured-badges><span class="badge badge-accent">专题手册</span><span class=mono>AUTOSAR CLASSIC / EcuM</span></div><h3><a href=/posts/ecum-handbook/>EcuM 状态管理<br>从启动到休眠的完整链路</a></h3><p>以 S32K144 工程笔记为线索，串联标准、配置与调用链。厘清 Flex 与 Fixed 的分工，读懂每一次状态跳转背后的条件。</p><div class=featured-meta><span>14 个章节</span><span>19 张标准配图</span><span>20 分钟阅读</span></div><a class="button button-outline" href=/posts/ecum-handbook/>阅读完整手册 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><div class=featured-map aria-label="Flex 状态流：INIT、WAKEUP、RUN、POST_RUN、WAIT_FOR_NVM、SLEEP"><div class=map-caption><span class=status-dot></span> FLEX STATE FLOW <span>简化示意</span></div><div class=flow-row><span class=flow-node>INIT<small>初始化</small></span><i>→</i><span class=flow-node>WAKEUP<small>唤醒仲裁</small></span><i>→</i><span class="flow-node flow-active">RUN<small>运行</small></span></div><div class=flow-connector>释放运行请求 ↓</div><div class="flow-row flow-second"><span class=flow-node>SLEEP<small>低功耗</small></span><i>←</i><span class=flow-node>WAIT_FOR_NVM<small>数据保存</small></span><i>←</i><span class=flow-node>POST_RUN<small>收尾</small></span></div><div class=map-footnote><span>途经 PREP_SHUTDOWN · 以 SLEEP 为目标</span><a href=/lab/>让状态流转起来 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg></a></div></div></article></section><div class=content-with-aside><section class=notes-section id=notes data-filter-scope aria-labelledby=notes-heading><div class=section-heading><div><span class=section-index>02 / FIELD NOTES</span><h2 id=notes-heading>把复杂问题，逐个拆开</h2></div><a class=text-link href=/posts/>全部文章 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><div class="filter-controls js-only" role=group aria-label=按主题筛选文章><button type=button class="filter-button active" data-filter=all aria-pressed=true>全部笔记 <span>5</span></button>
-<button type=button class=filter-button data-filter=architecture aria-pressed=false>架构原理</button>
-<button type=button class=filter-button data-filter=startup aria-pressed=false>启动与运行</button>
-<button type=button class=filter-button data-filter=sleep aria-pressed=false>低功耗</button>
-<button type=button class=filter-button data-filter=wakeup aria-pressed=false>唤醒机制</button>
-<button type=button class=filter-button data-filter=reference aria-pressed=false>完整手册</button></div><p class=sr-only data-filter-status aria-live=polite></p><div class=notes-grid><article class=note-card data-note-card data-topic=architecture><div class=note-card-top><span class="topic-icon topic-architecture"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9zM3 14l9 5 9-5M3 18l9 5 9-5"/></svg>
-</span><span class=note-kicker>01 / ARCHITECTURE</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>BswM</span></div><h3><a href=/posts/ecum-architecture/>先分清职责：EcuM Flex 与 BswM 如何协作？</a></h3><p>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-3 分钟阅读</span></div></article><article class=note-card data-note-card data-topic=startup><div class=note-card-top><span class="topic-icon topic-startup"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M13 3l-2 18"/></svg>
-</span><span class=note-kicker>02 / STARTUP & RUN</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>启动流程</span></div><h3><a href=/posts/ecum-startup/>从上电到 RUN：沿着 EcuM 启动链路读代码</a></h3><p>以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-2 分钟阅读</span></div></article><article class=note-card data-note-card data-topic=sleep><div class=note-card-top><span class="topic-icon topic-sleep"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10M7 5a9 9 0 1010 0"/></svg>
-</span><span class=note-kicker>03 / SLEEP & SHUTDOWN</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>低功耗</span></div><h3><a href=/posts/ecum-sleep/>一次有序的休眠：NvM 等待、Halt 与 Poll</a></h3><p>从应用释放请求开始，梳理 BswM 的下电准备、NvM 写入等待，以及 EcuM 进入和退出低功耗的执行序列。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-3 分钟阅读</span></div></article><article class=note-card data-note-card data-topic=wakeup><div class=note-card-top><span class="topic-icon topic-wakeup"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
-</span><span class=note-kicker>04 / WAKEUP VALIDATION</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>唤醒验证</span></div><h3><a href=/posts/ecum-wakeup/>唤醒不等于有效：读懂三张位表与验证窗口</a></h3><p>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-3 分钟阅读</span></div></article><article class=note-card data-note-card data-topic=reference><div class=note-card-top><span class="topic-icon topic-reference"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg>
-</span><span class=note-kicker>THE COMPLETE HANDBOOK</span><span class=card-arrow><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div><div class=card-tags><span class=badge>EcuM</span><span class=badge>AUTOSAR</span></div><h3><a href=/posts/ecum-handbook/>EcuM 状态管理：从启动到休眠的完整链路</a></h3><p>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</p><div class=note-card-meta><time datetime=2026-12-25>2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-20 分钟阅读</span></div></article></div><p class=empty-state data-filter-empty hidden>这个主题还没有笔记，试试其他分类。</p></section><aside class=home-aside aria-label=作者与学习路径><div class=author-card><div class=author-top><div class=avatar>YS<span class=status-dot></span></div><span class=mono>THE AUTHOR</span></div><h2>YuSheng Song<span>车载软件工程师 / 持续学习者</span></h2><p>热爱拆解复杂系统，<br>也相信分享是最好的学习。</p><div class=author-tags><span>AUTOSAR</span><span>C / Embedded</span><span>CAN</span></div><a href=/about/ class=author-link>更多关于我 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-</a><a class=github-link href=https://github.com/johndnaoi target=_blank rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4.0 00-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6.0 00-1.5-3.9 5.2 5.2.0 00-.1-3.8S18 .9 15 3A13.4 13.4.0 009 3C6 .9 4.8 1.5 4.8 1.5a5.2 5.2.0 00-.1 3.8A5.6 5.6.0 003.2 9.2c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4.0 009 19.1V23"/></svg>
-在 GitHub 找到我 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5A2 2 0 003 6v13a2 2 0 002 2h13a2 2 0 002-2v-5"/></svg></a></div><div class=learning-card><span class=section-index>LEARNING ROADMAP</span><h2>EcuM 学习路线</h2><p>从分工出发，沿调用链深入。</p><ol><li><a href=/posts/ecum-architecture/><span>先理解模块分工</span><small>Flex / Fixed 与三层职责</small></a></li><li><a href=/posts/ecum-startup/><span>追踪启动与运行</span><small>从 EcuM_Init 到 BswM RUN</small></a></li><li><a href=/posts/ecum-sleep/><span>理解休眠与下电</span><small>NvM 等待、Halt / Poll 与回退</small></a></li><li><a href=/posts/ecum-wakeup/><span>掌握唤醒与验证</span><small>三张位表与验证超时闭环</small></a></li></ol><a class=text-link href=/posts/ecum-handbook/>对照完整工程笔记 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><a class=rss-card href=/index.xml><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0110 10M4 3a17 17 0 0117 17"/></svg>
-<span>慢慢积累，持续更新<small>通过 RSS 订阅新的工程笔记</small></span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></aside></div><section class=closing-note><span class=mono>ONE NOTE AT A TIME.</span><p>不止于「跑起来」，更要明白「为什么」。</p><a href=/lab/>带着问题，动手试一试 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></section></div></main><footer class="site-footer container"><div class=footer-top><a class=footer-brand href=/><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
-<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a><div class=footer-links><a href=/posts/>文章归档</a><a href=/tags/>标签索引</a><a href=/index.xml><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0110 10M4 3a17 17 0 0117 17"/></svg>
-RSS 订阅</a><a href=https://github.com/johndnaoi/myblog target=_blank rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4.0 00-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6.0 00-1.5-3.9 5.2 5.2.0 00-.1-3.8S18 .9 15 3A13.4 13.4.0 009 3C6 .9 4.8 1.5 4.8 1.5a5.2 5.2.0 00-.1 3.8A5.6 5.6.0 003.2 9.2c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4.0 009 19.1V23"/></svg>
-源码</a></div></div><div class=footer-bottom><span>© 2026 YuSheng Song <span class=footer-divider>/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class=footer-divider>·</span> 背景来自 <a href=https://html5up.net/dimension target=_blank rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href=https://creativecommons.org/licenses/by/3.0/ target=_blank rel="noopener noreferrer">CC BY 3.0</a></span></div></footer><dialog id=search-dialog class=search-dialog aria-labelledby=search-title><div class=dialog-header><h2 id=search-title><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-搜索笔记</h2><button class=icon-button type=button data-close-dialog aria-label=关闭搜索><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class=search-area data-search-area><label class=sr-only for=dialog-query>搜索标题、正文或标签</label>
-<input id=dialog-query type=search placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete=off data-search-input><p class=search-status data-search-status role=status>输入关键词，查找标题、正文和标签。</p><div class=search-results data-search-results></div></div><div class=dialog-footer><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div></dialog><dialog id=image-dialog class=image-dialog aria-label=图片放大预览><button class=icon-button type=button data-close-dialog aria-label=关闭图片预览><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
 </button>
-<img alt id=preview-image><p id=preview-caption></p></dialog><div class=toast role=status aria-live=polite id=toast></div><a class=back-top href=#top aria-label=返回顶部><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></body></html>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</summary>
+        <nav aria-label="移动端导航">
+          <a href="/">首页</a><a href="/posts/">全部文章</a><a href="/lab/">交互实验室</a><a href="/about/">关于我</a><a href="/tags/">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+  <main id="main" class="site-main">
+
+<div class="container">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="status-dot"></span> AN ENGINEER'S DIGITAL GARDEN <span class="eyebrow-line"></span></div>
+      <h1 id="hero-heading">深入底层，<br>让<span class="hero-accent">每一行代码</span><br>都有迹可循<span class="heading-dot">。</span></h1>
+      <p class="hero-description">你好，我是 YuSheng，一名车载软件工程师。<br>在这里，拆解 AUTOSAR 的复杂系统，<br class="desktop-break">记录从「理解原理」到「工程实践」的每一步。</p>
+      <div class="hero-actions"><a class="button button-primary" href="#notes">开始探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a><a class="button button-quiet" href="/about/">关于我 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
+</a></div>
+      <div class="hero-topics"><span>专注于</span><span>AUTOSAR</span><i></i><span>嵌入式软件</span><i></i><span>车载通信</span></div>
+    </div>
+    <div class="hero-visual">
+      <div class="visual-orbit orbit-one" aria-hidden="true"></div><div class="visual-orbit orbit-two" aria-hidden="true"></div>
+      <div class="system-window">
+        <div class="window-bar"><span class="window-dots"><i></i><i></i><i></i></span><span>ecu_lifecycle.explorer</span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+</div>
+        <div class="system-body">
+          <div class="system-label"><span>ECU STATE MANAGER</span><span class="mono">AUTOSAR CP</span></div>
+          <div class="chip-scene" aria-hidden="true">
+            <svg class="circuit-lines" viewBox="0 0 420 190" fill="none"><g class="circuit-traces" stroke="currentColor"><path d="M0 45h75l36 36h48M0 145h94l25-25h40M420 45h-75l-36 36h-48m159 64h-94l-25-25h-40M210 0v48m-38-48v26l19 22m57-48v26l-19 22M210 142v48m-38 0v-26l19-22m57 48v-26l-19-22"/><circle cx="75" cy="45" r="3"/><circle cx="94" cy="145" r="3"/><circle cx="345" cy="45" r="3"/><circle cx="326" cy="145" r="3"/></g><g class="circuit-pulses" stroke="currentColor"><path d="M0 45h75l36 36h48M420 145h-94l-25-25h-40"/></g></svg>
+            <div class="ecu-chip"><span class="chip-corner top-left"></span><span class="chip-corner bottom-right"></span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<strong>EcuM</strong><span>STATE · SEQUENCE · WAKEUP</span></div>
+            <span class="circuit-tag tag-left">BswM</span><span class="circuit-tag tag-right">ComM</span>
+          </div>
+          <div class="lifecycle-switch" role="group" aria-label="ECU 生命周期阶段">
+            <button type="button" data-phase="startup" aria-pressed="false">STARTUP</button><span>→</span><button type="button" class="active" data-phase="run" aria-pressed="true">UP</button><span>→</span><button type="button" data-phase="sleep" aria-pressed="false">SLEEP</button><span>→</span><button type="button" data-phase="off" aria-pressed="false">OFF</button>
+          </div>
+          <div class="system-message" aria-live="polite"><span class="terminal-prompt">›</span><div><span id="phase-title">分工清晰，系统才能有序运行。</span><small id="phase-detail">Flex 架构：SWC 表达意愿 · BswM 仲裁 · EcuM 执行</small></div><span class="terminal-cursor" aria-hidden="true"></span></div>
+        </div>
+      </div>
+      <div class="visual-caption"><span class="status-dot"></span> 生命周期速览 <span class="caption-line"></span> 点击阶段，理解模块职责</div>
+    </div>
+  </section>
+  <section class="intro-strip" aria-label="博客概览"><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+ <strong>12</strong> 篇学习笔记</span><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+ <strong>04</strong> 个专题 · 状态与通信管理</span><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+ 原理分析 + 代码追踪 + 动态演示</span><a href="/index.xml">保持更新 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+</a></section>
+  <section class="collection-section" aria-labelledby="collections-heading">
+    <div class="section-heading"><div><span class="section-index">MODULE MAP / STATE & COMMUNICATION</span><h2 id="collections-heading">一条链路，连接五个模块</h2></div><a class="text-link" href="/categories/">专题分类 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+    <div class="collection-grid"><article class="collection-card"><span class="topic-icon"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+</span><h3><a href="/posts/ecum-handbook/">EcuM · ECU 生命周期</a></h3><p>从上电到低功耗，厘清启动、睡眠与唤醒验证的执行链。</p><div class="collection-meta"><span>4 篇导读 · 19 张配图</span><a href="/lab/?model=ecum">动态演示 →</a></div></article><article class="collection-card"><span class="topic-icon"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+</span><h3><a href="/posts/bswm-handbook/">BswM · 模式仲裁</a></h3><p>以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。</p><div class="collection-meta"><span>1 篇导读 · 6 张配图</span><a href="/lab/?model=bswm">动态演示 →</a></div></article><article class="collection-card"><span class="topic-icon"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+</span><h3><a href="/posts/nm-handbook/">NM · 网络管理</a></h3><p>理解 CanNm 的模式、状态与定时器，并与工程中的 LIGHT 变体对照。</p><div class="collection-meta"><span>1 篇导读 · 17 张配图</span><a href="/lab/?model=nm">动态演示 →</a></div></article><article class="collection-card"><span class="topic-icon"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span><h3><a href="/posts/comm-cansm-handbook/">ComM / CanSM · 通信链路</a></h3><p>一条请求链，两级状态机：从通信意愿到硬件启停与 BusOff 恢复。</p><div class="collection-meta"><span>2 篇导读 · 26 张配图</span><a href="/lab/?model=comm-cansm">动态演示 →</a></div></article></div>
+  </section>
+  <section class="featured-section" aria-labelledby="featured-heading">
+    <div class="section-heading"><div><span class="section-index">01 / FEATURED</span><h2 id="featured-heading">从这里，读懂 ECU 的一生<span>精选专题</span></h2></div><a class="text-link" href="/lab/">进入交互实验室 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+    
+    <article class="featured-card">
+      <div class="featured-content"><div class="featured-badges"><span class="badge badge-accent">专题手册</span><span class="mono">AUTOSAR CLASSIC / EcuM</span></div><h3><a href="/posts/ecum-handbook/">EcuM 状态管理<br>从启动到休眠的完整链路</a></h3><p>以 S32K144 工程笔记为线索，串联标准、配置与调用链。厘清 Flex 与 Fixed 的分工，读懂每一次状态跳转背后的条件。</p><div class="featured-meta"><span>14 个章节</span><span>19 张标准配图</span><span>20 分钟阅读</span></div><a class="button button-outline" href="/posts/ecum-handbook/">阅读完整手册 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <div class="featured-map" aria-label="Flex 状态流：INIT、WAKEUP、RUN、POST_RUN、WAIT_FOR_NVM、SLEEP"><div class="map-caption"><span class="status-dot"></span> FLEX STATE FLOW <span>简化示意</span></div><div class="flow-row"><span class="flow-node">INIT<small>初始化</small></span><i>→</i><span class="flow-node">WAKEUP<small>唤醒仲裁</small></span><i>→</i><span class="flow-node flow-active">RUN<small>运行</small></span></div><div class="flow-connector">释放运行请求 ↓</div><div class="flow-row flow-second"><span class="flow-node">SLEEP<small>低功耗</small></span><i>←</i><span class="flow-node">WAIT_FOR_NVM<small>数据保存</small></span><i>←</i><span class="flow-node">POST_RUN<small>收尾</small></span></div><div class="map-footnote"><span>途经 PREP_SHUTDOWN · 以 SLEEP 为目标</span><a href="/lab/">让状态流转起来 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 11 7-11 7Z"/></svg>
+</a></div></div>
+    </article>
+    
+  </section>
+  <div class="content-with-aside">
+    <section class="notes-section" id="notes" data-filter-scope aria-labelledby="notes-heading">
+      <div class="section-heading"><div><span class="section-index">02 / FIELD NOTES</span><h2 id="notes-heading">把复杂问题，逐个拆开</h2></div><a class="text-link" href="/posts/">全部文章 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <div class="filter-controls js-only" role="group" aria-label="按主题筛选文章">
+  <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">全部笔记 <span>12</span></button>
+  <button type="button" class="filter-button" data-filter="module:ecum" aria-pressed="false">EcuM</button>
+  <button type="button" class="filter-button" data-filter="module:bswm" aria-pressed="false">BswM</button>
+  <button type="button" class="filter-button" data-filter="module:nm" aria-pressed="false">NM</button>
+  <button type="button" class="filter-button" data-filter="module:comm" aria-pressed="false">ComM</button>
+  <button type="button" class="filter-button" data-filter="module:cansm" aria-pressed="false">CanSM</button>
+  <button type="button" class="filter-button" data-filter="architecture" aria-pressed="false">架构原理</button>
+  <button type="button" class="filter-button" data-filter="startup" aria-pressed="false">启动与运行</button>
+  <button type="button" class="filter-button" data-filter="sleep" aria-pressed="false">低功耗</button>
+  <button type="button" class="filter-button" data-filter="wakeup" aria-pressed="false">唤醒机制</button>
+  <button type="button" class="filter-button" data-filter="reference" aria-pressed="false">完整手册</button>
+</div>
+
+      <p class="sr-only" data-filter-status aria-live="polite"></p>
+      <div class="notes-grid"><article class="note-card" data-note-card data-topic="architecture" data-modules="ecum">
+  <div class="note-card-top"><span class="topic-icon topic-architecture"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+</span><span class="note-kicker">01 / ARCHITECTURE</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">EcuM</span><span class="badge">BswM</span></div>
+  <h3><a href="/posts/ecum-architecture/">先分清职责：EcuM Flex 与 BswM 如何协作？</a></h3>
+  <p>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</p>
+  <div class="note-card-meta"><time datetime="2026-12-25">2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 3 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="startup" data-modules="ecum">
+  <div class="note-card-top"><span class="topic-icon topic-startup"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span><span class="note-kicker">02 / STARTUP &amp; RUN</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">EcuM</span><span class="badge">启动流程</span></div>
+  <h3><a href="/posts/ecum-startup/">从上电到 RUN：沿着 EcuM 启动链路读代码</a></h3>
+  <p>以 EcuM_Init 和 EcuM_StartupTwo 为入口，追踪 OS 前后初始化，以及 BswM 从 WAKEUP 进入 RUN 的实际条件。</p>
+  <div class="note-card-meta"><time datetime="2026-12-25">2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 2 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="sleep" data-modules="ecum">
+  <div class="note-card-top"><span class="topic-icon topic-sleep"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10m-5-7a9 9 0 1 0 10 0"/></svg>
+</span><span class="note-kicker">03 / SLEEP &amp; SHUTDOWN</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">EcuM</span><span class="badge">低功耗</span></div>
+  <h3><a href="/posts/ecum-sleep/">一次有序的休眠：NvM 等待、Halt 与 Poll</a></h3>
+  <p>从应用释放请求开始，梳理 BswM 的下电准备、NvM 写入等待，以及 EcuM 进入和退出低功耗的执行序列。</p>
+  <div class="note-card-meta"><time datetime="2026-12-25">2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 3 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="wakeup" data-modules="ecum">
+  <div class="note-card-top"><span class="topic-icon topic-wakeup"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+</span><span class="note-kicker">04 / WAKEUP VALIDATION</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">EcuM</span><span class="badge">唤醒验证</span></div>
+  <h3><a href="/posts/ecum-wakeup/">唤醒不等于有效：读懂三张位表与验证窗口</a></h3>
+  <p>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</p>
+  <div class="note-card-meta"><time datetime="2026-12-25">2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 3 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="reference" data-modules="ecum">
+  <div class="note-card-top"><span class="topic-icon topic-reference"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+</span><span class="note-kicker">THE COMPLETE HANDBOOK</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">EcuM</span><span class="badge">AUTOSAR</span></div>
+  <h3><a href="/posts/ecum-handbook/">EcuM 状态管理：从启动到休眠的完整链路</a></h3>
+  <p>结合 S32K144 工程笔记与 AUTOSAR CP 4.4.0，完整梳理 EcuM Flex、BswM ESH、启动、休眠、关机与唤醒验证。</p>
+  <div class="note-card-meta"><time datetime="2026-12-25">2026.12.25</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 20 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="architecture" data-modules="bswm">
+  <div class="note-card-top"><span class="topic-icon topic-architecture"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+</span><span class="note-kicker">BSWM / RULE ENGINE</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">BswM</span><span class="badge">模式仲裁</span></div>
+  <h3><a href="/posts/bswm-arbitration/">BswM 不是另一个 switch：从请求到规则与动作列表</a></h3>
+  <p>把 BswM 拆成请求输入、规则仲裁和动作执行，区分立即与延迟处理，以及边沿触发、Conditional 和嵌套规则。</p>
+  <div class="note-card-meta"><time datetime="2026-12-26">2026.12.26</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 2 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="reference" data-modules="bswm">
+  <div class="note-card-top"><span class="topic-icon topic-reference"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+</span><span class="note-kicker">BSWM / COMPLETE HANDBOOK</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">BswM</span><span class="badge">模式仲裁</span></div>
+  <h3><a href="/posts/bswm-handbook/">BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册</a></h3>
+  <p>以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。</p>
+  <div class="note-card-meta"><time datetime="2026-12-26">2026.12.26</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 11 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="network" data-modules="nm">
+  <div class="note-card-top"><span class="topic-icon topic-network"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+</span><span class="note-kicker">NM / COORDINATED SLEEP</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">NM</span><span class="badge">CanNm</span></div>
+  <h3><a href="/posts/nm-coordinated-sleep/">释放请求后为什么还不睡？CanNm 协调与 LIGHT 的边界</a></h3>
+  <p>从 CanNm 的三模式、五状态理解网络释放与超时，再回到工程：ComM LIGHT 定时器并不是总线 NM 协议。</p>
+  <div class="note-card-meta"><time datetime="2026-12-26">2026.12.26</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 2 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="reference" data-modules="nm">
+  <div class="note-card-top"><span class="topic-icon topic-reference"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+</span><span class="note-kicker">NM / COMPLETE HANDBOOK</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">NM</span><span class="badge">CanNm</span></div>
+  <h3><a href="/posts/nm-handbook/">NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册</a></h3>
+  <p>理解 CanNm 的模式、状态与定时器，并与工程中的 LIGHT 变体对照。</p>
+  <div class="note-card-meta"><time datetime="2026-12-26">2026.12.26</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 9 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="communication" data-modules="comm">
+  <div class="note-card-top"><span class="topic-icon topic-communication"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span><span class="note-kicker">COMM / REQUEST &amp; INDICATION</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">ComM</span><span class="badge">通信管理</span></div>
+  <h3><a href="/posts/comm-request-chain/">ComM 请求已提交，为什么总线还没 FULL？</a></h3>
+  <p>区分 ComM 的三种对外模式与五个内部状态，沿 CommunicationAllowed、迁移表和 CanSM 实际模式上报追踪一条通信请求。</p>
+  <div class="note-card-meta"><time datetime="2026-12-26">2026.12.26</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 2 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="communication" data-modules="cansm">
+  <div class="note-card-top"><span class="topic-icon topic-communication"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+</span><span class="note-kicker">CANSM / BUS STATE &amp; RECOVERY</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">CanSM</span><span class="badge">BusOff</span></div>
+  <h3><a href="/posts/cansm-busoff/">CanSM 如何把请求变成硬件状态：启停子态与 BusOff 恢复</a></h3>
+  <p>沿 PRE_FULLCOM、PRE_NOCOM 和 BOR 理解硬件动作与确认，区分稳定态、过渡态，以及 L1 / L2 恢复的目的。</p>
+  <div class="note-card-meta"><time datetime="2026-12-26">2026.12.26</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 2 分钟阅读</span></div>
+</article>
+<article class="note-card" data-note-card data-topic="reference" data-modules="comm cansm">
+  <div class="note-card-top"><span class="topic-icon topic-reference"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span><span class="note-kicker">COMM / CANSM / COMPLETE HANDBOOK</span><span class="card-arrow"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</span></div>
+  <div class="card-tags"><span class="badge">ComM</span><span class="badge">CanSM</span></div>
+  <h3><a href="/posts/comm-cansm-handbook/">ComM 与 CanSM：通信请求、硬件切换与 BusOff 联动手册</a></h3>
+  <p>一条请求链，两级状态机：从通信意愿到硬件启停与 BusOff 恢复。</p>
+  <div class="note-card-meta"><time datetime="2026-12-26">2026.12.26</time><span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+ 12 分钟阅读</span></div>
+</article>
+</div>
+      <p class="empty-state" data-filter-empty hidden>这个主题还没有笔记，试试其他分类。</p>
+    </section>
+    <aside class="home-aside" aria-label="作者与学习路径">
+      <div class="author-card"><div class="author-top"><div class="avatar">YS<span class="status-dot"></span></div><span class="mono">THE AUTHOR</span></div><h2>YuSheng Song<span>车载软件工程师 / 持续学习者</span></h2><p>热爱拆解复杂系统，<br>也相信分享是最好的学习。</p><div class="author-tags"><span>AUTOSAR</span><span>C / Embedded</span><span>CAN</span></div><a href="/about/" class="author-link">更多关于我 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a><a class="github-link" href="https://github.com/johndnaoi" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 在 GitHub 找到我 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
+</a></div>
+      <div class="learning-card"><span class="section-index">LEARNING ROADMAP</span><h2>状态与通信学习路线</h2><p>从生命周期出发，逐层理解仲裁与总线。</p><ol><li><a href="/posts/ecum-architecture/"><span>EcuM</span><small>执行序列与唤醒位表</small></a></li><li><a href="/posts/bswm-arbitration/"><span>BswM</span><small>规则仲裁与模式控制</small></a></li><li><a href="/posts/nm-coordinated-sleep/"><span>NM</span><small>CanNm 教学与 LIGHT 边界</small></a></li><li><a href="/posts/comm-request-chain/"><span>ComM / CanSM</span><small>请求仲裁与总线执行</small></a></li></ol><a class="text-link" href="/categories/">浏览全部专题手册 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <a class="rss-card" href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+<span>慢慢积累，持续更新<small>通过 RSS 订阅新的工程笔记</small></span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a>
+    </aside>
+  </div>
+  <section class="closing-note"><span class="mono">ONE NOTE AT A TIME.</span><p>不止于「跑起来」，更要明白「为什么」。</p><a href="/lab/">带着问题，动手试一试 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></section>
+</div>
+</main>
+  <footer class="site-footer container">
+  <div class="footer-top">
+    <a class="footer-brand" href="/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a>
+    <div class="footer-links"><a href="/posts/">文章归档</a><a href="/tags/">标签索引</a><a href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+ RSS 订阅</a><a href="https://github.com/johndnaoi/myblog" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 源码</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 YuSheng Song <span class="footer-divider">/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class="footer-divider">·</span> 背景来自 <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
+</footer>
+
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+ 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>
+
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+</a>
+</body>
+</html>

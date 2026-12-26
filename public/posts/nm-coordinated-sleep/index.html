@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>释放请求后为什么还不睡？CanNm 协调与 LIGHT 的边界 · 车载软件工程师笔记</title>
+  <meta name="description" content="从 CanNm 的三模式、五状态理解网络释放与超时，再回到工程：ComM LIGHT 定时器并不是总线 NM 协议。">
+  <meta name="author" content="YuSheng Song">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="http://localhost:1313/posts/nm-coordinated-sleep/">
+  <meta property="og:title" content="释放请求后为什么还不睡？CanNm 协调与 LIGHT 的边界">
+  <meta property="og:description" content="从 CanNm 的三模式、五状态理解网络释放与超时，再回到工程：ComM LIGHT 定时器并不是总线 NM 协议。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="http://localhost:1313/posts/nm-coordinated-sleep/">
+  <meta property="og:image" content="http://localhost:1313/images/social-card.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
+  
+  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  
+  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  
+</head>
+<body id="top" data-search-index="/index.json" class="is-inner">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="/" aria-label="车载软件工程师笔记，首页">
+      <span class="brand-mark"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" >首页</a>
+      <a href="/posts/" aria-current="page">文章</a>
+      <a href="/lab/" >交互实验室<span class="nav-dot"></span></a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="/search/" data-open-search aria-label="搜索文章"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<span>搜索笔记</span><kbd>Ctrl K</kbd></a>
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
+</button>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</summary>
+        <nav aria-label="移动端导航">
+          <a href="/">首页</a><a href="/posts/">全部文章</a><a href="/lab/">交互实验室</a><a href="/about/">关于我</a><a href="/tags/">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+  <main id="main" class="site-main">
+
+
+<div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+<div class="container article-page">
+  <div class="article-breadcrumb"><a href="/">首页</a><span>/</span><a href="/posts/">学习笔记</a><span>/</span><span>区分 CanNm 与 LIGHT</span></div>
+  <header class="article-header"><div class="card-tags"><a class="badge" href="/tags/nm/">NM</a><a class="badge" href="/tags/cannm/">CanNm</a><a class="badge" href="/tags/light/">LIGHT</a><a class="badge" href="/tags/%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86/">网络管理</a></div><h1>释放请求后为什么还不睡？CanNm 协调与 LIGHT 的边界</h1><p class="article-description">从 CanNm 的三模式、五状态理解网络释放与超时，再回到工程：ComM LIGHT 定时器并不是总线 NM 协议。</p><div class="article-meta"><span class="mini-avatar">YS</span><span>YuSheng Song</span><span>·</span><time datetime="2026-12-26">2026.12.26</time><span>·</span><span>2 分钟阅读</span><button class="copy-link js-only" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m4 4 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/></svg>
+ 复制链接</button></div></header>
+  <div class="reading-layout">
+    <article class="article-body" id="article-body">
+      <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p>根据个人 NM 学习文档整理。原文工程没有运行 Nm/CanNm 协议栈；规范教学、动态模型与项目 LIGHT 实现需要分开理解。</p></div>
+      
+      <div class="prose"><h2 id="最重要的工程边界">最重要的工程边界</h2>
+<p>原始笔记给出的结论是：<strong>该工程使用 ComM LIGHT，而非完整 Nm / CanNm 协议栈。</strong></p>
+<p>证据包括 ComM 通道 NM 变体为 LIGHT、相关 FULL 与 NM 回调编译支持关闭，以及没有 CanNm 源码 / 配置参与工程。仅在目录中看到 Nm 文件或残留生成表，不能证明模块已经运行。</p>
+<p>所以本文前半段讨论 CanNm 的学习模型，后半段再对照当前工程，不能把二者拼成同一条实际调用链。</p>
+<h2 id="三个模式与五个状态">三个模式与五个状态</h2>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">Network Mode
+</span></span><span class="line"><span class="cl">  ├─ Repeat Message
+</span></span><span class="line"><span class="cl">  ├─ Normal Operation
+</span></span><span class="line"><span class="cl">  └─ Ready Sleep
+</span></span><span class="line"><span class="cl">Prepare Bus-Sleep Mode
+</span></span><span class="line"><span class="cl">Bus-Sleep Mode
+</span></span></code></pre></div><p>模式与状态的层级不同。最容易混淆的是 Ready Sleep：它还属于 Network Mode，并不等于 CAN 硬件已经关闭，更不等于 ECU 已经进入低功耗。</p>
+<h2 id="networkrelease-只是本地不再请求">NetworkRelease 只是本地不再请求</h2>
+<p>用教学模型理解一次释放过程：</p>
+<ol>
+<li>本地释放网络请求，从正常运行转向 Ready Sleep。</li>
+<li>停止主动维持网络的发送，并按配置继续处理网络活动。</li>
+<li>满足 NM-Timeout 条件后进入 Prepare Bus-Sleep。</li>
+<li>再经过 WaitBusSleep 等条件，进入 Bus-Sleep。</li>
+</ol>
+<p>接收到 NM PDU、重新请求网络或 Repeat Message 请求等事件，可能重新影响状态和定时器。<strong>具体边条件要以标准状态图和实际配置为准</strong>，不能简单概括为「任意状态收帧都回某个固定状态」。</p>
+<h2 id="定时器分别回答什么">定时器分别回答什么？</h2>
+<table>
+	<thead>
+			<tr>
+					<th>参数</th>
+					<th>学习时关注的问题</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>RepeatMessageTime</td>
+					<td>进入网络后的 Repeat Message 阶段持续多久</td>
+			</tr>
+			<tr>
+					<td>MsgCycleTime</td>
+					<td>正常 NM PDU 发送节奏</td>
+			</tr>
+			<tr>
+					<td>TimeoutTime</td>
+					<td>如何通过超时判断网络活动条件</td>
+			</tr>
+			<tr>
+					<td>WaitBusSleepTime</td>
+					<td>进入 Bus-Sleep 前等待多久</td>
+			</tr>
+	</tbody>
+</table>
+<p>原动态演示的数值是教学加速值；不能拿它来计算工程真实休眠延迟。</p>
+<p>NM PDU 的节点标识、CBV 与用户数据布局也受配置影响。原文中的 Byte0 / Byte1 说明应当结合具体字段位置配置阅读，而不是当作所有 CanNm 项目的固定线格式。</p>
+<h2 id="light-的-50-周期不是多节点协调">LIGHT 的 50 周期，不是多节点协调</h2>
+<p>原文工程在 ComM 释放请求后启动 <code>NmLightTimer</code>，配置值为 <strong>50 个主函数周期</strong>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">释放 FULL 请求
+</span></span><span class="line"><span class="cl">  → ComM 进入 READY_SLEEP 相关路径
+</span></span><span class="line"><span class="cl">  → 启动 NmLightTimer
+</span></span><span class="line"><span class="cl">  → 周期递减
+</span></span><span class="line"><span class="cl">  → 到期后向 NO_COM 路径推进
+</span></span></code></pre></div><p>这提供了一个本地保持窗口，但没有 CanNm PDU 发送、收帧重启超时和多节点协调的完整机制。即便表面现象都是「释放后等一会儿再睡」，也不是同一种网络行为。</p>
+<p>此外，Bus-Sleep 模式通知只是分层协调的一部分；真正的控制器 / 收发器操作要继续追踪 CanSM，ECU 低功耗则还要看 BswM 与 EcuM。</p>
+<h2 id="从哪里继续读">从哪里继续读</h2>
+<ul>
+<li><a href="../nm-handbook/#project-boundary">完整手册：工程未启用 NM 的证据</a></li>
+<li><a href="../nm-handbook/#states">完整手册：CanNm 标准状态图与配图</a></li>
+<li><a href="../comm-request-chain/">ComM 导读：请求、放行与 LIGHT 保持</a></li>
+<li><a href="/lab/?model=nm">实验室：CanNm 教学演示</a></li>
+</ul>
+</div>
+      <div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="/lab/?model=nm">在配套交互实验室中继续探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <nav class="article-navigation" aria-label="相邻文章"><a href="/posts/nm-handbook/"><small>继续阅读</small><strong>NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册</strong></a><a href="/posts/bswm-handbook/"><small>另一篇笔记</small><strong>BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册</strong></a></nav>
+    </article>
+    <aside class="article-aside">
+      <div class="toc-card"><div class="toc-heading"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+ 本文目录 <span id="reading-percent">0%</span></div><nav id="TableOfContents">
+  <ul>
+    <li><a href="#最重要的工程边界">最重要的工程边界</a></li>
+    <li><a href="#三个模式与五个状态">三个模式与五个状态</a></li>
+    <li><a href="#networkrelease-只是本地不再请求">NetworkRelease 只是本地不再请求</a></li>
+    <li><a href="#定时器分别回答什么">定时器分别回答什么？</a></li>
+    <li><a href="#light-的-50-周期不是多节点协调">LIGHT 的 50 周期，不是多节点协调</a></li>
+    <li><a href="#从哪里继续读">从哪里继续读</a></li>
+  </ul>
+</nav><a class="toc-top" href="#top">回到开头 ↑</a></div>
+      <div class="reading-series"><span class="section-index">LEARNING SERIES</span><h2>NM · 网络管理</h2><a href="/posts/nm-handbook/">完整手册 →</a><a href="/posts/nm-coordinated-sleep/">区分 CanNm 与 LIGHT →</a></div>
+      <a class="aside-lab" href="/lab/?model=nm"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<strong>让抽象状态，看得见</strong><span>打开配套交互演示 →</span></a>
+    </aside>
+  </div>
+</div>
+</main>
+  <footer class="site-footer container">
+  <div class="footer-top">
+    <a class="footer-brand" href="/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a>
+    <div class="footer-links"><a href="/posts/">文章归档</a><a href="/tags/">标签索引</a><a href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+ RSS 订阅</a><a href="https://github.com/johndnaoi/myblog" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 源码</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 YuSheng Song <span class="footer-divider">/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class="footer-divider">·</span> 背景来自 <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
+</footer>
+
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+ 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>
+
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+</a>
+</body>
+</html>

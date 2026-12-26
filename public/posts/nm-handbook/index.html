@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册 · 车载软件工程师笔记</title>
+  <meta name="description" content="理解 CanNm 的模式、状态与定时器，并与工程中的 LIGHT 变体对照。">
+  <meta name="author" content="YuSheng Song">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="http://localhost:1313/posts/nm-handbook/">
+  <meta property="og:title" content="NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册">
+  <meta property="og:description" content="理解 CanNm 的模式、状态与定时器，并与工程中的 LIGHT 变体对照。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="http://localhost:1313/posts/nm-handbook/">
+  <meta property="og:image" content="http://localhost:1313/images/social-card.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
+  
+  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  
+  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  
+</head>
+<body id="top" data-search-index="/index.json" class="is-inner">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="/" aria-label="车载软件工程师笔记，首页">
+      <span class="brand-mark"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" >首页</a>
+      <a href="/posts/" aria-current="page">文章</a>
+      <a href="/lab/" >交互实验室<span class="nav-dot"></span></a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="/search/" data-open-search aria-label="搜索文章"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<span>搜索笔记</span><kbd>Ctrl K</kbd></a>
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
+</button>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</summary>
+        <nav aria-label="移动端导航">
+          <a href="/">首页</a><a href="/posts/">全部文章</a><a href="/lab/">交互实验室</a><a href="/about/">关于我</a><a href="/tags/">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+  <main id="main" class="site-main">
+
+
+<div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+<div class="container article-page">
+  <div class="article-breadcrumb"><a href="/">首页</a><span>/</span><a href="/posts/">学习笔记</a><span>/</span><span>NM 完整手册</span></div>
+  <header class="article-header"><div class="card-tags"><a class="badge" href="/tags/nm/">NM</a><a class="badge" href="/tags/cannm/">CanNm</a><a class="badge" href="/tags/%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86/">网络管理</a><a class="badge" href="/tags/light/">LIGHT</a></div><h1>NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册</h1><p class="article-description">理解 CanNm 的模式、状态与定时器，并与工程中的 LIGHT 变体对照。</p><div class="article-meta"><span class="mini-avatar">YS</span><span>YuSheng Song</span><span>·</span><time datetime="2026-12-26">2026.12.26</time><span>·</span><span>9 分钟阅读</span><button class="copy-link js-only" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m4 4 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/></svg>
+ 复制链接</button></div></header>
+  <div class="reading-layout">
+    <article class="article-body" id="article-body">
+      <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p>根据个人学习文档整理，保留原文结构、工程配置、代码位置与 17 张配图。本次未重新核验工程源码；文中的标准概括与工程结论请结合原始规范、编译路径和配置复核。</p></div>
+      <div class="reading-notice editorial-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<p><strong>阅读边界：</strong>CanNm 规范的简化教学模型，不代表该工程实际运行了 NM。原文工程配置为 ComM LIGHT，无 Nm/CanNm 协议栈；PDU 字段位置与完整跳转条件需查具体配置和标准。</p></div>
+      <div class="prose"><blockquote>
+<p><a href="/posts/nm-coordinated-sleep/">阅读模块导读</a> · <a href="/lab/nm/">打开配套动态演示</a></p>
+</blockquote>
+<blockquote>
+<p>结合工程现状与 AUTOSAR 标准文档整理，供学习使用。与《EcuM状态管理学习文档》《BswM状态机管理学习文档》配套阅读。</p>
+<ul>
+<li><strong>工程</strong>：<code>S32K144_Start_new_IAR</code></li>
+<li><strong>标准</strong>：<code>AUTOSAR_SWS_CANNetworkManagement.pdf</code>
+（AUTOSAR CP Release 4.4.0，共 96 页；截图页码为 PDF 页码）</li>
+<li><strong>动态状态图</strong>：同目录 <a href="/lab/nm/">NM动态状态图.html</a>，浏览器打开可点击事件、观察状态跳转与定时器动画。</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="project-boundary">0. 先说结论：本工程没有运行 NM 协议栈</h2>
+<p>核查证据（全部可复现）：</p>
+<table>
+	<thead>
+			<tr>
+					<th>证据</th>
+					<th>位置</th>
+					<th>结论</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>编译依赖记录中<strong>没有</strong> Nm/CanNm/NmOsek 的 <code>.d</code> 文件（BswM/ComM 都有）</td>
+					<td><code>Appl\dep\</code> 目录</td>
+					<td>三个模块源码<strong>未参与编译</strong></td>
+			</tr>
+			<tr>
+					<td>ComM 通道 NmType = <code>COMM_LIGHT_NMTYPEOFCHANNEL</code></td>
+					<td><code>Appl\GenData\ComM_Cfg.h:319,334,384</code></td>
+					<td>通信保持用 <strong>NM LIGHT</strong>（ComM 内部定时器），不是总线 NM</td>
+			</tr>
+			<tr>
+					<td><code>COMM_EXISTS_FULL_NMTYPEOFCHANNEL=STD_OFF</code>、<code>COMM_NMSUPPORTOFCHANNEL=STD_OFF</code></td>
+					<td><code>ComM_Cfg.h:317,172</code></td>
+					<td>ComM 不会调用 <code>Nm_NetworkRequest/Release</code>，也收不到 Nm 通知</td>
+			</tr>
+			<tr>
+					<td>Nm 生成配置残留 1 个通道，函数表指向 <code>CanNm_*</code>，但工程<strong>无 CanNm 源码/配置</strong></td>
+					<td><code>Appl\GenData\Nm_Cfg.c:144-147</code>、<code>BSW\</code> 目录无 CanNm</td>
+					<td>配置模板残留，链接不会包含</td>
+			</tr>
+			<tr>
+					<td><code>BSW\Nm</code>、<code>BSW\NmOsek</code> 源码存在</td>
+					<td>目录列表</td>
+					<td>交付包自带，未启用</td>
+			</tr>
+	</tbody>
+</table>
+<p>因此本文按你的要求：<strong>以 AUTOSAR CanNm 规范为主线讲解状态机</strong>，配标准截图与自绘动态图；工程侧只讲&quot;NM LIGHT 替代实现&quot;和&quot;若要启用真 NM 需要补什么&quot;。</p>
+<hr>
+<h2 id="stack">1. NM 协议栈分层（标准 §4/§5）</h2>
+<p><img alt="Figure 4-1 AUTOSAR NM Stack on CAN（PDF p12）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p012_fig4_1_NM%E5%8D%8F%E8%AE%AE%E6%A0%88.png" width="1191"></p>
+<p><img alt="Figure 5-1 Dependencies（PDF p13）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p013_fig5_1_%E6%A8%A1%E5%9D%97%E4%BE%9D%E8%B5%96.png" width="1191"></p>
+<p>三层分工：</p>
+<ul>
+<li><strong>ComM</strong>：面向用户的通信管理（FULL/SILENT/NO_COM 请求仲裁），决定&quot;要不要通信&quot;；</li>
+<li><strong>Nm（NM Interface）</strong>：与总线无关的协调层（多通道协调、网关同步、状态上报），把 ComM 请求转给具体 BusNm；</li>
+<li><strong>BusNm（CanNm/UdpNm/FrNm/LinNm/J1939Nm…）</strong>：总线专属协议状态机。CAN 上是 <strong>CanNm</strong>：靠周期 NM PDU 维持&quot;网络清醒&quot;，靠超时进入睡眠。</li>
+</ul>
+<p>本工程只有 ComM 一层在跑（LIGHT 变体），Nm/CanNm 缺位——见 §6。</p>
+<hr>
+<h2 id="states">2. CanNm 状态机规范讲解（§7.2，p23–27）</h2>
+<p>CanNm 有 <strong>3 个模式、5 个状态</strong>：</p>
+<pre tabindex="0"><code>Network Mode ──┬─ Repeat Message State
+               ├─ Normal Operation State
+               └─ Ready Sleep State
+Prepare Bus-Sleep Mode ── (Prepare Bus-Sleep State)
+Bus-Sleep Mode ────────── (Bus-Sleep State)
+</code></pre><h3 id="network-mode">2.1 Network Mode（§7.2.1，p23–25）</h3>
+<p><img alt="7.2.1 Network Mode（PDF p23）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p023_sec7_2_1_NetworkMode.png" width="1191">
+<img alt="7.2.1 续（PDF p24）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p024_sec7_2_1_NetworkMode%E7%BB%AD.png" width="1191">
+<img alt="7.2.1 续2（PDF p25）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p025_sec7_2_1_NetworkMode%E7%BB%AD2.png" width="1191"></p>
+<p>进入 Network Mode 的入口：<code>CanNm_NetworkRequest</code>（本地要通信）、<code>CanNm_PassiveStartUp</code>（被动启动）、或<strong>收到 NM PDU</strong>（别人还醒着）。内部三状态：</p>
+<table>
+	<thead>
+			<tr>
+					<th>状态</th>
+					<th>行为</th>
+					<th>离开条件</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>Repeat Message</strong></td>
+					<td>以 <strong>Immediate/快速周期</strong>（<code>CanNmImmediateNmCycleTime</code>，发 <code>CanNmImmediateNmTransmissions</code> 次）广播 NM PDU，让全网尽快知道自己醒了；CBV 的 Repeat Message Request 位可置位</td>
+					<td>快速发送完成 + <code>CanNmRepeatMessageTime</code> 到期 → Normal Operation（若网络仍被请求）或 Ready Sleep（若已释放）</td>
+			</tr>
+			<tr>
+					<td><strong>Normal Operation</strong></td>
+					<td>按 <code>CanNmMsgCycleTime</code> 周期发 NM PDU；<strong>每收到一帧 NM PDU 就重启 NM-Timeout Timer</strong>（<code>CanNmTimeoutTime</code>）</td>
+					<td><code>CanNm_NetworkRelease</code> → Ready Sleep；收到 Repeat Message Request 位 → 回 Repeat Message</td>
+			</tr>
+			<tr>
+					<td><strong>Ready Sleep</strong></td>
+					<td><strong>停发</strong> NM PDU，但继续监听；NM-Timeout Timer 仍在跑</td>
+					<td>定时器到期 → Prepare Bus-Sleep；收到 NM PDU/本地 NetworkRequest → 回 Normal Operation/Repeat Message</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>核心思想</strong>：只要总线上还有任何节点在发 NM PDU，所有节点的 NM-Timeout Timer 就被不断重启，谁也无法睡；<strong>最后一个释放网络的节点</strong>停发后，全网定时器同时走完，一起睡。这就是&quot;协调睡眠&quot;。</p>
+<h3 id="prepare-bus-sleep">2.2 Prepare Bus-Sleep（§7.2.2，p26）</h3>
+<p><img alt="7.2.2 Prepare Bus-Sleep（PDF p26）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p026_sec7_2_2_PrepareBusSleep.png" width="1191"></p>
+<ul>
+<li>进入：Ready Sleep 下 NM-Timeout Timer 到期；</li>
+<li>行为：通知上层（<code>Nm_PrepareBusSleepIndication</code>→ComM），启动 <code>CanNmWaitBusSleepTime</code>；<strong>仍监听总线</strong>；</li>
+<li>离开：等待期内收到 NM PDU 或本地 NetworkRequest → 回 Network Mode（Repeat Message）；等待期走完 → Bus-Sleep。</li>
+<li>意义：给上层一段&quot;收尾窗口&quot;（存 NvM、关外设），与 EcuM/BswM 的 WAIT_FOR_NVM 语义呼应。</li>
+</ul>
+<h3 id="bus-sleep">2.3 Bus-Sleep（§7.2.3，p27）</h3>
+<p><img alt="7.2.3 Bus-Sleep（PDF p27）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p027_sec7_2_3_BusSleep.png" width="1191"></p>
+<ul>
+<li>进入：Prepare Bus-Sleep 等待期满；通知 <code>Nm_BusSleepIndication</code>；</li>
+<li>行为：停发停收（收发器进 standby/sleep），节点可掉电/休眠；</li>
+<li>离开：<strong>总线唤醒</strong>（收到 NM PDU 或唤醒帧）或本地 <code>CanNm_NetworkRequest</code>/<code>PassiveStartUp</code> → Network Mode（Repeat Message）。</li>
+</ul>
+<h3 id="24-标准-uml-状态图720figure-7-5p50">2.4 标准 UML 状态图（§7.20，Figure 7-5，p50）</h3>
+<p><img alt="Figure 7-5 CanNm Algorithm（PDF p50）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p050_fig7_5_CanNm%E7%AE%97%E6%B3%95%E7%8A%B6%E6%80%81%E5%9B%BE.png" width="1191"></p>
+<p>这张图是上面文字的官方汇总，注意边上的 API 名（<code>CanNm_NetworkRequest</code> 等）与定时器名。<strong>动态版</strong>见 <a href="/lab/nm/">NM动态状态图.html</a>：点击左侧事件按钮即可看到对应跳转高亮、定时器倒计时与 NM PDU 发送动画。</p>
+<hr>
+<h2 id="pdu-timers">3. NM PDU 与协调算法细节</h2>
+<h3 id="pdu-format">3.1 PDU 格式（§7.6，Figure 7-1/7-2，p30–31）</h3>
+<p><img alt="Figure 7-1 NM PDU 格式（PDF p30）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p030_fig7_1_NMPDU%E6%A0%BC%E5%BC%8F.png" width="1191">
+<img alt="Figure 7-2 Control Bit Vector（PDF p31）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p031_fig7_2_CBV.png" width="1191"></p>
+<ul>
+<li><strong>Byte0 = Source Node Identifier</strong>（配置或 <code>CanNmNodeDetection</code> 动态分配）；</li>
+<li><strong>Byte1 = Control Bit Vector（CBV）</strong>：bit0 Repeat Message Request、bit3 NM Coordinator Sleep Ready、bit4 Active Wakeup、bit6 Partial Network Information 等；</li>
+<li>其余字节 = UserData（可携带应用数据，<code>CanNmUserDataEnabled</code>）。</li>
+</ul>
+<h3 id="tx-rx">3.2 发送/接收与定时器重启（§7.7，p32–33）</h3>
+<p><img alt="7.7.1 发送（PDF p32）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p032_sec7_7_1_%E5%8F%91%E9%80%81.png" width="1191">
+<img alt="7.7.2 接收（PDF p33）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p033_sec7_7_2_%E6%8E%A5%E6%94%B6.png" width="1191"></p>
+<ul>
+<li>发送：周期到 → <code>PduR_CanNmTransmit</code>；进入 Repeat Message 时用 immediate 周期连发；</li>
+<li>接收：<code>CanNm_RxIndication</code> → <strong>重启 NM-Timeout Timer</strong> + 解析 CBV（Repeat Message Request → 进 Repeat Message；Sleep Ready 位用于协调器同步 §7.9.7）。</li>
+</ul>
+<h3 id="33-总线负载降低78p3435">3.3 总线负载降低（§7.8，p34–35）</h3>
+<p><code>CanNmBusLoadReductionEnabled</code>：Normal Operation 下若连续收到他人 NM PDU，可<strong>跳过自己的发送</strong>（随机退避 <code>CanNmBusLoadReductionActive/Passive</code>），减少总线负载；但 NM-Timeout 仍靠收帧重启。示例见 Figure 11-1/11-2（p94–95）：</p>
+<p><img alt="Figure 11 示例（PDF p94）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p094_fig11_%E7%A4%BA%E4%BE%8B1.png" width="1191">
+<img alt="Figure 11 示例续（PDF p95）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p095_fig11_%E7%A4%BA%E4%BE%8B2.png" width="1191"></p>
+<h3 id="34-时序参数汇总719p49">3.4 时序参数汇总（§7.19，p49）</h3>
+<p><img alt="7.19 时序汇总（PDF p49）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p049_sec7_19_%E6%97%B6%E5%BA%8F%E6%B1%87%E6%80%BB.png" width="1191"></p>
+<p>关键约束（学习必背）：<code>CanNmMsgCycleTime</code> &lt; <code>CanNmTimeoutTime</code>；<code>CanNmWaitBusSleepTime</code> 给上层收尾；<code>CanNmRepeatMessageTime</code> ≥ immediate 发送总时长；<code>CanNmRemoteSleepIndTime</code> 用于检测&quot;别人都睡了&quot;（§7.9.1）。</p>
+<h3 id="35-发送接收协调时序9p6869">3.5 发送/接收/协调时序（§9，p68–69）</h3>
+<p><img alt="9.1/9.2 发送接收（PDF p68）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p068_seq_%E5%8F%91%E9%80%81%E6%8E%A5%E6%94%B6.png" width="1191">
+<img alt="9.3 NM 协调（PDF p69）" decoding="async" height="1684" loading="lazy" src="/posts/nm-handbook/images/p069_seq_NM%E5%8D%8F%E8%B0%83.png" width="1191"></p>
+<hr>
+<h2 id="light">4. 工程侧现状：NM LIGHT 是怎么&quot;替代&quot;NM 的</h2>
+<p>本工程 ComM 通道配置为 LIGHT（<code>ComM_Cfg.h:334,384</code>，<code>NmLightDuration=50</code> 个主函数周期）。代码链路（<code>BSW\ComM\ComM.c</code>）：</p>
+<pre tabindex="0"><code>用户释放 FULL_COM 请求 → ComM 状态机进入 READY_SLEEP 相关 transition
+ └─ ComM_TF_NetReq_ReadyS()                     ComM.c:3176
+     └─ LIGHT: ComM_SetNmLightTimer(Channel, NmLightDuration=50)   :3186
+        （FULL 变体才会调 Nm_NetworkRelease :3196 —— 本工程不编译）
+ComM_MainFunction → ComM_ChannelHandleTimers()   :5468
+ └─ NmLightTimer 每周期减1                        :5514
+     减到0 → ComM_BusComModeReq = NO_COM_NO_PENDING_REQUEST        :5518
+ComM_ChannelStateTransition()                    :5398
+ └─ 定时器&gt;0 且无 FULL 请求 → 保持当前状态（&#34;保持清醒&#34;窗口）        :5411-5417
+     定时器==0 → 按 TransitionTable 走向 NO_COM                    :5423-5441
+</code></pre><p><strong>语义对照</strong>：NM LIGHT 的 50 周期定时器 ≈ CanNm 的 <code>CanNmTimeoutTime</code> 的&quot;单机简化版&quot;——<strong>没有总线 NM PDU、没有收帧重启、没有多节点协调</strong>，只是&quot;请求释放后再保持通信一段时间再关&quot;。所以：</p>
+<ul>
+<li>本工程 CAN 睡眠协调靠 <strong>CanSM + BswM ESH 规则 + EcuM 睡眠序列</strong>（见 EcuM 文档 §6），不靠 NM PDU；</li>
+<li>若整车网络要求&quot;跟随总线 NM 报文睡眠&quot;，当前配置<strong>不满足</strong>，需要启用 CanNm（见 §5）。</li>
+</ul>
+<hr>
+<h2 id="enable-nm">5. 若要启用真 NM：需要补什么（学习/改配置清单）</h2>
+<ol>
+<li><strong>加入 CanNm 模块</strong>源码与配置（<code>CanNmChannelConfig</code> 绑定 ComM 通道、Rx/Tx PDU 经 PduR/CanIf 路由、<code>CanNmTimeoutTime/MsgCycleTime/WaitBusSleepTime/RepeatMessageTime</code> 等）；</li>
+<li>ComM 通道 <code>ComMNmVariant</code> 改 <strong>FULL</strong>（或者保留 LIGHT 但挂 Nm 协调，视需求），使 <code>ComM_Nm_NetworkStartIndication/NetworkModeIndication/PrepareBusSleepIndication/BusSleepIndication</code> 回调链生效（<code>ComM.c:5534+</code>，当前 <code>COMM_NMSUPPORTOFCHANNEL=STD_OFF</code> 不编译）；</li>
+<li><strong>Nm 接口层</strong>启用并正确生成函数表（当前残留表指向不存在的 CanNm，<code>Nm_Cfg.c:146</code>）；多通道协调需要时开 <code>NmCoordinatorSupportEnabled</code>；</li>
+<li>BswM 增加 <strong>Nm 状态规则</strong>（<code>BswM_Nm_StateChangeNotification</code> 已存在于引擎 <code>BswM.c:3286</code>，当前无配置使用），把 NM 状态纳入 ESH 仲裁（例如 WAIT_FOR_NVM 前等 Nm ReadySleep）；</li>
+<li>CanSM/CanTrcv 的睡眠路径与 NM 协调对齐（<code>CanSM_ControllerBusOff/唤醒</code> 与 Nm 指示的先后）。</li>
+</ol>
+<hr>
+<h2 id="demonstration">6. 动态状态图使用说明</h2>
+<p>打开 <a href="/lab/nm/">NM动态状态图.html</a>：</p>
+<ul>
+<li>左侧按钮 = 事件/API（NetworkRequest、NetworkRelease、Rx NM PDU、NM-Timeout 到期、WaitBusSleep 到期、总线唤醒…）；</li>
+<li>点击后：当前状态高亮、跳转边动画、右侧日志记录&quot;事件→跳转→动作（发帧/停发/通知上层）&quot;；</li>
+<li>定时器条：NM-Timeout / WaitBusSleep / RepeatMessage 实时倒计时，收帧自动重启 NM-Timeout，直观演示&quot;协调睡眠&quot;；</li>
+<li>顶部可切换&quot;单节点视角/双节点视角&quot;，双节点视角演示最后一个释放者决定全网睡眠时刻。</li>
+</ul>
+<p>该图为<strong>教学简化模型</strong>，边与定时器语义取自标准 §7.2/§7.7/§7.19；完整边条件以 Figure 7-5 与规范条文为准。</p>
+<hr>
+<h2 id="reference">附录 A：标准截图索引</h2>
+<table>
+	<thead>
+			<tr>
+					<th>图/章节</th>
+					<th>页</th>
+					<th>文件</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Fig 4-1 NM 协议栈</td>
+					<td>12</td>
+					<td>images/p012_fig4_1_NM协议栈.png</td>
+			</tr>
+			<tr>
+					<td>Fig 5-1 模块依赖</td>
+					<td>13</td>
+					<td>images/p013_fig5_1_模块依赖.png</td>
+			</tr>
+			<tr>
+					<td>§7.2.1 Network Mode</td>
+					<td>23–25</td>
+					<td>images/p023_…/p024_…/p025_….png</td>
+			</tr>
+			<tr>
+					<td>§7.2.2 Prepare Bus-Sleep</td>
+					<td>26</td>
+					<td>images/p026_sec7_2_2_PrepareBusSleep.png</td>
+			</tr>
+			<tr>
+					<td>§7.2.3 Bus-Sleep</td>
+					<td>27</td>
+					<td>images/p027_sec7_2_3_BusSleep.png</td>
+			</tr>
+			<tr>
+					<td>Fig 7-1 PDU 格式</td>
+					<td>30</td>
+					<td>images/p030_fig7_1_NMPDU格式.png</td>
+			</tr>
+			<tr>
+					<td>Fig 7-2 CBV</td>
+					<td>31</td>
+					<td>images/p031_fig7_2_CBV.png</td>
+			</tr>
+			<tr>
+					<td>§7.7 发送/接收</td>
+					<td>32–33</td>
+					<td>images/p032_…/p033_….png</td>
+			</tr>
+			<tr>
+					<td>§7.19 时序汇总</td>
+					<td>49</td>
+					<td>images/p049_sec7_19_时序汇总.png</td>
+			</tr>
+			<tr>
+					<td>Fig 7-5 算法状态图</td>
+					<td>50</td>
+					<td>images/p050_fig7_5_CanNm算法状态图.png</td>
+			</tr>
+			<tr>
+					<td>§9 时序图</td>
+					<td>68–69</td>
+					<td>images/p068_seq_发送接收.png / p069_seq_NM协调.png</td>
+			</tr>
+			<tr>
+					<td>§11 示例</td>
+					<td>94–95</td>
+					<td>images/p094_fig11_示例1.png / p095_fig11_示例2.png</td>
+			</tr>
+	</tbody>
+</table>
+<p>（完）</p>
+<h2 id="related">配套阅读</h2>
+<ul>
+<li><a href="/posts/ecum-handbook/">EcuM · ECU 生命周期</a></li>
+<li><a href="/posts/bswm-handbook/">BswM · 模式仲裁</a></li>
+<li><a href="/posts/nm-handbook/">NM · 网络管理</a></li>
+<li><a href="/posts/comm-cansm-handbook/">ComM / CanSM · 通信链路</a></li>
+</ul>
+</div>
+      <div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="/lab/?model=nm">在配套交互实验室中继续探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <nav class="article-navigation" aria-label="相邻文章"><a href="/posts/comm-request-chain/"><small>继续阅读</small><strong>ComM 请求已提交，为什么总线还没 FULL？</strong></a><a href="/posts/nm-coordinated-sleep/"><small>另一篇笔记</small><strong>释放请求后为什么还不睡？CanNm 协调与 LIGHT 的边界</strong></a></nav>
+    </article>
+    <aside class="article-aside">
+      <div class="toc-card"><div class="toc-heading"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+ 本文目录 <span id="reading-percent">0%</span></div><nav id="TableOfContents">
+  <ul>
+    <li><a href="#project-boundary">0. 先说结论：本工程没有运行 NM 协议栈</a></li>
+    <li><a href="#stack">1. NM 协议栈分层（标准 §4/§5）</a></li>
+    <li><a href="#states">2. CanNm 状态机规范讲解（§7.2，p23–27）</a>
+      <ul>
+        <li><a href="#network-mode">2.1 Network Mode（§7.2.1，p23–25）</a></li>
+        <li><a href="#prepare-bus-sleep">2.2 Prepare Bus-Sleep（§7.2.2，p26）</a></li>
+        <li><a href="#bus-sleep">2.3 Bus-Sleep（§7.2.3，p27）</a></li>
+        <li><a href="#24-标准-uml-状态图720figure-7-5p50">2.4 标准 UML 状态图（§7.20，Figure 7-5，p50）</a></li>
+      </ul>
+    </li>
+    <li><a href="#pdu-timers">3. NM PDU 与协调算法细节</a>
+      <ul>
+        <li><a href="#pdu-format">3.1 PDU 格式（§7.6，Figure 7-1/7-2，p30–31）</a></li>
+        <li><a href="#tx-rx">3.2 发送/接收与定时器重启（§7.7，p32–33）</a></li>
+        <li><a href="#33-总线负载降低78p3435">3.3 总线负载降低（§7.8，p34–35）</a></li>
+        <li><a href="#34-时序参数汇总719p49">3.4 时序参数汇总（§7.19，p49）</a></li>
+        <li><a href="#35-发送接收协调时序9p6869">3.5 发送/接收/协调时序（§9，p68–69）</a></li>
+      </ul>
+    </li>
+    <li><a href="#light">4. 工程侧现状：NM LIGHT 是怎么&quot;替代&quot;NM 的</a></li>
+    <li><a href="#enable-nm">5. 若要启用真 NM：需要补什么（学习/改配置清单）</a></li>
+    <li><a href="#demonstration">6. 动态状态图使用说明</a></li>
+    <li><a href="#reference">附录 A：标准截图索引</a></li>
+    <li><a href="#related">配套阅读</a></li>
+  </ul>
+</nav><a class="toc-top" href="#top">回到开头 ↑</a></div>
+      <div class="reading-series"><span class="section-index">LEARNING SERIES</span><h2>NM · 网络管理</h2><a href="/posts/nm-handbook/">完整手册 →</a><a href="/posts/nm-coordinated-sleep/">区分 CanNm 与 LIGHT →</a></div>
+      <a class="aside-lab" href="/lab/?model=nm"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<strong>让抽象状态，看得见</strong><span>打开配套交互演示 →</span></a>
+    </aside>
+  </div>
+</div>
+</main>
+  <footer class="site-footer container">
+  <div class="footer-top">
+    <a class="footer-brand" href="/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a>
+    <div class="footer-links"><a href="/posts/">文章归档</a><a href="/tags/">标签索引</a><a href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+ RSS 订阅</a><a href="https://github.com/johndnaoi/myblog" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 源码</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 YuSheng Song <span class="footer-divider">/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class="footer-divider">·</span> 背景来自 <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
+</footer>
+
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+ 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>
+
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+</a>
+</body>
+</html>

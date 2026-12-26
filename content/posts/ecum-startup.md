@@ -11,6 +11,9 @@ eyebrow = "02 / STARTUP & RUN"
 shortTitle = "追踪启动与运行"
 pathHint = "从 EcuM_Init 到 BswM RUN"
 guide = true
+modules = ["ecum"]
+collection = "ecum"
+lab = "ecum"
 weight = 20
 sourceNote = "专题导读，整理自个人 EcuM 状态管理学习文档第 3、4、9 节。初始化顺序和计数值来自该笔记，不代表所有 AUTOSAR 工程的通用配置。"
 +++

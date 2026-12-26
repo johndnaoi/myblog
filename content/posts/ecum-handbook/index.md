@@ -10,6 +10,9 @@ icon = "book"
 eyebrow = "THE COMPLETE HANDBOOK"
 shortTitle = "EcuM 完整手册"
 weight = 50
+modules = ["ecum"]
+collection = "ecum"
+lab = "ecum"
 sourceNote = "根据个人 EcuM 学习文档整理，保留工程配置、调用链与 19 张标准配图。工程结论来自原始笔记，本次未重新核验工程源码；配置与空桩行为仅适用于文中工程。"
 +++
 

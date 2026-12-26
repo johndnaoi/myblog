@@ -2,6 +2,7 @@ node_modules/
 test-results/
 playwright-report/
 .hugo_build.lock
+.hugo-preview/
 resources/_gen/
 .wrangler/
 .env

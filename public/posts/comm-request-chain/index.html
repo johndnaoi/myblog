@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>ComM 请求已提交，为什么总线还没 FULL？ · 车载软件工程师笔记</title>
+  <meta name="description" content="区分 ComM 的三种对外模式与五个内部状态，沿 CommunicationAllowed、迁移表和 CanSM 实际模式上报追踪一条通信请求。">
+  <meta name="author" content="YuSheng Song">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="http://localhost:1313/posts/comm-request-chain/">
+  <meta property="og:title" content="ComM 请求已提交，为什么总线还没 FULL？">
+  <meta property="og:description" content="区分 ComM 的三种对外模式与五个内部状态，沿 CommunicationAllowed、迁移表和 CanSM 实际模式上报追踪一条通信请求。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="http://localhost:1313/posts/comm-request-chain/">
+  <meta property="og:image" content="http://localhost:1313/images/social-card.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
+  
+  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  
+  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  
+</head>
+<body id="top" data-search-index="/index.json" class="is-inner">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="/" aria-label="车载软件工程师笔记，首页">
+      <span class="brand-mark"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" >首页</a>
+      <a href="/posts/" aria-current="page">文章</a>
+      <a href="/lab/" >交互实验室<span class="nav-dot"></span></a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="/search/" data-open-search aria-label="搜索文章"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<span>搜索笔记</span><kbd>Ctrl K</kbd></a>
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
+</button>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</summary>
+        <nav aria-label="移动端导航">
+          <a href="/">首页</a><a href="/posts/">全部文章</a><a href="/lab/">交互实验室</a><a href="/about/">关于我</a><a href="/tags/">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+  <main id="main" class="site-main">
+
+
+<div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+<div class="container article-page">
+  <div class="article-breadcrumb"><a href="/">首页</a><span>/</span><a href="/posts/">学习笔记</a><span>/</span><span>追踪 ComM 通信请求</span></div>
+  <header class="article-header"><div class="card-tags"><a class="badge" href="/tags/comm/">ComM</a><a class="badge" href="/tags/%E9%80%9A%E4%BF%A1%E7%AE%A1%E7%90%86/">通信管理</a><a class="badge" href="/tags/light/">LIGHT</a></div><h1>ComM 请求已提交，为什么总线还没 FULL？</h1><p class="article-description">区分 ComM 的三种对外模式与五个内部状态，沿 CommunicationAllowed、迁移表和 CanSM 实际模式上报追踪一条通信请求。</p><div class="article-meta"><span class="mini-avatar">YS</span><span>YuSheng Song</span><span>·</span><time datetime="2026-12-26">2026.12.26</time><span>·</span><span>2 分钟阅读</span><button class="copy-link js-only" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m4 4 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/></svg>
+ 复制链接</button></div></header>
+  <div class="reading-layout">
+    <article class="article-body" id="article-body">
+      <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p>根据 ComM 与 CanSM 合并学习文档整理。通道数量、LIGHT 时长、编译开关和迁移实现仅适用于原笔记中的工程。</p></div>
+      
+      <div class="prose"><h2 id="请求模式与实际模式是两条信息">请求模式与实际模式是两条信息</h2>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">SWC / Dcm
+</span></span><span class="line"><span class="cl">  → ComM 汇总通信请求
+</span></span><span class="line"><span class="cl">  → CanSM_RequestComMode
+</span></span><span class="line"><span class="cl">  → 控制器 / 收发器子状态推进
+</span></span><span class="line"><span class="cl">  → ComM_BusSM_ModeIndication
+</span></span><span class="line"><span class="cl">  → 用户模式通知
+</span></span></code></pre></div><p>向下的 Request 表示意愿，向上的 Indication 表示实际达成结果。二者之间可能存在正常的等待期，不能看到请求函数返回就宣布总线已经 FULL。</p>
+<h2 id="三模式五状态">三模式，五状态</h2>
+<table>
+	<thead>
+			<tr>
+					<th>对外模式</th>
+					<th>内部状态</th>
+					<th>关键区别</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>NO_COMMUNICATION</td>
+					<td>NO_COM_NO_PENDING_REQUEST</td>
+					<td>没有待处理请求</td>
+			</tr>
+			<tr>
+					<td>NO_COMMUNICATION</td>
+					<td>NO_COM_REQUEST_PENDING</td>
+					<td>已有请求，但尚未放行</td>
+			</tr>
+			<tr>
+					<td>FULL_COMMUNICATION</td>
+					<td>FULL_COM_NETWORK_REQUESTED</td>
+					<td>本地仍请求网络</td>
+			</tr>
+			<tr>
+					<td>FULL_COMMUNICATION</td>
+					<td>FULL_COM_READY_SLEEP</td>
+					<td>已释放本地请求，但仍处于 FULL 对外模式</td>
+			</tr>
+			<tr>
+					<td>SILENT_COMMUNICATION</td>
+					<td>SILENT_COM</td>
+					<td>静默相关状态</td>
+			</tr>
+	</tbody>
+</table>
+<p>这是对状态的解释，不是说 SWC 可以通过一个接口直接请求任意内部状态；具体允许的请求值和使用方要按标准接口与工程配置检查。</p>
+<h2 id="communicationallowed-是门禁">CommunicationAllowed 是门禁</h2>
+<p>笔记中的 PENDING 路径会检查 <code>ComM_ComAllowed</code>。即使已有 FULL 请求，如果没有允许通信，仍可能停在 <code>NO_COM_REQUEST_PENDING</code>。</p>
+<p>因此调试顺序应当是：</p>
+<ol>
+<li>哪些用户 / Dcm 仍有请求？</li>
+<li>最高请求被仲裁成什么？</li>
+<li><code>CommunicationAllowed</code> 是否放行？</li>
+<li>状态机是否已向 BusSM 发出请求？</li>
+<li>CanSM 是否完成了对应硬件序列？</li>
+</ol>
+<h2 id="两张表与一个推进循环">两张表与一个推进循环</h2>
+<p>原文实现使用迁移表和迁移动作函数表，索引关联「请求目标」与「当前状态」：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">最高请求 + 当前状态
+</span></span><span class="line"><span class="cl">  → 查迁移表
+</span></span><span class="line"><span class="cl">  → 调对应迁移动作函数
+</span></span><span class="line"><span class="cl">  → 更新当前状态
+</span></span><span class="line"><span class="cl">  → 必要时继续推进
+</span></span></code></pre></div><p>循环可能在一次调用中处理多步，也可能被门禁、定时器或下层状态阻塞。因此笔记里的「下一拍」更适合作为阅读示意，真实周期边界需要结合源码和调度验证。</p>
+<h2 id="light-关闭路径的等待">LIGHT 关闭路径的等待</h2>
+<p>原工程的 <code>NmLightDuration</code> 为 <strong>50 个主函数周期</strong>。释放请求后，ComM 并不立刻关闭硬件，而是经过 READY_SLEEP 相关保持与后续 SILENT / NO_COM 路径，再交给 CanSM 执行。</p>
+<p>此外，<code>MinFullComModeTimer</code> 与 <code>NmLightTimer</code> 的目的不同：前者关注最短 FULL 保持，后者用于 LIGHT 释放后的保持窗口。分析「还没关通信」时要分别观察。</p>
+<h2 id="与-bswm-的时序关系">与 BswM 的时序关系</h2>
+<p>笔记中，ComM 模式通知是 BswM 的延迟输入，而 CanSM 状态通知是立即映射。两边日志相差一轮处理不自动意味着错误，要先弄清通知源和规则更新时间。</p>
+<ul>
+<li><a href="../comm-cansm-handbook/#comm">完整手册：ComM 五状态、迁移函数与调度</a></li>
+<li><a href="../comm-cansm-handbook/#integration">完整手册：开通信 / 关通信联动链</a></li>
+<li><a href="../cansm-busoff/">CanSM 导读：硬件子状态与 BusOff 恢复</a></li>
+<li><a href="/lab/?model=comm-cansm">实验室：ComM / CanSM 联动</a></li>
+</ul>
+</div>
+      <div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="/lab/?model=comm-cansm">在配套交互实验室中继续探索 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a></div>
+      <nav class="article-navigation" aria-label="相邻文章"><a href="/posts/cansm-busoff/"><small>继续阅读</small><strong>CanSM 如何把请求变成硬件状态：启停子态与 BusOff 恢复</strong></a><a href="/posts/nm-handbook/"><small>另一篇笔记</small><strong>NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册</strong></a></nav>
+    </article>
+    <aside class="article-aside">
+      <div class="toc-card"><div class="toc-heading"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+ 本文目录 <span id="reading-percent">0%</span></div><nav id="TableOfContents">
+  <ul>
+    <li><a href="#请求模式与实际模式是两条信息">请求模式与实际模式是两条信息</a></li>
+    <li><a href="#三模式五状态">三模式，五状态</a></li>
+    <li><a href="#communicationallowed-是门禁">CommunicationAllowed 是门禁</a></li>
+    <li><a href="#两张表与一个推进循环">两张表与一个推进循环</a></li>
+    <li><a href="#light-关闭路径的等待">LIGHT 关闭路径的等待</a></li>
+    <li><a href="#与-bswm-的时序关系">与 BswM 的时序关系</a></li>
+  </ul>
+</nav><a class="toc-top" href="#top">回到开头 ↑</a></div>
+      <div class="reading-series"><span class="section-index">LEARNING SERIES</span><h2>ComM / CanSM · 通信链路</h2><a href="/posts/comm-cansm-handbook/">完整手册 →</a><a href="/posts/comm-request-chain/">追踪 ComM 通信请求 →</a><a href="/posts/cansm-busoff/">理解 CanSM 与 BusOff →</a></div>
+      <a class="aside-lab" href="/lab/?model=comm-cansm"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<strong>让抽象状态，看得见</strong><span>打开配套交互演示 →</span></a>
+    </aside>
+  </div>
+</div>
+</main>
+  <footer class="site-footer container">
+  <div class="footer-top">
+    <a class="footer-brand" href="/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a>
+    <div class="footer-links"><a href="/posts/">文章归档</a><a href="/tags/">标签索引</a><a href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+ RSS 订阅</a><a href="https://github.com/johndnaoi/myblog" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 源码</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 YuSheng Song <span class="footer-divider">/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class="footer-divider">·</span> 背景来自 <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
+</footer>
+
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+ 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>
+
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+</a>
+</body>
+</html>

@@ -1,15 +1,141 @@
-<!doctype html><html lang=zh-CN data-theme=dark><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><script>document.documentElement.classList.add("js");try{const e=localStorage.getItem("notebook-theme");(e==="light"||e==="dark")&&(document.documentElement.dataset.theme=e)}catch{}</script><title>交互实验室 · 车载软件工程师笔记</title><meta name=description content="用事件驱动的 EcuM 教学演示，观察运行请求、唤醒验证、定时器与状态跳转之间的关系。"><meta name=author content="YuSheng Song"><meta name=theme-color content="#060b18"><link rel=canonical href=https://myblog.356018.xyz/lab/><meta property="og:title" content="交互实验室"><meta property="og:description" content="用事件驱动的 EcuM 教学演示，观察运行请求、唤醒验证、定时器与状态跳转之间的关系。"><meta property="og:type" content="website"><meta property="og:url" content="https://myblog.356018.xyz/lab/"><meta property="og:image" content="https://myblog.356018.xyz/images/social-card.svg"><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=alternate type=application/rss+xml title=车载软件工程师笔记 href=/index.xml><link rel=stylesheet href=/css/notebook.min.29bccbff82cf418d2ac3aafe79feb6287092ae4ba015ee075a3d9fed5cc7f6e6.css integrity="sha256-KbzL/4LPQY0qw6r+ef62KHCSrkugFe4HWj2f7VzH9uY="><script defer src=/js/notebook.min.b49188418f15012c5efbc2a8513e242747c60fb93777f7e539c070fc22473ebd.js integrity="sha256-tJGIQY8VASxe+8KoUT4kJ0fGD7k3d/flOcBw/CJHPr0="></script></head><body id=top data-search-index=/index.json class=is-inner><a class=skip-link href=#main>跳转到主要内容</a><div class=ambient aria-hidden=true></div><header class=site-header><div class="header-inner container"><a class=brand href=/ aria-label=车载软件工程师笔记，首页><span class=brand-mark><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M13 3l-2 18"/></svg>
-</span><span class=brand-name>车载软件工程师<span class=brand-light>笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span></a><nav class=desktop-nav aria-label=主导航><a href=/>首页</a>
-<a href=/posts/>文章</a>
-<a href=/lab/ aria-current=page>交互实验室<span class=nav-dot></span></a>
-<a href=/about/>关于</a></nav><div class=header-actions><a class=search-trigger href=/search/ data-open-search aria-label=搜索文章><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("notebook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>交互实验室 · 车载软件工程师笔记</title>
+  <meta name="description" content="通过 EcuM、BswM、CanNm 与 ComM / CanSM 联动教学演示，观察生命周期、模式仲裁、网络释放与硬件切换。">
+  <meta name="author" content="YuSheng Song">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="http://localhost:1313/lab/">
+  <meta property="og:title" content="交互实验室">
+  <meta property="og:description" content="通过 EcuM、BswM、CanNm 与 ComM / CanSM 联动教学演示，观察生命周期、模式仲裁、网络释放与硬件切换。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="http://localhost:1313/lab/">
+  <meta property="og:image" content="http://localhost:1313/images/social-card.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
+  
+  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  
+  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  
+</head>
+<body id="top" data-search-index="/index.json" class="is-inner">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner container">
+    <a class="brand" href="/" aria-label="车载软件工程师笔记，首页">
+      <span class="brand-mark"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+</span>
+      <span class="brand-name">车载软件工程师<span class="brand-light">笔记</span><small>YUSHENG'S DEV NOTEBOOK</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航">
+      <a href="/" >首页</a>
+      <a href="/posts/" >文章</a>
+      <a href="/lab/" aria-current="page">交互实验室<span class="nav-dot"></span></a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <a class="search-trigger" href="/search/" data-open-search aria-label="搜索文章"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
 <span>搜索笔记</span><kbd>Ctrl K</kbd></a>
-<button class="icon-button theme-toggle js-only" type=button aria-label=切换明暗主题 title=切换明暗主题><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5.0 0111 3.5 8.5 8.5.0 1020.5 13z"/></svg></button><details class=mobile-menu><summary aria-label=打开导航菜单><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav aria-label=移动端导航><a href=/>首页</a><a href=/posts/>全部文章</a><a href=/lab/>交互实验室</a><a href=/about/>关于我</a><a href=/tags/>标签索引</a></nav></details></div></div></header><main id=main class=site-main><div class="container lab-page"><div class=page-heading><a class=breadcrumb href=/>首页 /</a><span class=section-index>LESS THEORY. MORE EXPLORATION.</span><h1>让状态流转起来<span class=heading-dot>。</span></h1><p>从一次上电开始，手动触发事件，观察条件如何改变系统的下一步。</p></div><div class=lab-banner><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg><div><h2>EcuM 状态机 · 交互教学演示</h2><p>可操作的事件、可观察的位表、可追溯的函数与条件。</p></div><a class="button button-outline" href=/lab/ecum/ target=_blank rel=noopener>独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5A2 2 0 003 6v13a2 2 0 002 2h13a2 2 0 002-2v-5"/></svg></a></div><div class=reading-notice><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg><p>重要区别：下方来自原始学习文档的演示，采用经典状态集与加速定时器，并非 Flex 工程逐周期仿真。实际工程中，RUN / POST_RUN 与 NvM 等待由 BswM ESH 规则仲裁。请对照 <a href=/posts/ecum-handbook/#architecture>完整工程笔记</a> 阅读。</p></div><div class=lab-steps><div class=lab-step><span class=mono>EXPERIMENT / 01</span><h2>完成一次启动</h2><p>依次点击 EcuM_Init、EcuM_StartupTwo，再调用 MainFunction，观察启动期有效唤醒如何引导进入 RUN。</p></div><div class=lab-step><span class=mono>EXPERIMENT / 02</span><h2>释放请求，进入睡眠</h2><p>释放 RUN 请求，推进自保持计数；进入 POST_RUN 后释放收尾请求，继续观察 NvM 等待与 SLEEP。</p></div><div class=lab-step><span class=mono>EXPERIMENT / 03</span><h2>对比确认与超时</h2><p>睡眠后上报唤醒。分别尝试确认唤醒与等待验证超时，对比返回 RUN 和再次休眠的路径。</p></div></div><noscript><p class=empty-state>动态演示需要 JavaScript；你仍可阅读<a href=/posts/ecum-handbook/#flow>完整状态总图</a>。</p></noscript><iframe class=lab-frame src=/lab/ecum/ title="EcuM 经典状态机交互教学演示" loading=lazy referrerpolicy=same-origin></iframe><p class=search-status>演示数值已加速，仅用于理解概念；不连接真实 ECU，不执行硬件控制。</p></div></main><footer class="site-footer container"><div class=footer-top><a class=footer-brand href=/><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
-<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a><div class=footer-links><a href=/posts/>文章归档</a><a href=/tags/>标签索引</a><a href=/index.xml><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0110 10M4 3a17 17 0 0117 17"/></svg>
-RSS 订阅</a><a href=https://github.com/johndnaoi/myblog target=_blank rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4.0 00-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6.0 00-1.5-3.9 5.2 5.2.0 00-.1-3.8S18 .9 15 3A13.4 13.4.0 009 3C6 .9 4.8 1.5 4.8 1.5a5.2 5.2.0 00-.1 3.8A5.6 5.6.0 003.2 9.2c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4.0 009 19.1V23"/></svg>
-源码</a></div></div><div class=footer-bottom><span>© 2026 YuSheng Song <span class=footer-divider>/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class=footer-divider>·</span> 背景来自 <a href=https://html5up.net/dimension target=_blank rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href=https://creativecommons.org/licenses/by/3.0/ target=_blank rel="noopener noreferrer">CC BY 3.0</a></span></div></footer><dialog id=search-dialog class=search-dialog aria-labelledby=search-title><div class=dialog-header><h2 id=search-title><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-搜索笔记</h2><button class=icon-button type=button data-close-dialog aria-label=关闭搜索><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class=search-area data-search-area><label class=sr-only for=dialog-query>搜索标题、正文或标签</label>
-<input id=dialog-query type=search placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete=off data-search-input><p class=search-status data-search-status role=status>输入关键词，查找标题、正文和标签。</p><div class=search-results data-search-results></div></div><div class=dialog-footer><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div></dialog><dialog id=image-dialog class=image-dialog aria-label=图片放大预览><button class=icon-button type=button data-close-dialog aria-label=关闭图片预览><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      <button class="icon-button theme-toggle js-only" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
 </button>
-<img alt id=preview-image><p id=preview-caption></p></dialog><div class=toast role=status aria-live=polite id=toast></div><a class=back-top href=#top aria-label=返回顶部><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></body></html>
+      <details class="mobile-menu">
+        <summary aria-label="打开导航菜单"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</summary>
+        <nav aria-label="移动端导航">
+          <a href="/">首页</a><a href="/posts/">全部文章</a><a href="/lab/">交互实验室</a><a href="/about/">关于我</a><a href="/tags/">标签索引</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+  <main id="main" class="site-main">
+<div class="container lab-page">
+  <div class="page-heading"><a class="breadcrumb" href="/">首页 /</a><span class="section-index">LESS THEORY. MORE EXPLORATION.</span><h1>让状态流转起来<span class="heading-dot">。</span></h1><p>从一次上电开始，手动触发事件，观察条件如何改变系统的下一步。</p></div>
+  <nav class="lab-selector" aria-label="选择模块演示"><a href="/lab/ecum/" data-lab-select="ecum" data-lab-title="EcuM 经典状态机" class="lab-choice active" aria-current="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>EcuM<small>执行序列与唤醒位表</small></span></a><a href="/lab/bswm/" data-lab-select="bswm" data-lab-title="BswM 模式仲裁" class="lab-choice" ><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+<span>BswM<small>规则仲裁与模式控制</small></span></a><a href="/lab/nm/" data-lab-select="nm" data-lab-title="CanNm 网络管理" class="lab-choice" ><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<span>NM<small>CanNm 教学与 LIGHT 边界</small></span></a><a href="/lab/comm-cansm/" data-lab-select="comm-cansm" data-lab-title="ComM 与 CanSM 联动" class="lab-choice" ><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+<span>ComM / CanSM<small>请求仲裁与总线执行</small></span></a></nav>
+  
+  <section data-lab-panel="ecum" aria-label="EcuM 经典状态机" >
+    <div class="lab-banner"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<div><h2>EcuM 经典状态机 · 交互教学演示</h2><p>观察启动、请求释放、NvM 等待与唤醒验证。</p></div><a class="button button-outline" href="/lab/ecum/" target="_blank" rel="noopener">独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
+</a></div>
+    <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p><strong>教学边界：</strong>经典状态集与加速定时器教学模型，不是 Flex 工程的逐周期仿真；实际 RUN / POST_RUN 与 NvM 等待由 BswM ESH 仲裁。 <a href="/posts/ecum-handbook/">对照完整手册 →</a></p></div>
+    <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>完成一次启动</h2><p>依次点击 EcuM_Init、EcuM_StartupTwo，再调用 MainFunction，观察有效唤醒如何引导进入 RUN。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>释放请求，进入睡眠</h2><p>释放 RUN 请求，推进自保持计数；进入 POST_RUN 后释放收尾请求，观察 NvM 等待与 SLEEP。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>对比确认与超时</h2><p>睡眠后上报唤醒，分别尝试确认与等待超时，对比回到 RUN 和再次休眠的路径。</p></div></div>
+  </section>
+  
+  <section data-lab-panel="bswm" aria-label="BswM 模式仲裁" hidden>
+    <div class="lab-banner"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
+<div><h2>BswM 模式仲裁 · 交互教学演示</h2><p>对比立即 / 延迟请求，观察规则触发与动作列表。</p></div><a class="button button-outline" href="/lab/bswm/" target="_blank" rel="noopener">独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
+</a></div>
+    <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p><strong>教学边界：</strong>示例 ESH 规则与加速定时器仅用于理解仲裁。原图将 SWC 请求简化为立即事件；实际 RTE 请求端口更新与 Generic 立即映射需按工程配置区分。 <a href="/posts/bswm-handbook/">对照完整手册 →</a></p></div>
+    <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>启动规则仲裁</h2><p>点击 BswM_MainFunction，观察 INIT、WAKEUP 和 RUN 的推进，以及规则表与处理流水线。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>比较立即与延迟</h2><p>切换 CanSM 通知与 ComM 通知，对比回调时的立即仲裁和主函数中的延迟处理。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>沿着退出条件排查</h2><p>释放运行与收尾请求，设置通信状态，推进主函数，观察 NvM 等待与唤醒回退。</p></div></div>
+  </section>
+  
+  <section data-lab-panel="nm" aria-label="CanNm 网络管理" hidden>
+    <div class="lab-banner"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
+<div><h2>CanNm 网络管理 · 交互教学演示</h2><p>观察 NM PDU、网络释放和协调睡眠的教学路径。</p></div><a class="button button-outline" href="/lab/nm/" target="_blank" rel="noopener">独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
+</a></div>
+    <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p><strong>教学边界：</strong>CanNm 规范的简化教学模型，不代表该工程实际运行了 NM。原文工程配置为 ComM LIGHT，无 Nm/CanNm 协议栈；PDU 字段位置与完整跳转条件需查具体配置和标准。 <a href="/posts/nm-handbook/">对照完整手册 →</a></p></div>
+    <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>请求网络</h2><p>点击 NetworkRequest，进入 Repeat Message；用阶段结束按钮观察仍有请求时的 Normal Operation。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>观察释放与超时</h2><p>释放网络进入 Ready Sleep，快进 NM-Timeout 和 WaitBusSleep，观察两段等待。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>对比被动唤醒</h2><p>尝试收到 NM PDU 或切换双节点视角，理解持续网络活动与睡眠之间的关系。</p></div></div>
+  </section>
+  
+  <section data-lab-panel="comm-cansm" aria-label="ComM 与 CanSM 联动" hidden>
+    <div class="lab-banner"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+<div><h2>ComM 与 CanSM 联动 · 交互教学演示</h2><p>从请求挂起到硬件启动，继续观察 LIGHT 等待与 BOR。</p></div><a class="button button-outline" href="/lab/comm-cansm/" target="_blank" rel="noopener">独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
+</a></div>
+    <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+<p><strong>教学边界：</strong>联动教学模型，硬件确认与定时器均已简化，不是逐周期工程仿真。演示中的 SILENT 按钮用于教学，不表示真实工程允许 SWC 直接请求任意模式；接口约束以规范与配置为准。 <a href="/posts/comm-cansm-handbook/">对照完整手册 →</a></p></div>
+    <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>先挂起，再放行</h2><p>禁止通信后请求 FULL，调度主函数观察请求挂起；再允许通信，检查两级状态的先后变化。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>等待硬件子状态</h2><p>推进主函数，观察 TRCV_NORMAL、CC_STOPPED、CC_STARTED，区分请求模式与实际总线模式。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>注入 BusOff</h2><p>达到 FULL 后触发 BusOff，查看恢复定时器与 L1 / L2 提示，再释放请求观察 LIGHT 关闭路径。</p></div></div>
+  </section>
+  
+  <noscript><p class="empty-state">动态演示需要 JavaScript。也可通过上方模块链接打开独立页面，或<a href="/categories/">阅读专题手册</a>。</p></noscript>
+  <iframe class="lab-frame" src="/lab/ecum/" title="EcuM 经典状态机交互教学演示" loading="lazy" referrerpolicy="same-origin"></iframe>
+  <p class="search-status">演示数值已加速，仅用于理解概念；不连接真实 ECU，不执行硬件控制。</p>
+</div>
+</main>
+  <footer class="site-footer container">
+  <div class="footer-top">
+    <a class="footer-brand" href="/"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
+<span>保持好奇，持续构建。<small>BUILD. UNDERSTAND. SHARE.</small></span></a>
+    <div class="footer-links"><a href="/posts/">文章归档</a><a href="/tags/">标签索引</a><a href="/index.xml"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 10a10 10 0 0 1 10 10M4 3a17 17 0 0 1 17 17"/></svg>
+ RSS 订阅</a><a href="https://github.com/johndnaoi/myblog" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3.3-.4 6.8-1.6 6.8-7.3a5.6 5.6 0 0 0-1.5-3.9 5.2 5.2 0 0 0-.1-3.8S18 .9 15 3a13.4 13.4 0 0 0-6 0C6 .9 4.8 1.5 4.8 1.5a5.2 5.2 0 0 0-.1 3.8 5.6 5.6 0 0 0-1.5 3.9c0 5.7 3.5 6.9 6.8 7.3A3.4 3.4 0 0 0 9 19.1V23"/></svg>
+ 源码</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 YuSheng Song <span class="footer-divider">/</span> 用笔记连接原理与实践</span><span>Built with Hugo <span class="footer-divider">·</span> 背景来自 <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension / HTML5 UP</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
+</footer>
+
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-header"><h2 id="search-title"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+ 搜索笔记</h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭搜索"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button></div>
+  <div class="search-area" data-search-area>
+    <label class="sr-only" for="dialog-query">搜索标题、正文或标签</label>
+    <input id="dialog-query" type="search" placeholder="试试 EcuM、唤醒验证、NvM…" autocomplete="off" data-search-input>
+    <p class="search-status" data-search-status role="status">输入关键词，查找标题、正文和标签。</p>
+    <div class="search-results" data-search-results></div>
+  </div>
+  <div class="dialog-footer"><span>本地全文检索 · 不发送搜索记录</span><kbd>Esc 关闭</kbd></div>
+</dialog>
+<dialog id="image-dialog" class="image-dialog" aria-label="图片放大预览">
+  <button class="icon-button" type="button" data-close-dialog aria-label="关闭图片预览"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+</button>
+  <img alt="" id="preview-image"><p id="preview-caption"></p>
+</dialog>
+
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <a class="back-top" href="#top" aria-label="返回顶部"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+</a>
+</body>
+</html>

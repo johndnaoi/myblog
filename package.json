@@ -5,7 +5,7 @@
   "description": "Hugo-powered automotive software engineering notebook",
   "scripts": {
     "build": "hugo --gc --minify --cleanDestinationDir",
-    "dev": "hugo server --bind 127.0.0.1 --port 1313 --disableFastRender",
+    "dev": "hugo server --bind 127.0.0.1 --port 1313 --disableFastRender --destination .hugo-preview",
     "check": "python scripts/check-site.py",
     "test": "npm run build && npm run check && playwright test"
   },

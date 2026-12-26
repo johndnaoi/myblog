@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComM 与 CanSM 状态机联动演示（AUTOSAR SWS COMManager §7.2 / CANStateManager §7.2）</title>
+<style>
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;margin:0;background:#f4f6f9;color:#222}
+  header{background:#3d3357;color:#fff;padding:14px 22px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:12px;color:#d9d4e6}
+  #wrap{display:flex;gap:14px;padding:14px;align-items:flex-start;flex-wrap:wrap}
+  #left{width:258px;flex:none}
+  #mid{flex:1;min-width:720px}
+  #right{width:344px;flex:none}
+  .card{background:#fff;border:1px solid #d8dee6;border-radius:8px;padding:12px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:14px;color:#3d3357}
+  button.ev{display:block;width:100%;margin:5px 0;padding:7px 9px;font-size:12.5px;text-align:left;
+        border:1px solid #b9c4d0;border-radius:6px;background:#f0eef7;cursor:pointer;
+        white-space:normal;word-break:break-word;overflow-wrap:break-word;line-height:1.4}
+  button.ev:hover{background:#e2ddf0}
+  button.ev:disabled{opacity:.4;cursor:not-allowed}
+  .row{display:flex;gap:6px}.row button.ev{flex:1;min-width:0}
+  svg{width:100%;height:auto;background:#fff;border:1px solid #d8dee6;border-radius:8px;display:block}
+  .panel-title{font-size:13px;font-weight:bold;color:#3d3357;margin:2px 0 4px}
+  .state rect{fill:#ece9f5;stroke:#6b5b93;stroke-width:1.5}
+  .state text{font-size:11.5px;fill:#2c2440}
+  .state{cursor:pointer}
+  .state.active rect{fill:#ffd766;stroke:#b8860b;stroke-width:2.5}
+  .sub rect{fill:#e8eef5;stroke:#5b7893;stroke-width:1.4}
+  .sub text{font-size:10.5px;fill:#22384c}
+  .sub.active rect{fill:#ffd766;stroke:#b8860b;stroke-width:2.4}
+  .sub{cursor:pointer}
+  .edge{stroke:#9aa7b8;stroke-width:1.5;fill:none;marker-end:url(#arr);cursor:pointer}
+  .edge:hover{stroke:#5f4b8b;stroke-width:2.3}
+  .edge.fire{stroke:#d9480f;stroke-width:3;marker-end:url(#arrFire);stroke-dasharray:7 5;animation:dash .6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-24}}
+  .elabel{font-size:9.5px;fill:#5a6b7d;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .timerbar{height:13px;background:#e3e8ee;border-radius:7px;overflow:hidden;margin:3px 0 8px}
+  .timerbar i{display:block;height:100%;background:#3f8f5f;width:0%}
+  .timerbar.warn i{background:#c9762b}
+  #log{font-size:12px;max-height:230px;overflow-y:auto;line-height:1.55}
+  #log div{border-bottom:1px dashed #e0e5eb;padding:3px 0}
+  #log .t{color:#8a97a5}
+  #funcs{font-size:12.5px;line-height:1.6}
+  #funcs .fn{margin:6px 0;padding:6px 8px;background:#f2f0f8;border-left:3px solid #6b5b93;border-radius:4px}
+  .cond{font-size:12.5px;line-height:1.85}
+  .legend{font-size:11.5px;color:#5a6b7d;line-height:1.6}
+  label.sw{font-size:12.5px}
+  .chain{font-size:11.5px;background:#f7f5fb;border:1px dashed #b9aecf;border-radius:6px;padding:7px 9px;line-height:1.7;color:#3d3357}
+</style>
+<link rel="stylesheet" href="/css/ecum-lab.css">
+</head>
+<body class="model-communication">
+<header>
+  <h1>ComM 与 CanSM 状态机联动演示</h1>
+  <p>依据 AUTOSAR_SWS_COMManager.pdf §7.2（Figure 4）与 AUTOSAR_SWS_CANStateManager.pdf §7.2（Figure 7-1/7-3/7-7/7-8）的教学模型。上排 ComM 通道状态机（请求侧），下排 CanSM 总线状态机（执行侧）；点击事件观察两级如何联动，点击状态或边查看函数作用。</p>
+</header>
+<div class="model-warning"><b>教学模型边界：</b>联动教学模型，硬件确认与定时器均已简化，不是逐周期工程仿真。演示中的 SILENT 按钮用于教学，不表示真实工程允许 SWC 直接请求任意模式；接口约束以规范与配置为准。 <a href="/posts/comm-cansm-handbook/" target="_blank" rel="noopener">阅读完整手册</a> · <a href="/lab/?model=comm-cansm" target="_blank" rel="noopener">返回实验室</a></div>
+<div id="wrap">
+  <div id="left">
+    <div class="card">
+      <h3>用户请求（SWC / Dcm）</h3>
+      <button class="ev" data-ev="reqFull">ComM_RequestComMode(FULL_COMMUNICATION)</button>
+      <button class="ev" data-ev="reqSilent">ComM_RequestComMode(SILENT_COMMUNICATION)</button>
+      <button class="ev" data-ev="reqNo">ComM_RequestComMode(NO_COMMUNICATION)</button>
+    </div>
+    <div class="card">
+      <h3>门禁 / 唤醒</h3>
+      <button class="ev" data-ev="allow">ComM_CommunicationAllowed(TRUE)</button>
+      <button class="ev" data-ev="deny">ComM_CommunicationAllowed(FALSE)</button>
+      <button class="ev" data-ev="wakeup">ComM_EcuM_WakeUpIndication（总线唤醒）</button>
+    </div>
+    <div class="card">
+      <h3>总线事件（CanSM 侧）</h3>
+      <button class="ev" data-ev="busoff">CanSM_ControllerBusOff（总线关闭）</button>
+      <button class="ev" data-ev="borDone">BOR 恢复定时器到期（快进）</button>
+      <button class="ev" data-ev="txtimeout">CanSM_TxTimeoutException（发送超时）</button>
+    </div>
+    <div class="card">
+      <h3>周期调度</h3>
+      <button class="ev" data-ev="main"><b>ComM_MainFunction + CanSM_MainFunction</b></button>
+      <label class="sw"><input type="checkbox" id="auto"> 自动周期调用</label>
+      <button class="ev" data-ev="reset">复位演示</button>
+    </div>
+    <div class="card legend">
+      <b>读图提示</b><br>
+      · 青色=当前状态；亮青色虚线=刚发生的跳转。<br>
+      · 上排 ComM 决定"要什么模式"，下排 CanSM 决定"硬件怎么切"。<br>
+      · CanSM 灰色小框是过渡子态，需多拍 MainFunction 才走完。<br>
+      · 本工程 NM 变体为 LIGHT：释放网络后靠 NmLightTimer(50) 倒计时才真正关通信。
+    </div>
+  </div>
+  <div id="mid">
+    <div class="card">
+      <div class="panel-title">① ComM 通道状态机（请求侧，5 个内部状态 / 3 种对外模式）</div>
+      <svg viewBox="0 0 940 210">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#9aa7b8"/></marker>
+          <marker id="arrFire" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d9480f"/></marker>
+        </defs>
+        <rect x="14" y="26" width="352" height="82" rx="10" fill="none" stroke="#c3b9d8" stroke-dasharray="5 4"/>
+        <text x="24" y="42" font-size="10.5" fill="#6b5b93">NO_COMMUNICATION</text>
+        <rect x="384" y="26" width="356" height="82" rx="10" fill="none" stroke="#c3b9d8" stroke-dasharray="5 4"/>
+        <text x="394" y="42" font-size="10.5" fill="#6b5b93">FULL_COMMUNICATION</text>
+        <g class="state" id="cNOPEND"><rect x="26" y="52" width="158" height="46" rx="9"/><text x="105" y="70" text-anchor="middle">NO_COM_NO_PENDING</text><text x="105" y="87" text-anchor="middle" font-size="9.5">无通信 · 无请求</text></g>
+        <g class="state" id="cREQPEND"><rect x="198" y="52" width="158" height="46" rx="9"/><text x="277" y="70" text-anchor="middle">NO_COM_REQ_PENDING</text><text x="277" y="87" text-anchor="middle" font-size="9.5">请求挂起 · 等放行</text></g>
+        <g class="state" id="cNETREQ"><rect x="396" y="52" width="158" height="46" rx="9"/><text x="475" y="70" text-anchor="middle">FULL_NETWORK_REQ</text><text x="475" y="87" text-anchor="middle" font-size="9.5">全通信 · 主动请求网络</text></g>
+        <g class="state" id="cRDYSLP"><rect x="572" y="52" width="158" height="46" rx="9"/><text x="651" y="70" text-anchor="middle">FULL_READY_SLEEP</text><text x="651" y="87" text-anchor="middle" font-size="9.5">全通信 · 已释放网络</text></g>
+        <g class="state" id="cSILENT"><rect x="770" y="52" width="150" height="46" rx="9"/><text x="845" y="70" text-anchor="middle">SILENT_COM</text><text x="845" y="87" text-anchor="middle" font-size="9.5">只收不发</text></g>
+        <path class="edge" id="ce_pend_req" d="M184,66 L198,66"/><text class="elabel" x="191" y="52" text-anchor="middle">有请求</text>
+        <path class="edge" id="ce_req_pend" d="M198,88 L184,88"/><text class="elabel" x="191" y="112" text-anchor="middle">请求撤销</text>
+        <path class="edge" id="ce_req_net" d="M356,66 L396,66"/><text class="elabel" x="376" y="52" text-anchor="middle">Allowed</text>
+        <path class="edge" id="ce_net_rdy" d="M554,66 L572,66"/><text class="elabel" x="563" y="52" text-anchor="middle">释放</text>
+        <path class="edge" id="ce_rdy_net" d="M572,88 L554,88"/><text class="elabel" x="563" y="112" text-anchor="middle">再请求</text>
+        <path class="edge" id="ce_rdy_sil" d="M730,75 L770,75"/><text class="elabel" x="750" y="62" text-anchor="middle">NmLight到期</text>
+        <path class="edge" id="ce_sil_pend" d="M845,98 C845,150 200,160 105,98"/><text class="elabel" x="470" y="152" text-anchor="middle">SILENT→NO_COM（ComM_TF_SiCom_NoCom）</text>
+        <path class="edge" id="ce_sil_net" d="M845,52 C845,20 500,16 475,52"/><text class="elabel" x="660" y="18" text-anchor="middle">重新请求 FULL</text>
+        <path class="edge" id="ce_net_sil" d="M500,98 C540,132 800,132 838,98"/><text class="elabel" x="660" y="128" text-anchor="middle">请求 SILENT（ComM_TF_Full_SiCom）</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="panel-title">② CanSM 总线状态机（执行侧，稳定态 + 过渡子态）</div>
+      <svg viewBox="0 0 940 250">
+        <g class="state" id="sNOCOM"><rect x="20" y="96" width="140" height="48" rx="9"/><text x="90" y="116" text-anchor="middle">S_NOCOM</text><text x="90" y="132" text-anchor="middle" font-size="9.5">总线不通信</text></g>
+        <g class="state" id="sPREFULL"><rect x="212" y="96" width="164" height="48" rx="9"/><text x="294" y="116" text-anchor="middle">S_PRE_FULLCOM</text><text x="294" y="132" text-anchor="middle" font-size="9.5">启动中（子态见下）</text></g>
+        <g class="state" id="sFULL"><rect x="428" y="96" width="150" height="48" rx="9"/><text x="503" y="116" text-anchor="middle">S_FULLCOM</text><text x="503" y="132" text-anchor="middle" font-size="9.5">全通信稳定态</text></g>
+        <g class="state" id="sSILENT"><rect x="630" y="96" width="150" height="48" rx="9"/><text x="705" y="116" text-anchor="middle">S_SILENTCOM</text><text x="705" y="132" text-anchor="middle" font-size="9.5">静默稳定态</text></g>
+        <g class="state" id="sPRENO"><rect x="822" y="96" width="104" height="48" rx="9"/><text x="874" y="116" text-anchor="middle">S_PRE_NOCOM</text><text x="874" y="132" text-anchor="middle" font-size="9.5">关闭中</text></g>
+        <g class="state" id="sBOR"><rect x="428" y="12" width="150" height="44" rx="9"/><text x="503" y="30" text-anchor="middle">BUS_OFF 恢复</text><text x="503" y="46" text-anchor="middle" font-size="9.5">BOR L1 / L2</text></g>
+        <path class="edge" id="se_no_pre" d="M160,112 L212,112"/><text class="elabel" x="186" y="100" text-anchor="middle">FULL请求</text>
+        <path class="edge" id="se_pre_full" d="M376,112 L428,112"/><text class="elabel" x="402" y="100" text-anchor="middle">启动完成</text>
+        <path class="edge" id="se_full_sil" d="M578,112 L630,112"/><text class="elabel" x="604" y="100" text-anchor="middle">SILENT请求</text>
+        <path class="edge" id="se_sil_full" d="M630,132 L578,132"/><text class="elabel" x="604" y="152" text-anchor="middle">FULL请求</text>
+        <path class="edge" id="se_sil_pre" d="M780,112 L822,112"/><text class="elabel" x="801" y="100" text-anchor="middle">NO请求</text>
+        <path class="edge" id="se_full_pre" d="M503,144 C503,190 874,190 874,144"/><text class="elabel" x="690" y="186" text-anchor="middle">NO_COM 请求 → 关闭序列</text>
+        <path class="edge" id="se_pre_no" d="M874,96 C874,60 200,56 90,96"/><text class="elabel" x="480" y="66" text-anchor="middle">关闭完成 → S_NOCOM（上报 ComM / BswM）</text>
+        <path class="edge" id="se_full_bor" d="M478,96 L478,56"/><text class="elabel" x="484" y="78">BusOff</text>
+        <path class="edge" id="se_bor_full" d="M528,56 L528,96"/><text class="elabel" x="534" y="78">恢复成功</text>
+        <text x="20" y="216" font-size="11" fill="#3d3357" font-weight="bold">当前子状态机进度：</text>
+        <g class="sub" id="u0"><rect x="150" y="202" width="118" height="34" rx="7"/><text x="209" y="223" text-anchor="middle" id="ut0">—</text></g>
+        <g class="sub" id="u1"><rect x="282" y="202" width="118" height="34" rx="7"/><text x="341" y="223" text-anchor="middle" id="ut1">—</text></g>
+        <g class="sub" id="u2"><rect x="414" y="202" width="118" height="34" rx="7"/><text x="473" y="223" text-anchor="middle" id="ut2">—</text></g>
+        <g class="sub" id="u3"><rect x="546" y="202" width="118" height="34" rx="7"/><text x="605" y="223" text-anchor="middle" id="ut3">—</text></g>
+        <g class="sub" id="u4"><rect x="678" y="202" width="118" height="34" rx="7"/><text x="737" y="223" text-anchor="middle" id="ut4">—</text></g>
+        <g class="sub" id="u5"><rect x="810" y="202" width="112" height="34" rx="7"/><text x="866" y="223" text-anchor="middle" id="ut5">—</text></g>
+      </svg>
+    </div>
+    <div class="card">
+      <h3>联动链路（本拍实际发生）</h3>
+      <div class="chain" id="chain">点击左侧事件开始演示。</div>
+    </div>
+  </div>
+  <div id="right">
+    <div class="card">
+      <h3>当前状态与定时器</h3>
+      <div class="cond" id="cond"></div>
+      <div class="cond">NmLightTimer（LIGHT 变体保持）</div><div class="timerbar" id="tbLight"><i></i></div>
+      <div class="cond">MinFullComModeTimer（最短保持）</div><div class="timerbar" id="tbMin"><i></i></div>
+      <div class="cond">CanSM BOR 恢复定时器</div><div class="timerbar warn" id="tbBor"><i></i></div>
+    </div>
+    <div class="card">
+      <h3>函数作用说明</h3>
+      <div id="funcs">点击事件、状态或跳转边，这里显示涉及函数及其作用。</div>
+    </div>
+    <div class="card">
+      <h3>事件日志</h3>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+<script>
+var NOTEBOOK_REFS={"bswm-cycle": "/posts/bswm-handbook/#processing", "bswm-immediate": "/posts/bswm-handbook/#configuration", "bswm-action": "/posts/bswm-handbook/#engine", "bswm-main": "/posts/bswm-handbook/#engine-main", "bswm-cansm": "/posts/bswm-handbook/#integration", "bswm-init": "/posts/bswm-handbook/#engine-init", "ecu-wakeup": "/posts/ecum-handbook/#ecu-wakeup", "ecu-run": "/posts/ecum-handbook/#ecu-run", "ecu-shutdown": "/posts/ecum-handbook/#ecu-shutdown", "nm-states": "/posts/nm-handbook/#states", "nm-repeat": "/posts/nm-handbook/#network-mode", "nm-normal": "/posts/nm-handbook/#network-mode", "nm-ready": "/posts/nm-handbook/#network-mode", "nm-prepare": "/posts/nm-handbook/#prepare-bus-sleep", "nm-timeout": "/posts/nm-handbook/#pdu-timers", "nm-cbv": "/posts/nm-handbook/#pdu-format", "nm-netreq": "/posts/nm-handbook/#states", "nm-rx": "/posts/nm-handbook/#tx-rx", "nm-rx-api": "/posts/nm-handbook/#tx-rx", "nm-timeout-ex": "/posts/nm-handbook/#pdu-timers"};
+function notebookRef(a){return NOTEBOOK_REFS[a]||"/posts/comm-cansm-handbook/#reference";}
+</script>
+<script>
+"use strict";
+var FUNC={
+"ComM_RequestComMode":"用户（SWC/Dcm）请求某通信模式（NO/SILENT/FULL）。ComM 记录到该用户的请求表，不立即切硬件；由主函数汇总仲裁。",
+"ComM_MainFunction":"ComM 周期入口：汇总最高请求→按迁移表推进通道状态→RTE 通知用户→处理 MinFullComMode/NmLight 定时器→PNC 仲裁。",
+"ComM_CalculateHighestComMode":"汇总所有用户、Dcm、PNC 的请求，取最高通信模式作为本通道目标（ComM.c:5283）。",
+"ComM_ChannelStateTransition":"表驱动推进：查 ComM_TransitionTable[请求][当前] 得目标态，调 ComM_TransitionFctTable 对应函数；do-while 可一次连跳多级（ComM.c:5398）。",
+"ComM_TransitionTable":"5×5 常量表，行=最高请求模式、列=当前状态，交叉格=目标状态（ComM.c:334）。",
+"ComM_TransitionFctTable":"5×5 函数指针表，与迁移表同索引，给出迁移时执行的动作函数（ComM.c:363）。",
+"ComM_TF_NoCom_NetReq":"进入 FULL_NETWORK_REQUESTED：调 ComM_RequestBusSMMode(FULL) 让 CanSM 开通信；LIGHT 变体启动 MinFullComModeTimer；FULL 变体调 Nm_NetworkRequest（ComM.c:2959）。",
+"ComM_TF_NoCom_FullReadySleep":"进入 FULL_READY_SLEEP：仍请求 BusSM FULL（保持收发），NM FULL 时通知被动启动（ComM.c:3017）。",
+"ComM_TF_NetReq_ReadyS":"NETWORK_REQUESTED→READY_SLEEP：LIGHT 变体启动 NmLightTimer=NmLightDuration(50)；FULL 变体调 Nm_NetworkRelease（ComM.c:3176）。",
+"ComM_TF_ReadyS_NetReq":"READY_SLEEP→NETWORK_REQUESTED：又有人要通信，重新请求网络（ComM.c:3082）。",
+"ComM_TF_Full_SiCom":"FULL→SILENT：调 ComM_RequestBusSMMode(SILENT)，让 CanSM 切静默（只收不发）（ComM.c:3047）。",
+"ComM_TF_SiCom_NoCom":"SILENT→NO_COM：先置通道模式为 NO_COM 再请求 BusSM NO_COM，确保仍能接受总线唤醒（ComM.c:3118）。",
+"ComM_ChannelHandleTimers":"周期递减 MinFullComModeTimer 与 NmLightTimer；NmLight 归零后把目标模式置 NO_COM_NO_PENDING_REQUEST（ComM.c:5468/5514/5518）。",
+"ComM_CommunicationAllowed":"BswM/EcuM 告知是否允许通信。FALSE 时通道停在 NO_COM_REQUEST_PENDING，即使有 FULL 请求也不开通信（ComM.c:5431）。",
+"ComM_EcuM_WakeUpIndication":"EcuM 把已验证的通道唤醒通知 ComM，触发该通道 FULL 请求（ComM SWS §8.4.3）。",
+"ComM_RequestBusSMMode":"ComM 向下游总线状态管理器发请求，CAN 上即 CanSM_RequestComMode（ComM.c:2964/3025/3066/3131）。",
+"ComM_BusSM_ModeIndication":"CanSM 上报总线实际达成的模式；ComM 据此更新 BusSM 状态并经 RTE 通知用户（ComM.c:6385）。",
+"CanSM_RequestComMode":"CanSM 请求入口：DET 校验后调 CanSM_HandleComModeRequest 记录请求并驱动状态机；关闭中拒绝 SILENT 请求（CanSM.c:2559/2599/2609）。",
+"CanSM_MainFunction":"CanSM 周期入口：对每个网络调 CanSM_NetworkStatemachine，按子状态执行 CanIf/CanTrcv 操作并等确认（CanSM.c:2498）。",
+"CanSM_NetworkStatemachine":"CanSM 核心子状态机：按当前子态调硬件 API，收到确认后进入下一子态；到达稳定态时上报 ComM 与 BswM（CanSM.c:466）。",
+"CanIf_SetControllerMode":"CanIf 接口：设置 CAN 控制器模式 STARTED/STOPPED/SLEEP，CanSM 用它启停控制器。",
+"CanIf_SetTrcvMode":"CanIf 接口：设置收发器模式 NORMAL/STANDBY/SLEEP，CanSM 用它切换收发器功耗态。",
+"CanSM_ControllerBusOff":"CanIf 检测到总线关闭时调用；CanSM 进入 BOR 恢复流程，按 L1/L2 两级定时重启控制器（CanSM.c:2780）。",
+"CanSM_TxTimeoutException":"发送超时异常通知，CanSM 进入 TX_TIMEOUT_EXCEPTION 子状态机处理（CanSM SWS Fig 7-9）。",
+"BswM_CanSM_CurrentState":"CanSM 向 BswM 上报总线状态；BswM 的 CC 规则据此开关 Com IPduGroup（CanSM.c:938）。本工程为立即源。",
+"CanSM_StartWakeupSources":"EcuM 睡眠前调用，使能 CAN 侧唤醒源（CanSM SWS §7.2.4）。",
+"CanSM_StopWakeupSources":"EcuM 唤醒后调用，关闭 CAN 侧唤醒源（CanSM SWS §7.2.5）。",
+"EcuM_SetWakeupEvent":"CanSM 检测到总线唤醒时上报 EcuM，置唤醒事件位表（CanSM.c:4190）。",
+"Nm_NetworkRequest":"NM 变体 FULL 时请求网络（发 NM 报文保持总线清醒）。本工程 LIGHT 变体不调用。",
+"Nm_NetworkRelease":"NM 变体 FULL 时释放网络。本工程 LIGHT 变体改用 NmLightTimer 计时。"
+};
+var C={NOPEND:"NO_COM_NO_PENDING",REQPEND:"NO_COM_REQ_PENDING",NETREQ:"FULL_NETWORK_REQ",RDYSLP:"FULL_READY_SLEEP",SILENT:"SILENT_COM"};
+var B={NOCOM:"S_NOCOM",PREFULL:"S_PRE_FULLCOM",FULL:"S_FULLCOM",SILENT:"S_SILENTCOM",PRENO:"S_PRE_NOCOM",BOR:"BUS_OFF 恢复"};
+var SUB={
+ PREFULL:["TRCV_NORMAL","CC_STOPPED","CC_STARTED"],
+ PRENO:["PN_CLEAR_WUF","CC_STOPPED","CC_SLEEP","TRCV_STANDBY","CHK_WUF"],
+ BOR:["BUS_OFF_CHECK","TX_OFFLINE","RESTART_CC"]
+};
+var cs="NOPEND", bs="NOCOM", subIdx=-1;
+var req="NO", allowed=true, lightT=0, lightMax=5, minT=0, minMax=3, borT=0, borMax=3, borL1=0;
+var logEl=document.getElementById("log"),funcsEl=document.getElementById("funcs");
+function log(m){var d=document.createElement("div");d.innerHTML='<span class="t">['+new Date().toLocaleTimeString()+']</span> '+m;logEl.prepend(d);while(logEl.children.length>80)logEl.lastChild.remove();}
+function showFuncs(names,title){var h="<b>"+title+"</b>";names.forEach(function(n){h+='<div class="fn"><b>'+n+'</b><br>'+(FUNC[n]||"")+'</div>';});funcsEl.innerHTML=h;}
+function fire(id){var e=document.getElementById(id);if(!e)return;e.classList.add("fire");setTimeout(function(){e.classList.remove("fire");},1400);}
+function chain(t){document.getElementById("chain").innerHTML=t;}
+function cgo(to,edge,funcs,why){fire(edge);log("ComM：<b>"+C[cs]+" → "+C[to]+"</b>（"+why+"）");cs=to;
+  if(to==="NETREQ"){minT=minMax;lightT=0;}
+  if(to==="RDYSLP"){lightT=lightMax;}
+  if(to==="NOPEND"||to==="REQPEND"){lightT=0;minT=0;}
+  showFuncs(funcs,"ComM "+C[to]+" 涉及函数");paint();}
+function bgo(to,edge,why){fire(edge);log("CanSM：<b>"+B[bs]+" → "+B[to]+"</b>（"+why+"）");bs=to;
+  subIdx=(to==="PREFULL"||to==="PRENO"||to==="BOR")?0:-1;
+  if(to==="BOR"){borT=borMax;}
+  paint();}
+function paint(){
+  Object.keys(C).forEach(function(k){document.getElementById("c"+k).classList.toggle("active",k===cs);});
+  Object.keys(B).forEach(function(k){document.getElementById("s"+k).classList.toggle("active",k===bs);});
+  var arr=SUB[bs]||[];
+  for(var i=0;i<6;i++){
+    var g=document.getElementById("u"+i),t=document.getElementById("ut"+i);
+    if(i<arr.length){t.textContent=arr[i];g.style.display="";g.classList.toggle("active",i===subIdx);}
+    else{t.textContent="—";g.style.display="none";}
+  }
+  document.getElementById("cond").innerHTML=
+    "ComM 通道态：<b>"+C[cs]+"</b><br>CanSM 总线态：<b>"+B[bs]+"</b>"+(subIdx>=0?" / "+arr[subIdx]:"")+
+    "<br>最高请求："+req+"　CommunicationAllowed："+(allowed?"TRUE":"FALSE")+
+    "<br>BOR 级别："+(borL1>=2?"L2（慢恢复）":"L1（快恢复）");
+  document.getElementById("tbLight").firstElementChild.style.width=(lightT>0?100*lightT/lightMax:0)+"%";
+  document.getElementById("tbMin").firstElementChild.style.width=(minT>0?100*minT/minMax:0)+"%";
+  document.getElementById("tbBor").firstElementChild.style.width=(borT>0?100*borT/borMax:0)+"%";
+}
+function step(){
+  if(minT>0)minT--;
+  if(lightT>0){lightT--;if(lightT===0){log("NmLightTimer 到期 → 目标模式置 NO_COM_NO_PENDING（ComM.c:5518）");showFuncs(["ComM_ChannelHandleTimers"],"NmLightTimer 到期");}}
+  var target=(req==="FULL")?"NETREQ":(req==="SILENT"?"SILENT":"NOPEND");
+  if(req==="NO"&&lightT>0){target="RDYSLP";}
+  if(req==="NO"&&cs==="NETREQ"){cgo("RDYSLP","ce_net_rdy",["ComM_TF_NetReq_ReadyS","ComM_ChannelHandleTimers"],"释放网络，启动 NmLightTimer");}
+  else if(cs==="NOPEND"&&req!=="NO"){cgo("REQPEND","ce_pend_req",["ComM_RequestComMode","ComM_CalculateHighestComMode"],"出现通信请求，进入挂起态");}
+  else if(cs==="REQPEND"&&req==="NO"){cgo("NOPEND","ce_req_pend",["ComM_TransitionTable"],"请求撤销");}
+  else if(cs==="REQPEND"&&req!=="NO"){
+    if(!allowed){log("CommunicationAllowed=FALSE → 停在 NO_COM_REQUEST_PENDING（ComM.c:5431）");showFuncs(["ComM_CommunicationAllowed","ComM_ChannelStateTransition"],"门禁未放行");}
+    else if(req==="FULL"){cgo("NETREQ","ce_req_net",["ComM_TF_NoCom_NetReq","ComM_RequestBusSMMode","CanSM_RequestComMode"],"放行，进入全通信并请求 CanSM");bgo("PREFULL","se_no_pre","收到 FULL 请求");chain("ComM_RequestComMode(FULL) → ComM_TF_NoCom_NetReq → <b>CanSM_RequestComMode(FULL)</b> → CanSM PRE_FULLCOM 子状态机");}
+    else{cgo("SILENT","ce_req_net",["ComM_TF_NoCom_NetReq","ComM_RequestBusSMMode"],"请求静默");bgo("PREFULL","se_no_pre","先启动控制器");}
+  }
+  else if(cs==="RDYSLP"&&req==="FULL"){cgo("NETREQ","ce_rdy_net",["ComM_TF_ReadyS_NetReq","ComM_RequestBusSMMode"],"重新请求网络");}
+  else if(cs==="RDYSLP"&&lightT===0){cgo("SILENT","ce_rdy_sil",["ComM_TF_Full_SiCom","ComM_RequestBusSMMode","CanSM_RequestComMode"],"NmLight 到期，转静默");if(bs==="FULL")bgo("SILENT","se_full_sil","收到 SILENT 请求");chain("NmLightTimer=0 → ComM_TF_Full_SiCom → <b>CanSM_RequestComMode(SILENT)</b> → S_SILENTCOM");}
+  else if(cs==="SILENT"&&req==="NO"){cgo("NOPEND","ce_sil_pend",["ComM_TF_SiCom_NoCom","ComM_RequestBusSMMode","CanSM_RequestComMode"],"静默转不通信");if(bs==="SILENT"||bs==="FULL")bgo("PRENO","se_sil_pre","收到 NO_COM 请求");chain("ComM_TF_SiCom_NoCom → <b>CanSM_RequestComMode(NO)</b> → CanSM PRE_NOCOM 关闭序列");}
+  else if(cs==="SILENT"&&req==="FULL"){cgo("NETREQ","ce_sil_net",["ComM_TF_NoCom_NetReq","ComM_RequestBusSMMode"],"静默转全通信");if(bs==="SILENT")bgo("FULL","se_sil_full","收到 FULL 请求");}
+  else if(cs==="NETREQ"&&req==="SILENT"){cgo("SILENT","ce_net_sil",["ComM_TF_Full_SiCom","ComM_RequestBusSMMode"],"请求静默");if(bs==="FULL")bgo("SILENT","se_full_sil","收到 SILENT 请求");}
+  if(bs==="PREFULL"||bs==="PRENO"||bs==="BOR"){
+    var a=SUB[bs];
+    if(subIdx<a.length-1){subIdx++;log("CanSM 子状态推进：<b>"+a[subIdx]+"</b>（调 CanIf 硬件 API 并等确认）");
+      showFuncs(bs==="BOR"?["CanSM_NetworkStatemachine","CanIf_SetControllerMode"]:["CanSM_NetworkStatemachine","CanIf_SetControllerMode","CanIf_SetTrcvMode"],"CanSM 子态 "+a[subIdx]);}
+    else{
+      if(bs==="PREFULL"){bgo("FULL","se_pre_full","启动完成");log("上报：ComM_BusSM_ModeIndication(FULL) + BswM_CanSM_CurrentState(FULL)");showFuncs(["ComM_BusSM_ModeIndication","BswM_CanSM_CurrentState"],"到达稳定态并上报");chain("CanSM 到达 S_FULLCOM → <b>ComM_BusSM_ModeIndication</b> → RTE 通知 SWC；<b>BswM_CanSM_CurrentState</b> → 打开 Com IPduGroup");}
+      else if(bs==="PRENO"){bgo("NOCOM","se_pre_no","关闭完成");log("上报：ComM_BusSM_ModeIndication(NO) + BswM_CanSM_CurrentState(NO_COMMUNICATION)");showFuncs(["ComM_BusSM_ModeIndication","BswM_CanSM_CurrentState"],"到达稳定态并上报");chain("CanSM 到达 S_NOCOM → 上报 ComM/BswM → BswM ESH 规则可继续走向 ECU 睡眠");}
+      else{borL1++;if(borL1>=2){log("L1 快恢复次数用尽 → 转 L2 慢恢复（CanSMBorTimeL2）");}bgo("FULL","se_bor_full","控制器重启成功");borT=0;showFuncs(["CanSM_NetworkStatemachine","CanIf_SetControllerMode","BswM_CanSM_CurrentState"],"BusOff 恢复完成");}
+    }
+  }
+  if(borT>0&&bs==="BOR")borT--;
+  paint();
+}
+var EV={
+ reqFull:function(){req="FULL";log("ComM_RequestComMode(FULL_COMMUNICATION)");showFuncs(["ComM_RequestComMode","ComM_CalculateHighestComMode"],"用户请求 FULL");step();},
+ reqSilent:function(){req="SILENT";log("ComM_RequestComMode(SILENT_COMMUNICATION)");showFuncs(["ComM_RequestComMode"],"用户请求 SILENT");step();},
+ reqNo:function(){req="NO";log("ComM_RequestComMode(NO_COMMUNICATION)");showFuncs(["ComM_RequestComMode","ComM_TF_NetReq_ReadyS"],"用户请求 NO_COM");step();},
+ allow:function(){allowed=true;log("ComM_CommunicationAllowed(TRUE)");showFuncs(["ComM_CommunicationAllowed"],"门禁放行");step();},
+ deny:function(){allowed=false;log("ComM_CommunicationAllowed(FALSE)：通道将停在 REQUEST_PENDING");showFuncs(["ComM_CommunicationAllowed","ComM_ChannelStateTransition"],"门禁禁止");paint();},
+ wakeup:function(){req="FULL";log("ComM_EcuM_WakeUpIndication：总线唤醒 → 请求 FULL");showFuncs(["ComM_EcuM_WakeUpIndication","EcuM_SetWakeupEvent","ComM_RequestComMode"],"总线唤醒");step();},
+ busoff:function(){if(bs==="FULL"||bs==="SILENT"){bgo("BOR","se_full_bor","检测到 BusOff");borL1=0;showFuncs(["CanSM_ControllerBusOff","CanSM_NetworkStatemachine","BswM_CanSM_CurrentState"],"BusOff 进入 BOR");chain("CanIf 检测 BusOff → <b>CanSM_ControllerBusOff</b> → BOR L1 快恢复（超过次数转 L2）");}else log("BusOff：当前不在通信态，忽略");},
+ borDone:function(){if(bs==="BOR"){borT=0;subIdx=SUB.BOR.length-1;log("BOR 定时器到期（快进）");step();}else log("BOR 到期：当前不在恢复态");},
+ txtimeout:function(){log("CanSM_TxTimeoutException：进入发送超时异常处理");showFuncs(["CanSM_TxTimeoutException","CanSM_NetworkStatemachine"],"发送超时异常");},
+ main:step,
+ reset:function(){cs="NOPEND";bs="NOCOM";subIdx=-1;req="NO";allowed=true;lightT=minT=borT=0;borL1=0;log("复位演示");chain("已复位。点击 ComM_RequestComMode(FULL) 开始。");paint();}
+};
+document.querySelectorAll("button.ev").forEach(function(b){b.addEventListener("click",function(){EV[b.dataset.ev]();});});
+document.getElementById("auto").addEventListener("change",function(e){if(e.target.checked){window._tm=setInterval(step,1100);}else{clearInterval(window._tm);}});
+var CE={
+ ce_pend_req:{t:"NO_PENDING → REQUEST_PENDING（出现请求）",f:["ComM_RequestComMode","ComM_CalculateHighestComMode","ComM_TransitionTable"]},
+ ce_req_pend:{t:"REQUEST_PENDING → NO_PENDING（请求撤销）",f:["ComM_TransitionTable","ComM_TF_No_Action"]},
+ ce_req_net:{t:"REQUEST_PENDING → FULL_NETWORK_REQUESTED（放行）",f:["ComM_TF_NoCom_NetReq","ComM_RequestBusSMMode","CanSM_RequestComMode","ComM_CommunicationAllowed"]},
+ ce_net_rdy:{t:"NETWORK_REQUESTED → READY_SLEEP（释放网络）",f:["ComM_TF_NetReq_ReadyS","ComM_ChannelHandleTimers","Nm_NetworkRelease"]},
+ ce_rdy_net:{t:"READY_SLEEP → NETWORK_REQUESTED（再请求）",f:["ComM_TF_ReadyS_NetReq","ComM_RequestBusSMMode"]},
+ ce_rdy_sil:{t:"READY_SLEEP → SILENT（NmLight 到期）",f:["ComM_TF_Full_SiCom","ComM_RequestBusSMMode","CanSM_RequestComMode"]},
+ ce_sil_pend:{t:"SILENT → NO_PENDING（关通信）",f:["ComM_TF_SiCom_NoCom","ComM_RequestBusSMMode","CanSM_RequestComMode"]},
+ ce_sil_net:{t:"SILENT → NETWORK_REQUESTED（重新请求）",f:["ComM_TF_NoCom_NetReq","ComM_RequestBusSMMode"]},
+ ce_net_sil:{t:"NETWORK_REQUESTED → SILENT（请求静默）",f:["ComM_TF_Full_SiCom","ComM_RequestBusSMMode"]}
+};
+Object.keys(CE).forEach(function(id){document.getElementById(id).addEventListener("click",function(){showFuncs(CE[id].f,CE[id].t);});});
+var SE={
+ se_no_pre:{t:"S_NOCOM → PRE_FULLCOM（FULL 请求）",f:["CanSM_RequestComMode","CanSM_NetworkStatemachine","CanIf_SetTrcvMode"]},
+ se_pre_full:{t:"PRE_FULLCOM → S_FULLCOM（启动完成）",f:["CanIf_SetControllerMode","ComM_BusSM_ModeIndication","BswM_CanSM_CurrentState"]},
+ se_full_sil:{t:"S_FULLCOM → S_SILENTCOM（SILENT 请求）",f:["CanSM_RequestComMode","CanIf_SetControllerMode","BswM_CanSM_CurrentState"]},
+ se_sil_full:{t:"S_SILENTCOM → S_FULLCOM（FULL 请求）",f:["CanSM_RequestComMode","CanIf_SetControllerMode"]},
+ se_sil_pre:{t:"S_SILENTCOM → PRE_NOCOM（NO 请求）",f:["CanSM_RequestComMode","CanSM_NetworkStatemachine"]},
+ se_full_pre:{t:"S_FULLCOM → PRE_NOCOM（NO 请求）",f:["CanSM_RequestComMode","CanSM_NetworkStatemachine","CanIf_SetTrcvMode"]},
+ se_pre_no:{t:"PRE_NOCOM → S_NOCOM（关闭完成）",f:["CanIf_SetControllerMode","CanIf_SetTrcvMode","ComM_BusSM_ModeIndication","BswM_CanSM_CurrentState"]},
+ se_full_bor:{t:"S_FULLCOM → BUS_OFF 恢复",f:["CanSM_ControllerBusOff","CanSM_NetworkStatemachine"]},
+ se_bor_full:{t:"BOR → S_FULLCOM（恢复成功）",f:["CanIf_SetControllerMode","BswM_CanSM_CurrentState"]}
+};
+Object.keys(SE).forEach(function(id){document.getElementById(id).addEventListener("click",function(){showFuncs(SE[id].f,SE[id].t);});});
+var CS={NOPEND:["ComM_TransitionTable","ComM_ChannelHandleTimers"],REQPEND:["ComM_CommunicationAllowed","ComM_ChannelStateTransition"],NETREQ:["ComM_TF_NoCom_NetReq","ComM_RequestBusSMMode","Nm_NetworkRequest"],RDYSLP:["ComM_TF_NetReq_ReadyS","ComM_ChannelHandleTimers"],SILENT:["ComM_TF_Full_SiCom","ComM_TF_SiCom_NoCom"]};
+Object.keys(CS).forEach(function(k){document.getElementById("c"+k).addEventListener("click",function(){showFuncs(CS[k],"ComM 状态 "+C[k]);});});
+var BS={NOCOM:["CanSM_StartWakeupSources","EcuM_SetWakeupEvent"],PREFULL:["CanSM_NetworkStatemachine","CanIf_SetTrcvMode","CanIf_SetControllerMode"],FULL:["CanSM_NetworkStatemachine","BswM_CanSM_CurrentState"],SILENT:["CanSM_RequestComMode","CanIf_SetControllerMode"],PRENO:["CanSM_NetworkStatemachine","CanIf_SetControllerMode","CanIf_SetTrcvMode"],BOR:["CanSM_ControllerBusOff","CanSM_NetworkStatemachine"]};
+Object.keys(BS).forEach(function(k){document.getElementById("s"+k).addEventListener("click",function(){showFuncs(BS[k],"CanSM 状态 "+B[k]);});});
+log("演示就绪：ComM=NO_PENDING，CanSM=S_NOCOM。点击 FULL 请求开始。");
+chain("初始态：不通信。点击 <b>ComM_RequestComMode(FULL)</b> 观察两级状态机联动开通信。");
+paint();
+</script>
+</body>
+</html>

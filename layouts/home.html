@@ -29,7 +29,11 @@
       <div class="visual-caption"><span class="status-dot"></span> 生命周期速览 <span class="caption-line"></span> 点击阶段，理解模块职责</div>
     </div>
   </section>
-  <section class="intro-strip" aria-label="博客概览"><span>{{ partial "notebook/icon.html" "book" }} <strong>{{ len $posts }}</strong> 篇学习笔记</span><span>{{ partial "notebook/icon.html" "layers" }} <strong>01</strong> 个专题 · ECU 状态管理</span><span>{{ partial "notebook/icon.html" "activity" }} 原理分析 + 代码追踪 + 动态演示</span><a href="{{ "index.xml" | relURL }}">保持更新 {{ partial "notebook/icon.html" "rss" }}</a></section>
+  <section class="intro-strip" aria-label="博客概览"><span>{{ partial "notebook/icon.html" "book" }} <strong>{{ len $posts }}</strong> 篇学习笔记</span><span>{{ partial "notebook/icon.html" "layers" }} <strong>{{ printf "%02d" (len hugo.Data.notebook.collections) }}</strong> 个专题 · 状态与通信管理</span><span>{{ partial "notebook/icon.html" "activity" }} 原理分析 + 代码追踪 + 动态演示</span><a href="{{ "index.xml" | relURL }}">保持更新 {{ partial "notebook/icon.html" "rss" }}</a></section>
+  <section class="collection-section" aria-labelledby="collections-heading">
+    <div class="section-heading"><div><span class="section-index">MODULE MAP / STATE & COMMUNICATION</span><h2 id="collections-heading">一条链路，连接五个模块</h2></div><a class="text-link" href="{{ "categories/" | relURL }}">专题分类 {{ partial "notebook/icon.html" "arrow" }}</a></div>
+    <div class="collection-grid">{{ range hugo.Data.notebook.collections }}{{ $collection := . }}{{ with site.GetPage (printf "/posts/%s" .handbook) }}<article class="collection-card"><span class="topic-icon">{{ partial "notebook/icon.html" $collection.icon }}</span><h3><a href="{{ .RelPermalink }}">{{ $collection.title }}</a></h3><p>{{ $collection.description }}</p><div class="collection-meta"><span>{{ len $collection.guides }} 篇导读 · {{ $collection.images }} 张配图</span><a href="{{ printf "lab/?model=%s" $collection.lab | relURL }}">动态演示 →</a></div></article>{{ end }}{{ end }}</div>
+  </section>
   <section class="featured-section" aria-labelledby="featured-heading">
     <div class="section-heading"><div><span class="section-index">01 / FEATURED</span><h2 id="featured-heading">从这里，读懂 ECU 的一生<span>精选专题</span></h2></div><a class="text-link" href="{{ "lab/" | relURL }}">进入交互实验室 {{ partial "notebook/icon.html" "arrow" }}</a></div>
     {{ with site.GetPage "/posts/ecum-handbook" }}
@@ -49,7 +53,7 @@
     </section>
     <aside class="home-aside" aria-label="作者与学习路径">
       <div class="author-card"><div class="author-top"><div class="avatar">YS<span class="status-dot"></span></div><span class="mono">THE AUTHOR</span></div><h2>YuSheng Song<span>车载软件工程师 / 持续学习者</span></h2><p>热爱拆解复杂系统，<br>也相信分享是最好的学习。</p><div class="author-tags"><span>AUTOSAR</span><span>C / Embedded</span><span>CAN</span></div><a href="{{ "about/" | relURL }}" class="author-link">更多关于我 {{ partial "notebook/icon.html" "arrow" }}</a><a class="github-link" href="{{ site.Params.github }}" target="_blank" rel="noopener noreferrer">{{ partial "notebook/icon.html" "github" }} 在 GitHub 找到我 {{ partial "notebook/icon.html" "external" }}</a></div>
-      <div class="learning-card"><span class="section-index">LEARNING ROADMAP</span><h2>EcuM 学习路线</h2><p>从分工出发，沿调用链深入。</p><ol>{{ range sort (where $posts "Params.guide" true) "Weight" }}<li><a href="{{ .RelPermalink }}"><span>{{ .Params.shortTitle }}</span><small>{{ .Params.pathHint }}</small></a></li>{{ end }}</ol><a class="text-link" href="{{ "posts/ecum-handbook/" | relURL }}">对照完整工程笔记 {{ partial "notebook/icon.html" "arrow" }}</a></div>
+      <div class="learning-card"><span class="section-index">LEARNING ROADMAP</span><h2>状态与通信学习路线</h2><p>从生命周期出发，逐层理解仲裁与总线。</p><ol>{{ range hugo.Data.notebook.collections }}{{ $collection := . }}{{ with site.GetPage (printf "/posts/%s" (index .guides 0)) }}<li><a href="{{ .RelPermalink }}"><span>{{ $collection.shortTitle }}</span><small>{{ $collection.hint }}</small></a></li>{{ end }}{{ end }}</ol><a class="text-link" href="{{ "categories/" | relURL }}">浏览全部专题手册 {{ partial "notebook/icon.html" "arrow" }}</a></div>
       <a class="rss-card" href="{{ "index.xml" | relURL }}">{{ partial "notebook/icon.html" "rss" }}<span>慢慢积累，持续更新<small>通过 RSS 订阅新的工程笔记</small></span>{{ partial "notebook/icon.html" "arrow" }}</a>
     </aside>
   </div>

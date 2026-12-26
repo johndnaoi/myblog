@@ -1,0 +1,111 @@
+{
+  "collections": [
+    {
+      "id": "ecum",
+      "title": "EcuM · ECU 生命周期",
+      "shortTitle": "EcuM",
+      "description": "从上电到低功耗，厘清启动、睡眠与唤醒验证的执行链。",
+      "hint": "执行序列与唤醒位表",
+      "icon": "chip",
+      "handbook": "ecum-handbook",
+      "guides": ["ecum-architecture", "ecum-startup", "ecum-sleep", "ecum-wakeup"],
+      "images": 19,
+      "lab": "ecum",
+      "labTitle": "EcuM 经典状态机",
+      "labDescription": "观察启动、请求释放、NvM 等待与唤醒验证。",
+      "warning": "经典状态集与加速定时器教学模型，不是 Flex 工程的逐周期仿真；实际 RUN / POST_RUN 与 NvM 等待由 BswM ESH 仲裁。",
+      "steps": [
+        {"title": "完成一次启动", "text": "依次点击 EcuM_Init、EcuM_StartupTwo，再调用 MainFunction，观察有效唤醒如何引导进入 RUN。"},
+        {"title": "释放请求，进入睡眠", "text": "释放 RUN 请求，推进自保持计数；进入 POST_RUN 后释放收尾请求，观察 NvM 等待与 SLEEP。"},
+        {"title": "对比确认与超时", "text": "睡眠后上报唤醒，分别尝试确认与等待超时，对比回到 RUN 和再次休眠的路径。"}
+      ]
+    },
+    {
+      "id": "bswm",
+      "title": "BswM · 模式仲裁",
+      "shortTitle": "BswM",
+      "description": "以规则、表达式与动作列表为线索，读懂数据驱动的模式管理。",
+      "hint": "规则仲裁与模式控制",
+      "icon": "layers",
+      "handbook": "bswm-handbook",
+      "guides": ["bswm-arbitration"],
+      "images": 6,
+      "sourceDirectory": "BswM状态管理学习文档",
+      "sourceMarkdown": "BswM状态机管理学习文档.md",
+      "sourceSimulator": "BswM动态状态图.html",
+      "bookTitle": "BswM 模式管理：规则仲裁、动作列表与 ESH 完整手册",
+      "tags": ["BswM", "模式仲裁", "AUTOSAR"],
+      "modules": ["bswm"],
+      "category": "BswM 模式管理",
+      "weight": 70,
+      "anchors": ["overview", "processing", "configuration", "engine", "tables", "rules", "integration", "checklist", "reference"],
+      "lab": "bswm",
+      "labTitle": "BswM 模式仲裁",
+      "labDescription": "对比立即 / 延迟请求，观察规则触发与动作列表。",
+      "warning": "示例 ESH 规则与加速定时器仅用于理解仲裁。原图将 SWC 请求简化为立即事件；实际 RTE 请求端口更新与 Generic 立即映射需按工程配置区分。",
+      "steps": [
+        {"title": "启动规则仲裁", "text": "点击 BswM_MainFunction，观察 INIT、WAKEUP 和 RUN 的推进，以及规则表与处理流水线。"},
+        {"title": "比较立即与延迟", "text": "切换 CanSM 通知与 ComM 通知，对比回调时的立即仲裁和主函数中的延迟处理。"},
+        {"title": "沿着退出条件排查", "text": "释放运行与收尾请求，设置通信状态，推进主函数，观察 NvM 等待与唤醒回退。"}
+      ]
+    },
+    {
+      "id": "nm",
+      "title": "NM · 网络管理",
+      "shortTitle": "NM",
+      "description": "理解 CanNm 的模式、状态与定时器，并与工程中的 LIGHT 变体对照。",
+      "hint": "CanNm 教学与 LIGHT 边界",
+      "icon": "activity",
+      "handbook": "nm-handbook",
+      "guides": ["nm-coordinated-sleep"],
+      "images": 17,
+      "sourceDirectory": "NM状态管理学习文档",
+      "sourceMarkdown": "NM状态机管理学习文档.md",
+      "sourceSimulator": "NM动态状态图.html",
+      "bookTitle": "NM 网络管理：CanNm 状态机与 LIGHT 变体对照手册",
+      "tags": ["NM", "CanNm", "网络管理", "LIGHT"],
+      "modules": ["nm"],
+      "category": "NM 网络管理",
+      "weight": 90,
+      "anchors": ["project-boundary", "stack", "states", "pdu-timers", "light", "enable-nm", "demonstration", "reference"],
+      "lab": "nm",
+      "labTitle": "CanNm 网络管理",
+      "labDescription": "观察 NM PDU、网络释放和协调睡眠的教学路径。",
+      "warning": "CanNm 规范的简化教学模型，不代表该工程实际运行了 NM。原文工程配置为 ComM LIGHT，无 Nm/CanNm 协议栈；PDU 字段位置与完整跳转条件需查具体配置和标准。",
+      "steps": [
+        {"title": "请求网络", "text": "点击 NetworkRequest，进入 Repeat Message；用阶段结束按钮观察仍有请求时的 Normal Operation。"},
+        {"title": "观察释放与超时", "text": "释放网络进入 Ready Sleep，快进 NM-Timeout 和 WaitBusSleep，观察两段等待。"},
+        {"title": "对比被动唤醒", "text": "尝试收到 NM PDU 或切换双节点视角，理解持续网络活动与睡眠之间的关系。"}
+      ]
+    },
+    {
+      "id": "communication",
+      "title": "ComM / CanSM · 通信链路",
+      "shortTitle": "ComM / CanSM",
+      "description": "一条请求链，两级状态机：从通信意愿到硬件启停与 BusOff 恢复。",
+      "hint": "请求仲裁与总线执行",
+      "icon": "code",
+      "handbook": "comm-cansm-handbook",
+      "guides": ["comm-request-chain", "cansm-busoff"],
+      "images": 26,
+      "sourceDirectory": "ComM与CanSM状态管理学习文档",
+      "sourceMarkdown": "ComM与CanSM状态机管理学习文档.md",
+      "sourceSimulator": "ComM与CanSM动态状态图.html",
+      "bookTitle": "ComM 与 CanSM：通信请求、硬件切换与 BusOff 联动手册",
+      "tags": ["ComM", "CanSM", "通信管理", "BusOff"],
+      "modules": ["comm", "cansm"],
+      "category": "ComM 与 CanSM",
+      "weight": 120,
+      "anchors": ["overview", "comm", "cansm", "integration", "configuration", "checklist", "reference"],
+      "lab": "comm-cansm",
+      "labTitle": "ComM 与 CanSM 联动",
+      "labDescription": "从请求挂起到硬件启动，继续观察 LIGHT 等待与 BOR。",
+      "warning": "联动教学模型，硬件确认与定时器均已简化，不是逐周期工程仿真。演示中的 SILENT 按钮用于教学，不表示真实工程允许 SWC 直接请求任意模式；接口约束以规范与配置为准。",
+      "steps": [
+        {"title": "先挂起，再放行", "text": "禁止通信后请求 FULL，调度主函数观察请求挂起；再允许通信，检查两级状态的先后变化。"},
+        {"title": "等待硬件子状态", "text": "推进主函数，观察 TRCV_NORMAL、CC_STOPPED、CC_STARTED，区分请求模式与实际总线模式。"},
+        {"title": "注入 BusOff", "text": "达到 FULL 后触发 BusOff，查看恢复定时器与 L1 / L2 提示，再释放请求观察 LIGHT 关闭路径。"}
+      ]
+    }
+  ]
+}

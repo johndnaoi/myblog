@@ -1,1 +1,19 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>唤醒验证 on 车载软件工程师笔记</title><link>https://myblog.356018.xyz/tags/%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81/</link><description>Recent content in 唤醒验证 on 车载软件工程师笔记</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Fri, 25 Dec 2026 21:01:00 +0800</lastBuildDate><atom:link href="https://myblog.356018.xyz/tags/%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81/index.xml" rel="self" type="application/rss+xml"/><item><title>唤醒不等于有效：读懂三张位表与验证窗口</title><link>https://myblog.356018.xyz/posts/ecum-wakeup/</link><pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-wakeup/</guid><description>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>唤醒验证 on 车载软件工程师笔记</title>
+    <link>http://localhost:1313/tags/%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81/</link>
+    <description>Recent content in 唤醒验证 on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Fri, 25 Dec 2026 21:01:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/%E5%94%A4%E9%86%92%E9%AA%8C%E8%AF%81/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>唤醒不等于有效：读懂三张位表与验证窗口</title>
+      <link>http://localhost:1313/posts/ecum-wakeup/</link>
+      <pubDate>Fri, 25 Dec 2026 21:01:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-wakeup/</guid>
+      <description>沿着 SetWakeupEvent、ValidateWakeupEvent 和 MainFunction，理解 pending、validated、expired，以及 CAN00 验证空桩带来的影响。</description>
+    </item>
+  </channel>
+</rss>

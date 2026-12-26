@@ -1,1 +1,19 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>架构设计 on 车载软件工程师笔记</title><link>https://myblog.356018.xyz/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/</link><description>Recent content in 架构设计 on 车载软件工程师笔记</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Fri, 25 Dec 2026 21:04:00 +0800</lastBuildDate><atom:link href="https://myblog.356018.xyz/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/index.xml" rel="self" type="application/rss+xml"/><item><title>先分清职责：EcuM Flex 与 BswM 如何协作？</title><link>https://myblog.356018.xyz/posts/ecum-architecture/</link><pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate><guid>https://myblog.356018.xyz/posts/ecum-architecture/</guid><description>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>架构设计 on 车载软件工程师笔记</title>
+    <link>http://localhost:1313/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/</link>
+    <description>Recent content in 架构设计 on 车载软件工程师笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-CN</language>
+    <lastBuildDate>Fri, 25 Dec 2026 21:04:00 +0800</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>先分清职责：EcuM Flex 与 BswM 如何协作？</title>
+      <link>http://localhost:1313/posts/ecum-architecture/</link>
+      <pubDate>Fri, 25 Dec 2026 21:04:00 +0800</pubDate>
+      <guid>http://localhost:1313/posts/ecum-architecture/</guid>
+      <description>别急着读那个巨大的 switch。先确认编译开关，再理解 SWC、BswM 与 EcuM 三层之间的决策与执行边界。</description>
+    </item>
+  </channel>
+</rss>
