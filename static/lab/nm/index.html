@@ -51,7 +51,8 @@
   .legend{font-size:11.5px;color:#5a6b7d;line-height:1.6}
   label.sw{font-size:13px}
 </style>
-<link rel="stylesheet" href="/css/ecum-lab.css">
+<link rel="stylesheet" href="/css/ecum-lab.css?v=workbench-20261226">
+<script defer src="/js/lab-workbench.js?v=workbench-20261226"></script>
 </head>
 <body class="model-nm">
 <header>
@@ -256,7 +257,7 @@ var EV={
 };
 document.querySelectorAll("button.ev").forEach(function(b){b.addEventListener("click",function(){lastEv=b.dataset.ev;EV[b.dataset.ev]();});});
 document.querySelectorAll("input[name=view]").forEach(function(r){r.addEventListener("change",function(){dual=(r.value==="dual");bReq=true;bState="NOS";log("切换视角："+(dual?"双节点":"单节点"));paint();});});
-setInterval(function(){
+window.notebookNmTick=function(){
   var changed=false;
   if(T.rep>0){T.rep--;changed=true;if(T.rep===0&&st==="RMS"){goto(requested?"NOS":"RSS",requested?"e_rms_nos":"e_rms_rss","RepeatMessageTime 到期");}}
   if(T.wait>0){T.wait--;changed=true;if(T.wait===0&&st==="PBS"){goto("BS","e_pbs_bs","WaitBusSleepTime 到期");}}
@@ -271,7 +272,8 @@ setInterval(function(){
     if(!bReq&&Math.random()<0.05){bReq=true;bState="RMS";log("节点B 重新请求网络 → Repeat Message");}
   }
   if(changed)paint();
-},1000);
+};
+window.notebookNmTimer=setInterval(window.notebookNmTick,1000);
 log("演示就绪：初始 Bus-Sleep。点击左侧事件开始。");
 paint();
 </script>

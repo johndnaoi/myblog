@@ -49,7 +49,10 @@ sourceNote = "根据个人 EcuM 学习文档整理，保留工程配置、调用
 
 '''
 
-SIMULATOR_STYLE = '<link rel="stylesheet" href="/css/ecum-lab.css">\n'
+SIMULATOR_STYLE = (
+    '<link rel="stylesheet" href="/css/ecum-lab.css?v=workbench-20261226">\n'
+    '<script defer src="/js/lab-workbench.js?v=workbench-20261226"></script>\n'
+)
 
 
 def main():
@@ -122,6 +125,7 @@ def main():
         "AUTOSAR 依据（点开新标签页看标准原文截图）",
         "配套学习笔记（新标签页打开对应章节，内含标准配图）",
     ).replace("见配套 BswM 动态图", "见配套工程笔记")
+    simulator = simulator.replace("黄色", "青色").replace("橙色", "亮青色")
     # Make the original SVG states and transition edges operable with a keyboard.
     simulator = simulator.replace("</body>", """
 <script>

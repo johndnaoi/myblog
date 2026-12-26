@@ -27,6 +27,13 @@
     $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "dark" ? "#060b18" : "#f2f6ff";
     $(".theme-toggle")?.setAttribute("aria-label", label);
     $(".theme-toggle")?.setAttribute("title", label);
+    configureLab();
+  }
+  function configureLab() {
+    $(".lab-frame")?.contentWindow?.postMessage({
+      type: "notebook-lab:configure",
+      theme: document.documentElement.dataset.theme
+    }, window.location.origin);
   }
   updateThemeLabel();
 
@@ -77,6 +84,24 @@
   const labLinks = $$("[data-lab-select]");
   if (labLinks.length) {
     let frame = $(".lab-frame");
+    const labStatus = $("[data-lab-status]");
+    function connectFrame(node) {
+      node.addEventListener("load", configureLab);
+    }
+    connectFrame(frame);
+    window.addEventListener("message", event => {
+      if (event.source !== frame.contentWindow || event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (data?.type === "notebook-lab:ready") {
+        frame.dataset.ready = "true";
+        configureLab();
+        if (labStatus) labStatus.textContent = "工作台就绪";
+      } else if (data?.type === "notebook-lab:size" && Number.isFinite(data.height) && data.height >= 200 && data.height <= 16000) {
+        if (Math.abs(frame.getBoundingClientRect().height - data.height) > 1) frame.style.height = `${Math.ceil(data.height)}px`;
+      } else if (data?.type === "notebook-lab:state" && typeof data.state === "string") {
+        if (labStatus) labStatus.textContent = `当前状态：${data.state.slice(0, 160)}`;
+      }
+    });
     function selectLab(id) {
       const selected = labLinks.find(link => link.dataset.labSelect === id) || labLinks[0];
       const model = selected.dataset.labSelect;
@@ -91,12 +116,17 @@
         // Mount a fresh frame so child navigations cannot pollute browser history.
         // Removing the old document also stops its timers and animations.
         const next = frame.cloneNode(false);
+        next.removeAttribute("style");
+        delete next.dataset.ready;
         next.src = selected.getAttribute("href");
         next.title = `${selected.dataset.labTitle}交互教学演示`;
+        connectFrame(next);
         frame.replaceWith(next);
         frame = next;
+        if (labStatus) labStatus.textContent = "正在切换实验工作台…";
       }
       frame.title = `${selected.dataset.labTitle}交互教学演示`;
+      configureLab();
     }
     selectLab(new URLSearchParams(window.location.search).get("model"));
     labLinks.forEach(link => link.addEventListener("click", event => {

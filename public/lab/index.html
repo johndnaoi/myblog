@@ -17,9 +17,9 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate" type="application/rss+xml" title="车载软件工程师笔记" href="/index.xml">
   
-  <link rel="stylesheet" href="/css/notebook.min.eadf2506ba1c7902e0ba2d46e1ea0a73acea2cf9ef6c7f6141d48c66d0da13c3.css" integrity="sha256-6t8lBroceQLgui1G4eoKc6zqLPnvbH9hQdSMZtDaE8M=">
+  <link rel="stylesheet" href="/css/notebook.min.68f9c468e1d1483d319e1969b0b4e1ae0d4dafd7882b4589822c0dba4eae8f42.css" integrity="sha256-aPnEaOHRSD0xnhlpsLThrg1Nr9eIK0WJgiwNuk6uj0I=">
   
-  <script defer src="/js/notebook.min.a6e9db8c2d6aab23ee1ff8bf8a0658aedda94fb1f6eee30b81305ee3669af05a.js" integrity="sha256-punbjC1qqyPuH/i/igZYrt2pT7H27uMLgTBe42aa8Fo="></script>
+  <script defer src="/js/notebook.min.c8cf7413d68b7b378516a5cc752c1105eee3acc31ebc63fd55f645261b201af1.js" integrity="sha256-yM90E9aLezeFFqXMdSwRBe7jrMMevGP9VfZFJhsgGvE="></script>
   
 </head>
 <body id="top" data-search-index="/index.json" class="is-inner">
@@ -68,41 +68,52 @@
     <div class="lab-banner"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>
 <div><h2>EcuM 经典状态机 · 交互教学演示</h2><p>观察启动、请求释放、NvM 等待与唤醒验证。</p></div><a class="button button-outline" href="/lab/ecum/" target="_blank" rel="noopener">独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
 </a></div>
-    <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
-<p><strong>教学边界：</strong>经典状态集与加速定时器教学模型，不是 Flex 工程的逐周期仿真；实际 RUN / POST_RUN 与 NvM 等待由 BswM ESH 仲裁。 <a href="/posts/ecum-handbook/">对照完整手册 →</a></p></div>
-    <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>完成一次启动</h2><p>依次点击 EcuM_Init、EcuM_StartupTwo，再调用 MainFunction，观察有效唤醒如何引导进入 RUN。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>释放请求，进入睡眠</h2><p>释放 RUN 请求，推进自保持计数；进入 POST_RUN 后释放收尾请求，观察 NvM 等待与 SLEEP。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>对比确认与超时</h2><p>睡眠后上报唤醒，分别尝试确认与等待超时，对比回到 RUN 和再次休眠的路径。</p></div></div>
+    <details class="lab-guide"><summary><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+ 实验步骤与教学边界 <span>展开阅读</span></summary>
+      <div class="reading-notice"><p><strong>教学边界：</strong>经典状态集与加速定时器教学模型，不是 Flex 工程的逐周期仿真；实际 RUN / POST_RUN 与 NvM 等待由 BswM ESH 仲裁。 <a href="/posts/ecum-handbook/">对照完整手册 →</a></p></div>
+      <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>完成一次启动</h2><p>依次点击 EcuM_Init、EcuM_StartupTwo，再调用 MainFunction，观察有效唤醒如何引导进入 RUN。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>释放请求，进入睡眠</h2><p>释放 RUN 请求，推进自保持计数；进入 POST_RUN 后释放收尾请求，观察 NvM 等待与 SLEEP。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>对比确认与超时</h2><p>睡眠后上报唤醒，分别尝试确认与等待超时，对比回到 RUN 和再次休眠的路径。</p></div></div>
+    </details>
   </section>
   
   <section data-lab-panel="bswm" aria-label="BswM 模式仲裁" hidden>
     <div class="lab-banner"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9Zm-9 11 9 5 9-5M3 18l9 5 9-5"/></svg>
 <div><h2>BswM 模式仲裁 · 交互教学演示</h2><p>对比立即 / 延迟请求，观察规则触发与动作列表。</p></div><a class="button button-outline" href="/lab/bswm/" target="_blank" rel="noopener">独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
 </a></div>
-    <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
-<p><strong>教学边界：</strong>示例 ESH 规则与加速定时器仅用于理解仲裁。原图将 SWC 请求简化为立即事件；实际 RTE 请求端口更新与 Generic 立即映射需按工程配置区分。 <a href="/posts/bswm-handbook/">对照完整手册 →</a></p></div>
-    <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>启动规则仲裁</h2><p>点击 BswM_MainFunction，观察 INIT、WAKEUP 和 RUN 的推进，以及规则表与处理流水线。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>比较立即与延迟</h2><p>切换 CanSM 通知与 ComM 通知，对比回调时的立即仲裁和主函数中的延迟处理。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>沿着退出条件排查</h2><p>释放运行与收尾请求，设置通信状态，推进主函数，观察 NvM 等待与唤醒回退。</p></div></div>
+    <details class="lab-guide"><summary><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+ 实验步骤与教学边界 <span>展开阅读</span></summary>
+      <div class="reading-notice"><p><strong>教学边界：</strong>示例 ESH 规则与加速定时器仅用于理解仲裁。原图将 SWC 请求简化为立即事件；实际 RTE 请求端口更新与 Generic 立即映射需按工程配置区分。 <a href="/posts/bswm-handbook/">对照完整手册 →</a></p></div>
+      <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>启动规则仲裁</h2><p>点击 BswM_MainFunction，观察 INIT、WAKEUP 和 RUN 的推进，以及规则表与处理流水线。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>比较立即与延迟</h2><p>切换 CanSM 通知与 ComM 通知，对比回调时的立即仲裁和主函数中的延迟处理。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>沿着退出条件排查</h2><p>释放运行与收尾请求，设置通信状态，推进主函数，观察 NvM 等待与唤醒回退。</p></div></div>
+    </details>
   </section>
   
   <section data-lab-panel="nm" aria-label="CanNm 网络管理" hidden>
     <div class="lab-banner"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
 <div><h2>CanNm 网络管理 · 交互教学演示</h2><p>观察 NM PDU、网络释放和协调睡眠的教学路径。</p></div><a class="button button-outline" href="/lab/nm/" target="_blank" rel="noopener">独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
 </a></div>
-    <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
-<p><strong>教学边界：</strong>CanNm 规范的简化教学模型，不代表该工程实际运行了 NM。原文工程配置为 ComM LIGHT，无 Nm/CanNm 协议栈；PDU 字段位置与完整跳转条件需查具体配置和标准。 <a href="/posts/nm-handbook/">对照完整手册 →</a></p></div>
-    <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>请求网络</h2><p>点击 NetworkRequest，进入 Repeat Message；用阶段结束按钮观察仍有请求时的 Normal Operation。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>观察释放与超时</h2><p>释放网络进入 Ready Sleep，快进 NM-Timeout 和 WaitBusSleep，观察两段等待。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>对比被动唤醒</h2><p>尝试收到 NM PDU 或切换双节点视角，理解持续网络活动与睡眠之间的关系。</p></div></div>
+    <details class="lab-guide"><summary><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+ 实验步骤与教学边界 <span>展开阅读</span></summary>
+      <div class="reading-notice"><p><strong>教学边界：</strong>CanNm 规范的简化教学模型，不代表该工程实际运行了 NM。原文工程配置为 ComM LIGHT，无 Nm/CanNm 协议栈；PDU 字段位置与完整跳转条件需查具体配置和标准。 <a href="/posts/nm-handbook/">对照完整手册 →</a></p></div>
+      <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>请求网络</h2><p>点击 NetworkRequest，进入 Repeat Message；用阶段结束按钮观察仍有请求时的 Normal Operation。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>观察释放与超时</h2><p>释放网络进入 Ready Sleep，快进 NM-Timeout 和 WaitBusSleep，观察两段等待。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>对比被动唤醒</h2><p>尝试收到 NM PDU 或切换双节点视角，理解持续网络活动与睡眠之间的关系。</p></div></div>
+    </details>
   </section>
   
   <section data-lab-panel="comm-cansm" aria-label="ComM 与 CanSM 联动" hidden>
     <div class="lab-banner"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
 <div><h2>ComM 与 CanSM 联动 · 交互教学演示</h2><p>从请求挂起到硬件启动，继续观察 LIGHT 等待与 BOR。</p></div><a class="button button-outline" href="/lab/comm-cansm/" target="_blank" rel="noopener">独立窗口打开 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></svg>
 </a></div>
-    <div class="reading-notice"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
-<p><strong>教学边界：</strong>联动教学模型，硬件确认与定时器均已简化，不是逐周期工程仿真。演示中的 SILENT 按钮用于教学，不表示真实工程允许 SWC 直接请求任意模式；接口约束以规范与配置为准。 <a href="/posts/comm-cansm-handbook/">对照完整手册 →</a></p></div>
-    <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>先挂起，再放行</h2><p>禁止通信后请求 FULL，调度主函数观察请求挂起；再允许通信，检查两级状态的先后变化。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>等待硬件子状态</h2><p>推进主函数，观察 TRCV_NORMAL、CC_STOPPED、CC_STARTED，区分请求模式与实际总线模式。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>注入 BusOff</h2><p>达到 FULL 后触发 BusOff，查看恢复定时器与 L1 / L2 提示，再释放请求观察 LIGHT 关闭路径。</p></div></div>
+    <details class="lab-guide"><summary><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>
+ 实验步骤与教学边界 <span>展开阅读</span></summary>
+      <div class="reading-notice"><p><strong>教学边界：</strong>联动教学模型，硬件确认与定时器均已简化，不是逐周期工程仿真。演示中的 SILENT 按钮用于教学，不表示真实工程允许 SWC 直接请求任意模式；接口约束以规范与配置为准。 <a href="/posts/comm-cansm-handbook/">对照完整手册 →</a></p></div>
+      <div class="lab-steps"><div class="lab-step"><span class="mono">EXPERIMENT / 01</span><h2>先挂起，再放行</h2><p>禁止通信后请求 FULL，调度主函数观察请求挂起；再允许通信，检查两级状态的先后变化。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 02</span><h2>等待硬件子状态</h2><p>推进主函数，观察 TRCV_NORMAL、CC_STOPPED、CC_STARTED，区分请求模式与实际总线模式。</p></div><div class="lab-step"><span class="mono">EXPERIMENT / 03</span><h2>注入 BusOff</h2><p>达到 FULL 后触发 BusOff，查看恢复定时器与 L1 / L2 提示，再释放请求观察 LIGHT 关闭路径。</p></div></div>
+    </details>
   </section>
   
   <noscript><p class="empty-state">动态演示需要 JavaScript。也可通过上方模块链接打开独立页面，或<a href="/categories/">阅读专题手册</a>。</p></noscript>
-  <iframe class="lab-frame" src="/lab/ecum/" title="EcuM 经典状态机交互教学演示" loading="lazy" referrerpolicy="same-origin"></iframe>
-  <p class="search-status">演示数值已加速，仅用于理解概念；不连接真实 ECU，不执行硬件控制。</p>
+  <div class="lab-stage">
+    <div class="lab-stage-heading"><span><i class="status-dot"></i> LIVE WORKBENCH</span><output data-lab-status>正在加载实验工作台…</output></div>
+    <iframe class="lab-frame" src="/lab/ecum/" title="EcuM 经典状态机交互教学演示" loading="lazy" referrerpolicy="same-origin" allow="fullscreen" allowfullscreen></iframe>
+  </div>
+  <p class="search-status">只有外层页面纵向滚动；图形放大后可拖动查看。支持单步、自动周期、全屏与日志导出。演示不连接真实 ECU。</p>
 </div>
 </main>
   <footer class="site-footer container">

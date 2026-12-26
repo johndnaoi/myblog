@@ -5,12 +5,17 @@
   {{ range $index, $collection := hugo.Data.notebook.collections }}
   <section data-lab-panel="{{ .lab }}" aria-label="{{ .labTitle }}" {{ if ne $index 0 }}hidden{{ end }}>
     <div class="lab-banner">{{ partial "notebook/icon.html" .icon }}<div><h2>{{ .labTitle }} · 交互教学演示</h2><p>{{ .labDescription }}</p></div><a class="button button-outline" href="{{ printf "lab/%s/" .lab | relURL }}" target="_blank" rel="noopener">独立窗口打开 {{ partial "notebook/icon.html" "external" }}</a></div>
-    <div class="reading-notice">{{ partial "notebook/icon.html" "book" }}<p><strong>教学边界：</strong>{{ .warning }} <a href="{{ printf "posts/%s/" .handbook | relURL }}">对照完整手册 →</a></p></div>
-    <div class="lab-steps">{{ range $i, $step := .steps }}<div class="lab-step"><span class="mono">EXPERIMENT / {{ printf "%02d" (add $i 1) }}</span><h2>{{ .title }}</h2><p>{{ .text }}</p></div>{{ end }}</div>
+    <details class="lab-guide"><summary>{{ partial "notebook/icon.html" "book" }} 实验步骤与教学边界 <span>展开阅读</span></summary>
+      <div class="reading-notice"><p><strong>教学边界：</strong>{{ .warning }} <a href="{{ printf "posts/%s/" .handbook | relURL }}">对照完整手册 →</a></p></div>
+      <div class="lab-steps">{{ range $i, $step := .steps }}<div class="lab-step"><span class="mono">EXPERIMENT / {{ printf "%02d" (add $i 1) }}</span><h2>{{ .title }}</h2><p>{{ .text }}</p></div>{{ end }}</div>
+    </details>
   </section>
   {{ end }}
   <noscript><p class="empty-state">动态演示需要 JavaScript。也可通过上方模块链接打开独立页面，或<a href="{{ "categories/" | relURL }}">阅读专题手册</a>。</p></noscript>
-  <iframe class="lab-frame" src="{{ "lab/ecum/" | relURL }}" title="EcuM 经典状态机交互教学演示" loading="lazy" referrerpolicy="same-origin"></iframe>
-  <p class="search-status">演示数值已加速，仅用于理解概念；不连接真实 ECU，不执行硬件控制。</p>
+  <div class="lab-stage">
+    <div class="lab-stage-heading"><span><i class="status-dot"></i> LIVE WORKBENCH</span><output data-lab-status>正在加载实验工作台…</output></div>
+    <iframe class="lab-frame" src="{{ "lab/ecum/" | relURL }}" title="EcuM 经典状态机交互教学演示" loading="lazy" referrerpolicy="same-origin" allow="fullscreen" allowfullscreen></iframe>
+  </div>
+  <p class="search-status">只有外层页面纵向滚动；图形放大后可拖动查看。支持单步、自动周期、全屏与日志导出。演示不连接真实 ECU。</p>
 </div>
 {{ end }}

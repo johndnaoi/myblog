@@ -115,7 +115,12 @@ def import_simulator(item, source):
     if re.search(r"<script\b[^>]*src=|\bfetch\s*\(", text, re.IGNORECASE):
         raise ValueError("External simulator dependency needs review.")
     text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">', 1)
-    text = text.replace("</head>", '<link rel="stylesheet" href="/css/ecum-lab.css">\n</head>', 1)
+    text = text.replace(
+        "</head>",
+        '<link rel="stylesheet" href="/css/ecum-lab.css?v=workbench-20261226">\n'
+        '<script defer src="/js/lab-workbench.js?v=workbench-20261226"></script>\n</head>',
+        1,
+    )
     text = text.replace("<body>", f'<body class="model-{item["id"]}">', 1)
     notice = (
         f'<div class="model-warning"><b>教学模型边界：</b>{html.escape(item["warning"])} '
@@ -140,6 +145,10 @@ def import_simulator(item, source):
         raise ValueError(f"Unresolved local dependency in {item['id']}")
     # Original legends refer to yellow/orange; the local notebook stylesheet uses cyan.
     text = text.replace("黄色", "青色").replace("橙色", "亮青色")
+    if item["id"] == "nm":
+        # Expose the existing tick, unchanged, to the shared pause/step controls.
+        text = text.replace("setInterval(function(){", "window.notebookNmTick=function(){", 1)
+        text = text.replace("},1000);", "};\nwindow.notebookNmTimer=setInterval(window.notebookNmTick,1000);", 1)
     return text
 
 
