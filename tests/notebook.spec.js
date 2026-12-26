@@ -2,6 +2,16 @@ const { test, expect } = require("@playwright/test");
 const { collections } = require("../data/notebook.json");
 const publishedCount = collections.reduce((total, item) => total + item.guides.length + 1, 0);
 
+async function labAction(scope, event) {
+  const target = scope.locator(`[data-ev="${event}"]`);
+  const panel = target.locator("xpath=ancestor::*[@data-control-panel]");
+  if (await panel.count()) {
+    const id = await panel.getAttribute("id");
+    await scope.locator(`[role="tab"][aria-controls="${id}"]`).click();
+  }
+  await target.click();
+}
+
 test("homepage renders the real content and fits the viewport", async ({ page }, testInfo) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -165,9 +175,9 @@ test("lab completes sleep, validated wakeup and expired wakeup paths", async ({ 
   await main.click();
   for (let i = 0; i < 4; i++) await main.click();
   await expect(cond).toContainText("当前：SLEEP");
-  await page.locator('[data-ev="setwk"]').click();
+  await labAction(page, "setwk");
   await main.click();
-  await page.locator('[data-ev="valwk"]').click();
+  await labAction(page, "valwk");
   await main.click();
   await main.click();
   await expect(cond).toContainText("当前：RUN");
@@ -176,7 +186,7 @@ test("lab completes sleep, validated wakeup and expired wakeup paths", async ({ 
   await main.click();
   for (let i = 0; i < 4; i++) await main.click();
   await expect(cond).toContainText("当前：SLEEP");
-  await page.locator('[data-ev="setwk"]').click();
+  await labAction(page, "setwk");
   await main.click();
   for (let i = 0; i < 5; i++) await main.click();
   await expect(cond).toContainText("当前：WAKEUP_REACTION");
@@ -289,12 +299,12 @@ test("BswM simulator keeps deferred storage distinct from immediate rule process
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/lab/bswm/");
-  await page.locator('[data-ev="commMode"]').click();
+  await labAction(page, "commMode");
   await expect(page.locator("#vars")).toContainText("ESH_State：INIT");
   await expect(page.locator("#log")).toContainText("延迟源：仅更新状态变量");
   await page.locator('[data-ev="main"]').click();
   await expect(page.locator("#vars")).toContainText("ESH_State：RUN");
-  await page.locator('[data-ev="cansm"]').click();
+  await labAction(page, "cansm");
   await expect(page.locator("#log")).toContainText("立即源");
   await page.locator("#sINIT").click();
   await expect(page.locator("#funcs a").first()).toHaveAttribute("href", "/posts/bswm-handbook/#engine-init");
@@ -307,17 +317,17 @@ test("CanNm teaching model advances through release, timeout, bus sleep and wake
   page.on("pageerror", error => errors.push(error.message));
   await page.clock.install();
   await page.goto("/lab/nm/");
-  await page.locator('[data-ev="netReq"]').click();
+  await labAction(page, "netReq");
   await expect(page.locator("#cur")).toContainText("Repeat Message");
-  await page.locator('[data-ev="repDone"]').click();
+  await labAction(page, "repDone");
   await expect(page.locator("#cur")).toContainText("Normal Operation");
-  await page.locator('[data-ev="netRel"]').click();
+  await labAction(page, "netRel");
   await expect(page.locator("#cur")).toContainText("Ready Sleep");
-  await page.locator('[data-ev="nmTimeout"]').click();
+  await labAction(page, "nmTimeout");
   await expect(page.locator("#cur")).toContainText("Prepare Bus-Sleep");
-  await page.locator('[data-ev="waitDone"]').click();
+  await labAction(page, "waitDone");
   await expect(page.locator("#cur")).toHaveText("Bus-Sleep Mode / Bus-Sleep");
-  await page.locator('[data-ev="wakeup"]').click();
+  await labAction(page, "wakeup");
   await expect(page.locator("#cur")).toContainText("Repeat Message");
   await expect(page.locator("#refs a").first()).toHaveAttribute("href", "/posts/nm-handbook/#network-mode");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -328,23 +338,116 @@ test("ComM CanSM model waits for permission, starts hardware and recovers from B
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/lab/comm-cansm/");
-  await page.locator('[data-ev="deny"]').click();
-  await page.locator('[data-ev="reqFull"]').click();
+  await labAction(page, "deny");
+  await labAction(page, "reqFull");
   await page.locator('[data-ev="main"]').click();
   await expect(page.locator("#cond")).toContainText("NO_COM_REQ_PENDING");
   await expect(page.locator("#cond")).toContainText("S_NOCOM");
-  await page.locator('[data-ev="allow"]').click();
+  await labAction(page, "allow");
   await expect(page.locator("#cond")).toContainText("S_PRE_FULLCOM");
   await page.locator('[data-ev="main"]').click();
   await page.locator('[data-ev="main"]').click();
   await expect(page.locator("#cond")).toContainText("S_FULLCOM");
-  await page.locator('[data-ev="busoff"]').click();
+  await labAction(page, "busoff");
   await expect(page.locator("#cond")).toContainText("BUS_OFF 恢复");
-  await page.locator('[data-ev="borDone"]').click();
+  await labAction(page, "borDone");
   await expect(page.locator("#cond")).toContainText("S_FULLCOM");
-  await page.locator('[data-ev="reqNo"]').click();
+  await labAction(page, "reqNo");
   for (let i = 0; i < 10; i++) await page.locator('[data-ev="main"]').click();
   await expect(page.locator("#cond")).toContainText("S_NOCOM");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
+});
+
+for (const collection of collections) {
+  test(`${collection.id} workbench expands its iframe and exposes every control group`, async ({ page }, testInfo) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(`/lab/?model=${collection.lab}`);
+    const host = page.locator(".lab-frame");
+    const frame = page.frameLocator(".lab-frame");
+    await expect(host).toHaveAttribute("data-ready", "true");
+    await expect(frame.locator("#wrap")).toHaveAttribute("data-workbench-ready", "true");
+    const tabs = frame.getByRole("tablist", { name: "事件分组", exact: true }).getByRole("tab");
+    expect(await tabs.count()).toBeGreaterThan(0);
+    for (let i = 0; i < await tabs.count(); i++) {
+      await tabs.nth(i).click();
+      const target = await tabs.nth(i).getAttribute("aria-controls");
+      await expect(frame.locator(`#${target}`)).toBeVisible();
+      await expect(frame.locator(`#${target}`).locator("button.ev,input").first()).toBeVisible();
+      await expect.poll(async () => host.evaluate(element => {
+        const body = element.contentDocument.body.getBoundingClientRect().height;
+        return Math.abs(element.clientHeight - body);
+      })).toBeLessThanOrEqual(5);
+    }
+    expect(await host.evaluate(element => element.contentDocument.documentElement.scrollHeight <= element.contentWindow.innerHeight + 3)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.getByRole("button", { name: "切换到浅色主题" }).click();
+    await expect(frame.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.screenshot({ path: testInfo.outputPath(`${collection.id}-workbench.png`), fullPage: true });
+    expect(errors).toEqual([]);
+  });
+}
+
+test("diagram zoom, fit-to-width and keyboard control tabs are usable", async ({ page }) => {
+  await page.goto("/lab/ecum/");
+  const viewport = page.locator(".diagram-viewport").first();
+  await page.getByRole("button", { name: "放大状态图", exact: true }).first().click();
+  await expect(page.locator(".diagram-tools output").first()).toHaveText("125%");
+  expect(await viewport.evaluate(element => Math.abs(element.querySelector("svg").getBoundingClientRect().width - element.clientWidth * 1.25))).toBeLessThanOrEqual(1);
+  await page.getByRole("button", { name: "重置缩放并适应可用宽度" }).first().click();
+  await expect(page.locator(".diagram-tools output").first()).toHaveText("100%");
+  const tabs = page.getByRole("tablist", { name: "事件分组", exact: true }).getByRole("tab");
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(1)).toBeFocused();
+});
+
+test("log can be inspected, downloaded and cleared without resetting the model", async ({ page }) => {
+  await page.goto("/lab/ecum/");
+  await page.locator("#bInit").click();
+  await page.getByRole("tab", { name: "事件日志", exact: true }).click();
+  await expect(page.getByRole("log")).toContainText("EcuM_Init");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "导出当前实验的事件日志为文本" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^state-lab-.*\.txt$/);
+  await page.getByRole("button", { name: "清空当前实验的事件日志" }).click();
+  await expect(page.locator("#log")).toBeEmpty();
+  await expect(page.locator("#cond")).toContainText("STARTUP_ONE");
+});
+
+test("CanNm clock is paused initially and can be stepped or played explicitly", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/lab/nm/");
+  await labAction(page, "netReq");
+  await expect(page.locator("#auto")).not.toBeChecked();
+  const before = await page.locator("#tRep").textContent();
+  await page.clock.runFor(2000);
+  await expect(page.locator("#tRep")).toHaveText(before);
+  await page.getByRole("button", { name: "推进 CanNm 教学计时器一个周期" }).click();
+  expect(Number(await page.locator("#tRep").textContent())).toBe(Number(before) - 1);
+  await page.locator("#auto").check();
+  await page.clock.runFor(1000);
+  expect(Number(await page.locator("#tRep").textContent())).toBeLessThan(Number(before) - 1);
+  await page.locator("#auto").uncheck();
+});
+
+test("iframe ignores forged resize messages from the host window", async ({ page }) => {
+  await page.goto("/lab/");
+  const frame = page.locator(".lab-frame");
+  await expect(frame).toHaveAttribute("data-ready", "true");
+  await expect.poll(() => frame.evaluate(element => Math.abs(element.clientHeight - element.contentDocument.body.getBoundingClientRect().height))).toBeLessThanOrEqual(5);
+  const height = await frame.evaluate(element => element.style.height);
+  await page.evaluate(() => new Promise(resolve => {
+    function received(event) {
+      if (event.source !== window || event.data?.type !== "notebook-lab:size") return;
+      window.removeEventListener("message", received);
+      requestAnimationFrame(resolve);
+    }
+    window.addEventListener("message", received);
+    window.postMessage({ type: "notebook-lab:size", height: 15999 }, location.origin);
+  }));
+  expect(await frame.evaluate(element => element.style.height)).toBe(height);
 });

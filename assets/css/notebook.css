@@ -510,6 +510,38 @@ mark { background: var(--accent-bg); color: var(--accent); padding: 0 2px; borde
   .search-dialog { margin-top: 25px; max-height: calc(100dvh - 50px); }.search-area { padding: 17px; }.search-area input { font-size: 16px; padding: 12px; }.dialog-header { padding: 14px 17px; }.dialog-footer { padding: 12px 17px; font-size: 8px; }.search-result { padding: 13px; }.search-result h3 { font-size: 13px; }.search-page-area { padding: 19px; }.image-dialog { padding: 43px 10px 12px; }.image-dialog p { font-size: 10px; }.toast { bottom: 20px; font-size: 11px; max-width: calc(100vw - 35px); text-align: center; white-space: nowrap; }
   .lab-banner { flex-wrap: wrap; padding: 20px; gap: 13px; }.lab-banner div { min-width: 200px; }.lab-banner h2 { font-size: 14px; }.lab-banner p { font-size: 11px; }.lab-banner .button { margin-left: 0; }.lab-steps { grid-template-columns: 1fr; gap: 12px; }.lab-frame { height: 1050px; }.lab-step { padding: 19px; }.error-code { font-size: 80px; }.not-found h1 { font-size: 21px; }.not-found p { font-size: 12px; }
 }
+/* The simulator owns its content height; the host page is the only page scroller. */
+.container.lab-page { width: min(1500px, calc(100% - 64px)); padding-top: 30px; }
+.lab-page > .page-heading { margin-bottom: 23px; }
+.lab-page > .page-heading .breadcrumb { margin-bottom: 17px; }
+.lab-page > .page-heading h1 { font-size: 32px; margin-block: 7px; }
+.lab-page > .page-heading p { font-size: 12px; }
+.lab-page .lab-selector { gap: 12px; margin-bottom: 20px; }
+.lab-page .lab-banner { padding: 18px 21px; margin-bottom: 12px; }
+.lab-guide { border: 1px solid var(--line); border-radius: 8px; padding: 0 16px; background: var(--surface-soft); margin-bottom: 20px; }
+.lab-guide > summary { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 12px 0; font-size: 11px; color: var(--muted); }
+.lab-guide > summary .icon { width: 15px; height: 15px; color: var(--accent); }
+.lab-guide > summary > span { margin-left: auto; font-size: 10px; }
+.lab-guide[open] > summary { border-bottom: 1px solid var(--line); color: var(--text); }
+.lab-guide .reading-notice { margin: 15px 0; }
+.lab-guide .lab-steps { margin-block: 16px; }
+.lab-stage { border: 1px solid var(--line-strong); border-radius: 12px; padding: 16px; background: var(--surface-soft); overflow: hidden; }
+.lab-stage-heading { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.lab-stage-heading > span { display: inline-flex; align-items: center; gap: 9px; font: 9px var(--mono); letter-spacing: 1.6px; color: var(--quiet); }
+.lab-stage-heading > output { font-size: 11px; color: var(--accent); overflow-wrap: anywhere; }
+.lab-page .lab-frame { width: 100%; height: 1100px; min-height: 200px; margin: 0; border: 0; border-radius: 0; background: var(--surface); transition: none; }
+@media (max-width: 760px) {
+  .container.lab-page { width: calc(100% - 28px); padding-top: 23px; }
+  .lab-page > .page-heading h1 { font-size: 27px; }
+  .lab-page .lab-banner { padding: 16px; }
+  .lab-guide { padding-inline: 12px; }
+  .lab-guide > summary { font-size: 10px; }
+  .lab-guide > summary > span { font-size: 9px; }
+  .lab-stage { padding: 11px; border-radius: 9px; }
+  .lab-stage-heading { gap: 7px; margin-bottom: 12px; }
+  .lab-stage-heading > span { font-size: 8px; }
+  .lab-stage-heading > output { font-size: 9px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
