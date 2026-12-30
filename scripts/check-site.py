@@ -2,6 +2,7 @@
 
 import json
 import re
+import tomllib
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -9,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1] / "public"
 HOST = "myblog.356018.xyz"
 COLLECTIONS = json.loads((ROOT.parent / "data/notebook.json").read_text(encoding="utf-8"))["collections"]
+DIRECTIONS = json.loads((ROOT.parent / "data/directions.json").read_text(encoding="utf-8"))
 
 
 class Page(HTMLParser):
@@ -31,8 +33,13 @@ def main():
     errors = []
     for path in ROOT.rglob("*.html"):
         page = Page()
-        page.feed(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        page.feed(text)
         pages[path.resolve()] = page
+        if "%!" in text:
+            errors.append(f"{path.relative_to(ROOT)}: template formatting error.")
+        if re.search(r"(?:localhost|127\.0\.0\.1):\d+", text):
+            errors.append(f"{path.relative_to(ROOT)}: development URLs in production output.")
 
     # Hugo server rewrites absolute URLs by default; never publish preview output.
     home = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -65,18 +72,55 @@ def main():
                     errors.append(f"{path.relative_to(ROOT)}: missing anchor {link}")
 
     search = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
+    direction_ids = {item["id"] for item in DIRECTIONS["tracks"]}
+    chapter_ids = {item["id"] for item in DIRECTIONS["chapters"]}
+    source_metadata = {}
+    for path in (ROOT.parent / "content/posts").rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        if not text.startswith("+++"):
+            errors.append(f"{path.name}: expected TOML front matter.")
+            continue
+        metadata = tomllib.loads(text.split("+++", 2)[1])
+        if metadata.get("draft") or path.name == "_index.md":
+            continue
+        slug = path.parent.name if path.name == "index.md" else path.stem
+        source_metadata[f"/posts/{slug}/"] = metadata
+        directions = metadata.get("directions", [])
+        if not isinstance(directions, list) or not directions:
+            errors.append(f"{slug}: missing direction assignment.")
+        elif any(item not in direction_ids for item in directions) or len(set(directions)) != len(directions):
+            errors.append(f"{slug}: invalid or duplicate directions.")
+        if metadata.get("chapter") not in chapter_ids:
+            errors.append(f"{slug}: invalid chapter.")
     expected_slugs = {
         slug for collection in COLLECTIONS
         for slug in [collection["handbook"], *collection["guides"]]
     }
-    expected_urls = {f"/posts/{slug}/" for slug in expected_slugs}
-    if not isinstance(search, list) or {item["url"] for item in search} != expected_urls:
-        errors.append("Search index does not match the published notebook collections.")
+    expected_urls = set(source_metadata)
+    if not {f"/posts/{slug}/" for slug in expected_slugs}.issubset(expected_urls):
+        errors.append("Missing source article from the existing notebook collections.")
+    if not isinstance(search, list) or {item["url"] for item in search} != expected_urls or len(search) != len(expected_urls):
+        errors.append("Search index does not match the published articles, or contains duplicates.")
     for item in search:
         if not all(item.get(key) for key in ("title", "url", "content", "description")):
             errors.append(f"Incomplete search entry: {item.get('title')}")
         if re.search(r"[A-Za-z]:\\", item["content"]):
             errors.append(f"Machine-local path leaked into {item['title']}")
+        metadata = source_metadata.get(item["url"], {})
+        if item.get("directionIds") != metadata.get("directions") or item.get("chapterId") != metadata.get("chapter"):
+            errors.append(f"Search classification differs from source: {item['url']}")
+    for direction in DIRECTIONS["tracks"]:
+        path = (ROOT / "directions" / direction["id"] / "index.html").resolve()
+        page = pages.get(path)
+        if not page or not chapter_ids.issubset(page.ids):
+            errors.append(f"{direction['id']}: missing direction page or chapter anchors.")
+            continue
+        actual = {urlsplit(link).path for _, link in page.links if link.startswith("/posts/")}
+        expected = {url for url, meta in source_metadata.items() if direction["id"] in meta.get("directions", [])}
+        if actual - {"/posts/"} != expected:
+            errors.append(f"{direction['id']}: direction article links do not match source assignments.")
+    if any(urlsplit(link).path in expected_urls for _, link in pages[(ROOT / "index.html").resolve()].links):
+        errors.append("Homepage must link to directions, not individual articles.")
     image_count = 0
     for collection in COLLECTIONS:
         images = list((ROOT / "posts" / collection["handbook"] / "images").glob("*.png"))

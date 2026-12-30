@@ -23,7 +23,7 @@ hiddenInRss = true
 
 ## 如何使用这些笔记
 
-建议先从首页的 [模块地图](../#collections-heading) 进入，选择导读，再对照完整手册查阅配置、代码位置与标准配图：
+建议先从首页的 [开发方向](../#directions) 进入，按基础篇、进阶篇、实践篇与 BUG 记录选择文章；完整长文收在参考手册中，可随时查阅配置、代码位置与标准配图：
 
 - [EcuM：生命周期与唤醒](../posts/ecum-handbook/)
 - [BswM：模式仲裁与动作列表](../posts/bswm-handbook/)

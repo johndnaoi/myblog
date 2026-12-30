@@ -1,0 +1,66 @@
+{
+  "chapters": [
+    {"id": "basics", "title": "基础篇", "english": "FOUNDATIONS", "description": "先建立概念和模块分工，再理解完整链路。"},
+    {"id": "advanced", "title": "进阶篇", "english": "DEEP DIVES", "description": "深入状态机、时序、配置约束与实现细节。"},
+    {"id": "practice", "title": "实践篇", "english": "ENGINEERING", "description": "结合工程配置与源码追踪，把原理落到具体路径。"},
+    {"id": "bugs", "title": "BUG 记录", "english": "DEBUG JOURNAL", "description": "记录有实际依据的现象、排查过程、根因和验证结果。"},
+    {"id": "reference", "title": "参考手册", "english": "REFERENCE", "description": "集中查阅完整学习手册、标准配图与调用位置。"}
+  ],
+  "tracks": [
+    {
+      "id": "can",
+      "title": "CAN 通信开发",
+      "english": "CAN COMMUNICATION",
+      "icon": "code",
+      "description": "从通信请求到总线收发，厘清软件链路、模式切换与硬件执行的边界。",
+      "scope": ["CAN / CAN FD", "ComM / CanSM", "通信链路"],
+      "boundary": "当前已整理 ComM 通信请求与 ComM / CanSM 联动手册；CAN 帧、位时序及报文路由等基础内容待后续补充。",
+      "labs": ["comm-cansm"],
+      "order": 1
+    },
+    {
+      "id": "cannm",
+      "title": "CanNm 网络管理开发",
+      "english": "NETWORK MANAGEMENT",
+      "icon": "activity",
+      "description": "沿着网络请求、NM 报文和超时条件，理解节点唤醒、网络保持与协调睡眠。",
+      "scope": ["Nm / CanNm", "NM PDU", "协调睡眠"],
+      "boundary": "CanNm 属于 AUTOSAR CAN 网络管理模块。本站现有工程使用 ComM LIGHT；规范学习与 CanNm 教学演示不代表该工程已运行完整 NM 协议栈。",
+      "labs": ["nm"],
+      "order": 2
+    },
+    {
+      "id": "faults",
+      "title": "通信故障开发",
+      "english": "FAULT HANDLING & RECOVERY",
+      "icon": "power",
+      "description": "围绕 BusOff、通信超时和异常恢复，建立从故障现象到恢复条件的分析路径。",
+      "scope": ["BusOff / BOR", "超时检测", "异常恢复"],
+      "boundary": "当前收录 CanSM 与 BusOff 原理导读，不将原理笔记当作已复现 BUG。通信故障处理与 UDS / DTC 诊断有关联，但属于不同阅读方向。",
+      "labs": ["comm-cansm"],
+      "order": 3
+    },
+    {
+      "id": "diagnostics",
+      "title": "诊断开发",
+      "english": "DIAGNOSTICS",
+      "icon": "search",
+      "description": "面向 UDS 服务、Dcm / Dem 与 DTC 管理，预留诊断请求到故障信息的学习路径。",
+      "scope": ["UDS", "Dcm / Dem", "DTC"],
+      "boundary": "这个方向尚无已发布文章。入口与篇章已建立，后续按实际学习和项目材料补充，不使用占位文章充数。",
+      "labs": [],
+      "order": 4
+    },
+    {
+      "id": "autosar",
+      "title": "AUTOSAR 标准",
+      "english": "AUTOSAR CLASSIC",
+      "icon": "layers",
+      "description": "以架构、标准职责和工程实现对照为线索，读懂 EcuM、BswM 与基础软件模块。",
+      "scope": ["EcuM / BswM", "Classic 架构", "标准对照"],
+      "boundary": "EcuM、BswM、ComM、CanSM 和 Nm / CanNm 都是 AUTOSAR Classic 的 BSW 模块。本方向收录标准学习和工程对照笔记，并非官方规范镜像。",
+      "labs": ["ecum", "bswm", "nm", "comm-cansm"],
+      "order": 5
+    }
+  ]
+}

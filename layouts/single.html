@@ -1,15 +1,30 @@
 {{ define "main" }}
 {{ $lab := .Params.lab | default "ecum" }}
 {{ $labURL := printf "lab/?model=%s" $lab | relURL }}
+{{ $primaryDirection := dict }}
+{{ with .Params.directions }}{{ $primaryDirection = index (where hugo.Data.directions.tracks "id" (index . 0)) 0 }}{{ end }}
+{{ $chapter := dict }}
+{{ with .Params.chapter }}{{ $chapter = index (where hugo.Data.directions.chapters "id" .) 0 }}{{ end }}
 <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
 <div class="container article-page">
-  <div class="article-breadcrumb"><a href="{{ "" | relURL }}">首页</a><span>/</span><a href="{{ if eq .Section "posts" }}{{ "posts/" | relURL }}{{ else }}{{ "" | relURL }}{{ end }}">{{ if eq .Section "posts" }}学习笔记{{ else }}关于{{ end }}</a><span>/</span><span>{{ .Params.shortTitle | default .Title }}</span></div>
+  <nav class="article-breadcrumb" aria-label="文章路径">
+    <a href="{{ "" | relURL }}">首页</a><span>/</span>
+    {{ if $primaryDirection }}
+      <a href="{{ "directions/" | relURL }}">开发方向</a><span>/</span>
+      <a href="{{ printf "directions/%s/" $primaryDirection.id | relURL }}">{{ $primaryDirection.title }}</a><span>/</span>
+      <a href="{{ printf "directions/%s/#%s" $primaryDirection.id $chapter.id | relURL }}">{{ $chapter.title }}</a><span>/</span>
+    {{ else if eq .Section "posts" }}
+      <a href="{{ "posts/" | relURL }}">学习笔记</a><span>/</span>
+    {{ end }}
+    <span>{{ .Params.shortTitle | default .Title }}</span>
+  </nav>
   <header class="article-header"><div class="card-tags">{{ range .GetTerms "tags" }}<a class="badge" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</div><h1>{{ .Title }}</h1><p class="article-description">{{ .Description }}</p><div class="article-meta"><span class="mini-avatar">YS</span><span>{{ site.Params.author }}</span><span>·</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>·</span><span>{{ .ReadingTime }} 分钟阅读</span><button class="copy-link js-only" type="button">{{ partial "notebook/icon.html" "link" }} 复制链接</button></div></header>
   <div class="reading-layout">
     <article class="article-body" id="article-body">
       {{ if .Params.sourceNote }}<div class="reading-notice">{{ partial "notebook/icon.html" "book" }}<p>{{ .Params.sourceNote }}</p></div>{{ end }}
       {{ with .Params.editorialNote }}<div class="reading-notice editorial-notice">{{ partial "notebook/icon.html" "activity" }}<p><strong>阅读边界：</strong>{{ . }}</p></div>{{ end }}
       <div class="prose">{{ .Content }}</div>
+      {{ if $primaryDirection }}<nav class="article-directions" aria-label="所属方向与篇章"><a class="button button-outline" data-return-chapter href="{{ printf "directions/%s/#%s" $primaryDirection.id $chapter.id | relURL }}">返回 {{ $primaryDirection.title }} · {{ $chapter.title }} {{ partial "notebook/icon.html" "arrow" }}</a>{{ if gt (len .Params.directions) 1 }}<div><span>关联方向</span>{{ range after 1 .Params.directions }}{{ range where hugo.Data.directions.tracks "id" . }}<a href="{{ printf "directions/%s/" .id | relURL }}">{{ .title }}</a>{{ end }}{{ end }}</div>{{ end }}</nav>{{ end }}
       {{ if eq .Section "posts" }}<div class="article-end"><span class="mono">END OF NOTE</span><p>理解分工，追踪条件，回到代码验证。</p><a href="{{ $labURL }}">在配套交互实验室中继续探索 {{ partial "notebook/icon.html" "arrow" }}</a></div>
       <nav class="article-navigation" aria-label="相邻文章">{{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>继续阅读</small><strong>{{ .Title }}</strong></a>{{ end }}{{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>另一篇笔记</small><strong>{{ .Title }}</strong></a>{{ end }}</nav>{{ end }}
     </article>

@@ -24,16 +24,28 @@ hugo --gc --minify --cleanDestinationDir
 
 ## 页面与交互
 
-- 首页：四组模块地图、完整手册、八篇导读、学习路径、作者介绍、生命周期速览。
+- 首页：五个开发方向入口、生命周期速览与交互实验室入口，不再展示文章流。
+- `/directions/`：开发方向总览；`/directions/<id>/` 按基础篇、进阶篇、实践篇、BUG 记录与参考手册组织文章。
 - `/posts/`：文章归档、模块筛选与主题筛选（组合手册同时归属 ComM / CanSM）。
 - `/tags/`、`/categories/`：标签和分类索引。
 - `/search/`：中文 / 英文全文检索；任意页面 `Ctrl/Cmd + K` 打开搜索。
-- 文章页：目录定位、阅读进度、代码复制、图片放大、移动端表格滚动。
+- 文章页：方向／篇章面包屑、返回篇章与关联方向，保留目录定位、阅读进度、代码复制、图片放大、移动端表格滚动。
 - `/lab/`：EcuM、BswM、CanNm 和 ComM / CanSM 四个教学演示，支持选择模块、URL 深链接与浏览器前进后退，只挂载一个 iframe。
 - `/about/`：作者、内容边界与素材授权。
 - `/index.xml`：RSS 订阅。
 
 搜索索引由 Hugo 在构建时生成，不向第三方发送查询。主题偏好仅保存在浏览器本地。没有后端评论、登录或统计服务，也没有虚构的访问量。
+
+### 文章归档
+
+方向与篇章定义在 `data/directions.json`，实施计划和现有文章映射见 [`docs/content-navigation-plan.md`](docs/content-navigation-plan.md)。新文章前置字段示例：
+
+```toml
+directions = ["can", "autosar"] # 第一项是主归属，其余为关联方向
+chapter = "basics"
+```
+
+方向 ID：`can`、`cannm`、`faults`、`diagnostics`、`autosar`。篇章 ID：`basics`、`advanced`、`practice`、`bugs`、`reference`。归档不会改变 `/posts/` 地址，关联方向不复制文章，搜索支持方向名与篇章名。诊断等暂无内容的方向、篇章保留真实空状态。
 
 ## 导入 EcuM 原始材料
 
@@ -69,7 +81,7 @@ python scripts/import-state-notes.py --source "E:\AutoSar\Document"
 | NM | `content/posts/nm-handbook/` | 17 | 1 | `/lab/nm/` |
 | ComM / CanSM | `content/posts/comm-cansm-handbook/` | 26 | 2 | `/lab/comm-cansm/` |
 
-`data/notebook.json` 统一管理专题元数据、导入文件名、章节锚点、配图数量与实验步骤。首页、实验室、自动化检查均读取该文件，避免硬编码文章数。专题合计 12 篇文章、68 张配图。
+`data/notebook.json` 统一管理技术模块专题元数据、导入文件名、章节锚点、配图数量与实验步骤。实验室、文章系列导航与自动化检查读取该文件；首页与方向页读取 `data/directions.json` 及文章归档字段。专题合计 12 篇文章、68 张配图。
 
 动态演示里的原本地标准截图库链接改为博客对应章节，完整保留原始教学脚本，并额外标明边界：
 
@@ -92,14 +104,14 @@ python scripts/import-state-notes.py --source "E:\AutoSar\Document"
 
 ## 自动化检查
 
-仅测试需要 Node.js 20+、Python 3 和 Chrome：
+仅测试需要 Node.js 20+、Python 3.11+（使用标准库 `tomllib` 校验文章归档）和 Chrome：
 
 ```bash
 npm ci
 npm test
 ```
 
-测试会构建站点，检查内部链接、章节锚点、搜索索引、配图，并使用 Playwright 在桌面 / 手机尺寸验证交互。没有 Chrome 时运行 `npx playwright install chromium`，设置环境变量 `PLAYWRIGHT_CHANNEL=chromium`。
+测试会构建站点，检查内部链接、章节锚点、文章归档、搜索索引、配图，并使用 Playwright 在桌面 / 手机尺寸验证交互，另在平板尺寸回归方向导航和布局。没有 Chrome 时运行 `npx playwright install chromium`，设置环境变量 `PLAYWRIGHT_CHANNEL=chromium`。
 
 截图和失败追踪在 `test-results/`，不会提交进仓库。只检查静态输出也可运行：
 

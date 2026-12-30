@@ -151,7 +151,7 @@
         })
         .then(items => {
           if (!Array.isArray(items)) throw new Error("Invalid index");
-          return items.map(item => ({ ...item, haystack: `${item.title} ${item.description} ${item.tags?.join(" ")} ${item.content}`.toLocaleLowerCase() }));
+          return items.map(item => ({ ...item, haystack: `${item.title} ${item.description} ${item.tags?.join(" ")} ${item.directions?.join(" ")} ${item.chapter || ""} ${item.content}`.toLocaleLowerCase() }));
         })
         .catch(error => { indexPromise = null; throw error; });
     }
@@ -226,7 +226,7 @@
           const description = document.createElement("p");
           description.append(highlighted(excerpt(item, tokens), tokens));
           const meta = document.createElement("small");
-          meta.textContent = `${item.date} · ${(item.tags || []).join(" / ")}`;
+          meta.textContent = [item.date, item.directions?.[0], item.chapter, (item.tags || []).join(" / ")].filter(Boolean).join(" · ");
           link.append(heading, description, meta);
           results.append(link);
         });

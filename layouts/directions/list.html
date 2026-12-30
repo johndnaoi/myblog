@@ -1,0 +1,56 @@
+{{ define "main" }}
+{{ $posts := where site.RegularPages "Section" "posts" }}
+{{ $id := .Params.direction | default "" }}
+{{ $matches := where hugo.Data.directions.tracks "id" $id }}
+<div class="container direction-page">
+  {{ if $matches }}
+    {{ $track := index $matches 0 }}
+    {{ $articles := where $posts "Params.directions" "intersect" (slice $id) }}
+    <header class="page-heading">
+      <a class="breadcrumb" href="{{ "directions/" | relURL }}">开发方向 /</a>
+      <span class="section-index">{{ $track.english }}</span>
+      <h1>{{ $track.title }}</h1><p>{{ $track.description }}</p>
+      <div class="direction-scope">{{ range $track.scope }}<span>{{ . }}</span>{{ end }}<span>{{ len $articles }} 篇笔记</span></div>
+    </header>
+    <div class="reading-notice direction-boundary">{{ partial "notebook/icon.html" "book" }}<p>{{ $track.boundary }}</p></div>
+    <div class="direction-layout">
+      <nav class="chapter-nav" aria-label="篇章目录">
+        <span class="section-index">READING PATH</span>
+        {{ range hugo.Data.directions.chapters }}
+          {{ $chapterArticles := where $articles "Params.chapter" .id }}
+          <a href="#{{ .id }}"><span>{{ .title }}</span><small>{{ len $chapterArticles }}</small></a>
+        {{ end }}
+        <a class="chapter-all" href="{{ "directions/" | relURL }}">← 切换开发方向</a>
+      </nav>
+      <div class="chapter-content">
+        {{ range hugo.Data.directions.chapters }}
+          {{ $chapterArticles := where $articles "Params.chapter" .id }}
+          <section class="chapter-section" id="{{ .id }}" aria-labelledby="heading-{{ .id }}" data-chapter="{{ .id }}">
+            <header class="chapter-heading"><div><span class="section-index">{{ .english }}</span><h2 id="heading-{{ .id }}">{{ .title }}</h2></div><span>{{ len $chapterArticles }} 篇</span></header>
+            <p class="chapter-description">{{ .description }}</p>
+            {{ if $chapterArticles }}
+              <ol class="chapter-articles">
+                {{ range $chapterArticles.ByWeight }}
+                  <li><a data-chapter-article href="{{ .RelPermalink }}"><div><h3>{{ .Title }}</h3><p>{{ .Description }}</p><small>{{ .ReadingTime }} 分钟阅读{{ if ne (index .Params.directions 0) $id }} · 关联阅读{{ end }}</small></div>{{ partial "notebook/icon.html" "arrow" }}</a></li>
+                {{ end }}
+              </ol>
+            {{ else }}
+              <p class="chapter-empty">暂无文章，后续按实际学习与工程记录补充。</p>
+            {{ end }}
+          </section>
+        {{ end }}
+      </div>
+    </div>
+    {{ with $track.labs }}
+      <section class="direction-labs" aria-labelledby="direction-labs-heading"><span class="section-index">LEARN BY DOING</span><h2 id="direction-labs-heading">配套交互实验室</h2><p>以下为教学演示，适合验证理解，不替代实际工程测试。</p><div class="direction-lab-links">
+        {{ range . }}{{ $lab := . }}{{ range hugo.Data.notebook.collections }}{{ if eq .lab $lab }}<a class="button button-outline" href="{{ printf "lab/?model=%s" .lab | relURL }}">{{ .labTitle }} {{ partial "notebook/icon.html" "arrow" }}</a>{{ end }}{{ end }}{{ end }}
+      </div></section>
+    {{ end }}
+  {{ else }}
+    <header class="page-heading"><a class="breadcrumb" href="{{ "" | relURL }}">首页 /</a><span class="section-index">DEVELOPMENT TRACKS</span><h1>{{ .Title }}</h1><p>{{ .Description }}</p></header>
+    <div class="direction-overview"><span>{{ len $posts }} 篇独立笔记 · {{ len hugo.Data.directions.tracks }} 个方向</span><a class="text-link" href="{{ "posts/" | relURL }}">全部文章归档 {{ partial "notebook/icon.html" "arrow" }}</a></div>
+    <p class="section-description">同一篇笔记可以关联多个方向，文章只保存一份。方向内按篇章组织，暂无内容的篇章会保留入口。</p>
+    {{ partial "notebook/direction-grid.html" . }}
+  {{ end }}
+</div>
+{{ end }}

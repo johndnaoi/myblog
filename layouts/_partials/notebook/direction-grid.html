@@ -1,0 +1,13 @@
+{{ $posts := where site.RegularPages "Section" "posts" }}
+<div class="direction-grid">
+  {{ range sort hugo.Data.directions.tracks "order" }}
+    {{ $articles := where $posts "Params.directions" "intersect" (slice .id) }}
+    <a class="direction-card" data-direction="{{ .id }}" href="{{ printf "directions/%s/" .id | relURL }}">
+      <div class="direction-card-top"><span class="topic-icon">{{ partial "notebook/icon.html" .icon }}</span><span class="section-index">{{ printf "%02d" (int .order) }} / {{ .english }}</span>{{ partial "notebook/icon.html" "arrow" }}</div>
+      <h3>{{ .title }}</h3>
+      <p>{{ .description }}</p>
+      <div class="direction-scope">{{ range .scope }}<span>{{ . }}</span>{{ end }}</div>
+      <div class="direction-card-bottom"><span>{{ if $articles }}{{ len $articles }} 篇笔记{{ else }}暂无文章 · 待更新{{ end }}</span><span>按篇章阅读 →</span></div>
+    </a>
+  {{ end }}
+</div>

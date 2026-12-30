@@ -94,6 +94,8 @@ def import_markdown(item, source):
         "categories": [item["category"]],
         "modules": item["modules"],
         "collection": item["id"],
+        "directions": item["directions"],
+        "chapter": "reference",
         "lab": item["lab"],
         "topic": "reference",
         "icon": item["icon"],
