@@ -61,6 +61,17 @@
       "boundary": "EcuM、BswM、ComM、CanSM 和 Nm / CanNm 都是 AUTOSAR Classic 的 BSW 模块。本方向收录标准学习和工程对照笔记，并非官方规范镜像。",
       "labs": ["ecum", "bswm", "nm", "comm-cansm"],
       "order": 5
+    },
+    {
+      "id": "mcal",
+      "title": "MCAL 开发",
+      "english": "MICROCONTROLLER ABSTRACTION",
+      "icon": "chip",
+      "description": "从时钟、引脚到外设驱动，梳理 MCAL 配置、初始化顺序与硬件调试方法。",
+      "scope": ["Mcu / Port / Dio", "Adc / Pwm / Spi", "Gpt / Can"],
+      "boundary": "MCAL 是 AUTOSAR Classic 的微控制器抽象层，包含多个底层驱动，并非单一模块；其中 Can 驱动与上层 CanIf / CanSM 的职责不同。当前尚无已发布的 MCAL 专题文章，后续按实际学习与工程材料补充。",
+      "labs": [],
+      "order": 6
     }
   ]
 }

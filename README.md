@@ -24,7 +24,7 @@ hugo --gc --minify --cleanDestinationDir
 
 ## 页面与交互
 
-- 首页：五个开发方向入口、生命周期速览与交互实验室入口，不再展示文章流。
+- 首页：六个开发方向入口（含 MCAL 开发）、生命周期速览与交互实验室入口，不再展示文章流。
 - `/directions/`：开发方向总览；`/directions/<id>/` 按基础篇、进阶篇、实践篇、BUG 记录与参考手册组织文章。
 - `/posts/`：文章归档、模块筛选与主题筛选（组合手册同时归属 ComM / CanSM）。
 - `/tags/`、`/categories/`：标签和分类索引。
@@ -45,7 +45,7 @@ directions = ["can", "autosar"] # 第一项是主归属，其余为关联方向
 chapter = "basics"
 ```
 
-方向 ID：`can`、`cannm`、`faults`、`diagnostics`、`autosar`。篇章 ID：`basics`、`advanced`、`practice`、`bugs`、`reference`。归档不会改变 `/posts/` 地址，关联方向不复制文章，搜索支持方向名与篇章名。诊断等暂无内容的方向、篇章保留真实空状态。
+方向 ID：`can`、`cannm`、`faults`、`diagnostics`、`autosar`、`mcal`。篇章 ID：`basics`、`advanced`、`practice`、`bugs`、`reference`。归档不会改变 `/posts/` 地址，关联方向不复制文章，搜索支持方向名与篇章名。诊断、MCAL 等暂无内容的方向、篇章保留真实空状态。
 
 ## 导入 EcuM 原始材料
 

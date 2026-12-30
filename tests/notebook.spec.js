@@ -233,7 +233,7 @@ test("site remains navigable when JavaScript is disabled", async ({ browser, bas
   await context.close();
 });
 
-test("direction overview and navigation expose five stable entry points", async ({ page }) => {
+test("direction overview and navigation expose all configured entry points", async ({ page }) => {
   await page.goto("/directions/");
   await expect(page.locator(".direction-card")).toHaveCount(tracks.length);
   await expect(page.locator(".direction-overview")).toContainText(`${publishedCount} 篇独立笔记`);
@@ -249,6 +249,22 @@ test("direction overview and navigation expose five stable entry points", async 
   await page.locator("#reference [data-chapter-article]").click();
   await expect(page).toHaveURL(/\/posts\/comm-cansm-handbook\/$/);
   await expect(page.locator("[data-return-chapter]")).toHaveAttribute("href", "/directions/can/#reference");
+});
+
+test("MCAL direction entry opens its empty chapters without unrelated articles", async ({ page }) => {
+  await page.goto("/");
+  const entry = page.locator('[data-direction="mcal"]');
+  await expect(entry).toContainText("MCAL 开发");
+  await expect(entry).toContainText("暂无文章");
+  await entry.click();
+  await expect(page).toHaveURL(/\/directions\/mcal\/$/);
+  await expect(page.locator("h1")).toHaveText("MCAL 开发");
+  await expect(page.locator(".direction-boundary")).toContainText("微控制器抽象层");
+  await expect(page.locator("[data-chapter-article]")).toHaveCount(0);
+  await expect(page.locator(".chapter-empty")).toHaveCount(chapters.length);
+  await expect(page.locator(".direction-labs")).toHaveCount(0);
+  await page.getByRole("navigation", { name: "篇章目录", exact: true }).getByRole("link", { name: /^BUG 记录/ }).click();
+  await expect(page).toHaveURL(/\/directions\/mcal\/#bugs$/);
 });
 
 test("primary navigation reaches directions on desktop and through the mobile menu", async ({ page }) => {
