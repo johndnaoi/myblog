@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { collections } = require("../data/notebook.json");
-const { tracks, chapters } = require("../data/directions.json");
+const { tracks, chapters, groups, articlePath } = require("../data/directions.json");
 const publishedCount = collections.reduce((total, item) => total + item.guides.length + 1, 0);
 
 async function labAction(scope, event) {
@@ -19,13 +19,21 @@ test("homepage renders the real content and fits the viewport", async ({ page },
   await page.goto("/");
   await expect(page.locator("h1")).toContainText("每一行代码");
   await expect(page.locator("[data-note-card]")).toHaveCount(0);
-  await expect(page.locator(".direction-card")).toHaveCount(tracks.length);
-  await expect(page.locator(".direction-card-top .section-index").first()).toHaveText("01 / CAN COMMUNICATION");
+  await expect(page.locator(".knowledge-group")).toHaveCount(groups.length);
+  await expect(page.locator("[data-direction]")).toHaveCount(tracks.length);
+  await expect(page.locator(".knowledge-group-heading .section-index").first()).toHaveText("01 / THE FOUNDATION");
+  await expect(page.locator(".engineering-path li")).toHaveCount(articlePath.length);
+  await expect(page.locator(".intro-strip")).toContainText(`${groups.length} 大板块`);
+  await expect(page.locator(".intro-strip")).toContainText(`${tracks.length} 个方向`);
+  for (const group of groups) {
+    const panel = page.locator(`[data-knowledge-group="${group.id}"]`);
+    await expect(panel.locator("[data-direction]")).toHaveCount(tracks.filter(track => track.group === group.id).length);
+  }
   await expect(page.locator(".featured-card,.home-aside,[data-filter-scope]")).toHaveCount(0);
   await expect(page.locator('main a[href^="/posts/"]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
-  await page.screenshot({ path: testInfo.outputPath("homepage.png"), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("homepage.png"), fullPage: true, animations: "disabled" });
 });
 
 test("topic filters show the correct cards and reset", async ({ page }) => {
@@ -69,7 +77,7 @@ test("ECU panel stays level and centered in both technology themes", async ({ pa
     expect(geometry.accent).toBe(theme === "dark" ? "#42d9ff" : "#006db7");
     expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe(geometry.background);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`technology-${theme}.png`), fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`technology-${theme}.png`), fullPage: true, animations: "disabled" });
   }
 });
 
@@ -218,7 +226,7 @@ test("site remains navigable when JavaScript is disabled", async ({ browser, bas
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport, isMobile, hasTouch });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.locator(".direction-card")).toHaveCount(tracks.length);
+  await expect(page.locator("[data-direction]")).toHaveCount(tracks.length);
   await page.locator('[data-direction="autosar"]').click();
   await expect(page.locator("[data-chapter]")).toHaveCount(chapters.length);
   await page.locator('[data-chapter="basics"] [data-chapter-article]').first().click();
@@ -235,14 +243,14 @@ test("site remains navigable when JavaScript is disabled", async ({ browser, bas
 
 test("direction overview and navigation expose all configured entry points", async ({ page }) => {
   await page.goto("/directions/");
-  await expect(page.locator(".direction-card")).toHaveCount(tracks.length);
+  await expect(page.locator("[data-direction]")).toHaveCount(tracks.length);
   await expect(page.locator(".direction-overview")).toContainText(`${publishedCount} 篇独立笔记`);
   for (const track of tracks) {
     await expect(page.locator(`[data-direction="${track.id}"]`)).toHaveAttribute("href", `/directions/${track.id}/`);
   }
   await page.goto("/");
   await page.locator('[data-direction="can"]').click();
-  await expect(page.locator("h1")).toHaveText("CAN 通信开发");
+  await expect(page.locator("h1")).toHaveText("通信协议栈");
   await page.getByRole("navigation", { name: "篇章目录", exact: true }).getByRole("link", { name: /^参考手册/ }).click();
   await expect(page).toHaveURL(/\/directions\/can\/#reference$/);
   await expect(page.locator("#reference [data-chapter-article]")).toHaveCount(1);
@@ -272,11 +280,50 @@ test("primary navigation reaches directions on desktop and through the mobile me
   const mobile = await page.locator(".mobile-menu").isVisible();
   const nav = page.getByRole("navigation", { name: mobile ? "移动端导航" : "主导航", exact: true });
   if (mobile) await page.getByLabel("打开导航菜单").click();
-  const entry = nav.getByRole("link", { name: "开发方向", exact: true });
+  const entry = nav.getByRole("link", { name: "知识地图", exact: true });
   await entry.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/directions\/$/);
-  await expect(page.locator(".direction-card")).toHaveCount(tracks.length);
+  await expect(page.locator("[data-direction]")).toHaveCount(tracks.length);
+});
+
+for (const group of groups) {
+  test(`${group.id} knowledge group keeps its directions together and deduplicates article counts`, async ({ page, request }, testInfo) => {
+    const expectedTracks = tracks.filter(track => track.group === group.id);
+    const index = await (await request.get("/index.json")).json();
+    const expectedCount = index.filter(item => item.directionIds.some(id => expectedTracks.some(track => track.id === id))).length;
+    await page.goto("/");
+    const panel = page.locator(`[data-knowledge-group="${group.id}"]`);
+    await expect(panel.locator("footer")).toContainText(`${expectedCount} 篇关联笔记`);
+    await page.getByRole("navigation", { name: "知识板块定位", exact: true }).getByRole("link", { name: new RegExp(group.title) }).click();
+    await expect(page).toHaveURL(new RegExp(`#group-${group.id}$`));
+    await panel.locator("h3 a").click();
+    await expect(page).toHaveURL(new RegExp(`/directions/${group.id}/$`));
+    await expect(page.locator("h1")).toHaveText(group.title);
+    await expect(page.locator(".direction-overview")).toContainText(`${expectedCount} 篇关联笔记（去重）`);
+    await expect(page.locator("[data-direction]")).toHaveCount(expectedTracks.length);
+    for (const track of expectedTracks) {
+      await expect(page.locator(`[data-direction="${track.id}"]`)).toHaveAttribute("href", `/directions/${track.id}/`);
+    }
+    for (const theme of ["dark", "light"]) {
+      if (theme === "light") await page.locator(".theme-toggle").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath(`${group.id}-${theme}.png`), fullPage: true, animations: "disabled" });
+    }
+    await page.locator(`[data-direction="${expectedTracks[0].id}"]`).click();
+    const breadcrumb = page.getByRole("navigation", { name: "方向路径", exact: true });
+    await expect(breadcrumb.getByRole("link", { name: group.title, exact: true })).toHaveAttribute("href", `/directions/${group.id}/`);
+  });
+}
+
+test("article direction breadcrumbs include the group without changing the original URL", async ({ page }) => {
+  await page.goto("/posts/cansm-busoff/");
+  const breadcrumb = page.getByRole("navigation", { name: "文章路径", exact: true });
+  await expect(breadcrumb.getByRole("link", { name: "工具与实践", exact: true })).toHaveAttribute("href", "/directions/engineering/");
+  await expect(breadcrumb.getByRole("link", { name: "调试与踩坑记录", exact: true })).toHaveAttribute("href", "/directions/faults/");
+  await expect(page.locator("[data-return-chapter]")).toHaveAttribute("href", "/directions/faults/#advanced");
+  await page.locator("[data-return-chapter]").click();
+  await expect(page.locator("#bugs .chapter-empty")).toContainText("暂无文章");
 });
 
 for (const track of tracks) {
@@ -302,7 +349,7 @@ for (const track of tracks) {
     for (const theme of ["dark", "light"]) {
       if (theme === "light") await page.locator(".theme-toggle").click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: testInfo.outputPath(`${track.id}-${theme}.png`), fullPage: true });
+      await page.screenshot({ path: testInfo.outputPath(`${track.id}-${theme}.png`), fullPage: true, animations: "disabled" });
     }
     expect(errors).toEqual([]);
   });
@@ -313,11 +360,16 @@ test("search accepts direction and chapter names without duplicate articles", as
   const area = page.locator(".search-page-area");
   await area.getByRole("searchbox").fill("CAN 通信开发 基础篇");
   await expect(area.locator('[href="/posts/comm-request-chain/"]')).toBeVisible();
-  await expect(area.locator('[href="/posts/comm-request-chain/"] small')).toContainText("CAN 通信开发 · 基础篇");
+  await expect(area.locator('[href="/posts/comm-request-chain/"] small')).toContainText("通信协议栈 · 基础篇");
   await area.getByRole("searchbox").fill("AUTOSAR 标准 参考手册");
   await expect(area.locator(".search-result")).toHaveCount(collections.length);
   const urls = await area.locator(".search-result").evaluateAll(items => items.map(item => item.getAttribute("href")));
   expect(new Set(urls).size).toBe(urls.length);
+  await area.getByRole("searchbox").fill("关键业务模块 基础篇");
+  await expect(area.locator('[href="/posts/comm-request-chain/"]')).toBeVisible();
+  await expect(area.locator('[href="/posts/nm-coordinated-sleep/"]')).toBeVisible();
+  await area.getByRole("searchbox").fill("通信故障开发");
+  await expect(area.locator('[href="/posts/cansm-busoff/"]')).toBeVisible();
 });
 
 for (const collection of collections.filter(item => item.id !== "ecum")) {

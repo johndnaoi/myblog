@@ -1,9 +1,17 @@
 {{- $items := slice -}}
 {{- range where site.RegularPages "Section" "posts" -}}
   {{- $directions := slice -}}
-  {{- range .Params.directions -}}{{- range where hugo.Data.directions.tracks "id" . -}}{{- $directions = $directions | append .title -}}{{- end -}}{{- end -}}
+  {{- $aliases := slice -}}
+  {{- $groups := slice -}}
+  {{- range .Params.directions -}}
+    {{- range where hugo.Data.directions.tracks "id" . -}}
+      {{- $directions = $directions | append .title -}}
+      {{- range .aliases -}}{{- $aliases = $aliases | append . -}}{{- end -}}
+      {{- range where hugo.Data.directions.groups "id" .group -}}{{- $groups = $groups | append .title -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
   {{- $chapter := "" -}}
   {{- range where hugo.Data.directions.chapters "id" .Params.chapter -}}{{- $chapter = .title -}}{{- end -}}
-  {{- $items = $items | append (dict "title" .Title "url" .RelPermalink "description" .Description "content" .Plain "tags" .Params.tags "directions" $directions "directionIds" .Params.directions "chapter" $chapter "chapterId" .Params.chapter "date" (.Date.Format "2006.01.02")) -}}
+  {{- $items = $items | append (dict "title" .Title "url" .RelPermalink "description" .Description "content" .Plain "tags" .Params.tags "directions" $directions "directionIds" .Params.directions "aliases" $aliases "groups" (uniq $groups) "chapter" $chapter "chapterId" .Params.chapter "date" (.Date.Format "2006.01.02")) -}}
 {{- end -}}
 {{- $items | jsonify | safeJS -}}

@@ -16,7 +16,7 @@ module.exports = defineConfig({
     { name: "desktop", use: { viewport: { width: 1440, height: 1050 } } },
     {
       name: "tablet",
-      grep: /homepage renders|ECU panel stays|direction|site remains navigable|primary navigation/,
+      grep: /homepage renders|ECU panel stays|direction|knowledge group|site remains navigable|primary navigation/,
       use: { viewport: { width: 768, height: 1024 }, hasTouch: true }
     },
     { name: "mobile", use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } }

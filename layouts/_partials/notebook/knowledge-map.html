@@ -1,0 +1,26 @@
+{{ $posts := where site.RegularPages "Section" "posts" }}
+<nav class="knowledge-jumps" aria-label="知识板块定位">
+  {{ range sort hugo.Data.directions.groups "order" }}<a href="#group-{{ .id }}"><span>{{ printf "%02d" (int .order) }}</span>{{ .title }}</a>{{ end }}
+</nav>
+<div class="knowledge-map">
+  {{ range sort hugo.Data.directions.groups "order" }}
+    {{ $group := . }}
+    {{ $tracks := sort (where hugo.Data.directions.tracks "group" .id) "order" }}
+    {{ $ids := slice }}{{ range $tracks }}{{ $ids = $ids | append .id }}{{ end }}
+    {{ $articles := where $posts "Params.directions" "intersect" $ids }}
+    <section class="knowledge-group" id="group-{{ .id }}" data-knowledge-group="{{ .id }}" aria-labelledby="group-heading-{{ .id }}">
+      <header class="knowledge-group-heading">
+        <div><span class="section-index">{{ printf "%02d" (int .order) }} / {{ .english }}</span><h3 id="group-heading-{{ .id }}"><a href="{{ printf "directions/%s/" .id | relURL }}">{{ .title }} {{ partial "notebook/icon.html" "arrow" }}</a></h3></div>
+        <span class="topic-icon">{{ partial "notebook/icon.html" .icon }}</span>
+      </header>
+      <p>{{ .description }}</p>
+      <ul class="knowledge-tracks">
+        {{ range $tracks }}
+          {{ $notes := where $posts "Params.directions" "intersect" (slice .id) }}
+          <li><a class="direction-link" data-direction="{{ .id }}" href="{{ printf "directions/%s/" .id | relURL }}"><span><strong>{{ .title }}</strong><small>{{ delimit .scope " · " }}</small></span><span class="track-status">{{ if $notes }}{{ len $notes }} 篇{{ else }}暂无文章{{ end }}</span>{{ partial "notebook/icon.html" "arrow" }}</a></li>
+        {{ end }}
+      </ul>
+      <footer><span>{{ len $tracks }} 个方向 · {{ len $articles }} 篇关联笔记</span><a href="{{ printf "directions/%s/" $group.id | relURL }}">浏览板块 →</a></footer>
+    </section>
+  {{ end }}
+</div>

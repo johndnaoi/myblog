@@ -6,72 +6,246 @@
     {"id": "bugs", "title": "BUG 记录", "english": "DEBUG JOURNAL", "description": "记录有实际依据的现象、排查过程、根因和验证结果。"},
     {"id": "reference", "title": "参考手册", "english": "REFERENCE", "description": "集中查阅完整学习手册、标准配图与调用位置。"}
   ],
+  "groups": [
+    {
+      "id": "foundation",
+      "title": "架构与基础",
+      "english": "THE FOUNDATION",
+      "icon": "layers",
+      "description": "建立底软开发的共同语言，从软件分层到驱动、代码与调度。",
+      "order": 1
+    },
+    {
+      "id": "modules",
+      "title": "关键业务模块",
+      "english": "KEY MODULES",
+      "icon": "activity",
+      "description": "沿着通信、诊断、复杂驱动与网络管理，拆解日常工程链路。",
+      "order": 2
+    },
+    {
+      "id": "advanced",
+      "title": "进阶与前沿",
+      "english": "ADVANCED & TRENDS",
+      "icon": "chip",
+      "description": "从安全机制到服务化与电子电气架构，延伸底软的系统视角。",
+      "order": 3
+    },
+    {
+      "id": "engineering",
+      "title": "工具与实践",
+      "english": "TOOLS & PRACTICE",
+      "icon": "code",
+      "description": "把工具、排查、验证与项目复盘连起来，沉淀可复用的工程方法。",
+      "order": 4
+    }
+  ],
+  "articlePath": [
+    {"title": "问题背景", "description": "明确环境、现象和要解决的问题。"},
+    {"title": "核心原理", "description": "解释机制、边界与关键时序。"},
+    {"title": "配置与代码", "description": "给出有上下文的参数和调用路径。"},
+    {"title": "排查与验证", "description": "用日志、波形或测试逐步核对。"},
+    {"title": "进阶思考", "description": "讨论恢复策略和方案取舍。"},
+    {"title": "总结与资源", "description": "留下结论、检查清单和参考出处。"}
+  ],
   "tracks": [
     {
       "id": "can",
-      "title": "CAN 通信开发",
-      "english": "CAN COMMUNICATION",
+      "title": "通信协议栈",
+      "english": "COMMUNICATION STACKS",
+      "group": "modules",
+      "aliases": ["CAN 通信开发", "车载通信"],
       "icon": "code",
-      "description": "从通信请求到总线收发，厘清软件链路、模式切换与硬件执行的边界。",
-      "scope": ["CAN / CAN FD", "ComM / CanSM", "通信链路"],
-      "boundary": "当前已整理 ComM 通信请求与 ComM / CanSM 联动手册；CAN 帧、位时序及报文路由等基础内容待后续补充。",
+      "description": "从 CAN / CAN FD、LIN 到车载以太网，梳理协议栈配置、信号路由与通信矩阵。",
+      "scope": ["CAN / CAN FD / LIN", "Ethernet / SOME/IP / DoIP", "ComM / CanSM"],
+      "boundary": "本方向由原 CAN 通信开发扩展而来，旧地址保留。当前已整理 ComM 请求与 ComM / CanSM 联动；LIN、以太网、位定时及通信矩阵等内容尚待补充。",
       "labs": ["comm-cansm"],
       "order": 1
     },
     {
       "id": "cannm",
-      "title": "CanNm 网络管理开发",
+      "title": "网络管理（NM）",
       "english": "NETWORK MANAGEMENT",
+      "group": "modules",
+      "aliases": ["CanNm 网络管理开发", "CANNM"],
       "icon": "activity",
       "description": "沿着网络请求、NM 报文和超时条件，理解节点唤醒、网络保持与协调睡眠。",
       "scope": ["Nm / CanNm", "NM PDU", "协调睡眠"],
       "boundary": "CanNm 属于 AUTOSAR CAN 网络管理模块。本站现有工程使用 ComM LIGHT；规范学习与 CanNm 教学演示不代表该工程已运行完整 NM 协议栈。",
       "labs": ["nm"],
-      "order": 2
-    },
-    {
-      "id": "faults",
-      "title": "通信故障开发",
-      "english": "FAULT HANDLING & RECOVERY",
-      "icon": "power",
-      "description": "围绕 BusOff、通信超时和异常恢复，建立从故障现象到恢复条件的分析路径。",
-      "scope": ["BusOff / BOR", "超时检测", "异常恢复"],
-      "boundary": "当前收录 CanSM 与 BusOff 原理导读，不将原理笔记当作已复现 BUG。通信故障处理与 UDS / DTC 诊断有关联，但属于不同阅读方向。",
-      "labs": ["comm-cansm"],
-      "order": 3
-    },
-    {
-      "id": "diagnostics",
-      "title": "诊断开发",
-      "english": "DIAGNOSTICS",
-      "icon": "search",
-      "description": "面向 UDS 服务、Dcm / Dem 与 DTC 管理，预留诊断请求到故障信息的学习路径。",
-      "scope": ["UDS", "Dcm / Dem", "DTC"],
-      "boundary": "这个方向尚无已发布文章。入口与篇章已建立，后续按实际学习和项目材料补充，不使用占位文章充数。",
-      "labs": [],
       "order": 4
     },
     {
+      "id": "faults",
+      "title": "调试与踩坑记录",
+      "english": "DEBUGGING JOURNAL",
+      "group": "engineering",
+      "aliases": ["通信故障开发", "BusOff", "BUG 排查"],
+      "icon": "power",
+      "description": "从总线错误、内存异常到时序问题，按现象、证据、根因与验证组织排查过程。",
+      "scope": ["通信故障 / BusOff", "内存与时序", "根因与回归"],
+      "boundary": "本方向承接原通信故障开发入口，旧地址保留。当前仅收录 CanSM / BusOff 原理导读，不将原理分析或文档中的示例故障标成已复现 BUG。",
+      "labs": ["comm-cansm"],
+      "order": 2
+    },
+    {
+      "id": "diagnostics",
+      "title": "诊断与刷写",
+      "english": "DIAGNOSTICS & BOOTLOADER",
+      "group": "modules",
+      "aliases": ["诊断开发", "UDS", "Bootloader"],
+      "icon": "search",
+      "description": "沿 UDS 服务、DTC 与非易失存储，整理诊断实现和 Bootloader 升级流程。",
+      "scope": ["UDS / Dcm / Dem", "DTC / NvM", "Bootloader / A/B"],
+      "boundary": "这个方向尚无已发布文章。入口与篇章已建立，后续按实际学习和项目材料补充，不使用占位文章充数。",
+      "labs": [],
+      "order": 2
+    },
+    {
       "id": "autosar",
-      "title": "AUTOSAR 标准",
-      "english": "AUTOSAR CLASSIC",
+      "title": "AUTOSAR 架构解析",
+      "english": "AUTOSAR ARCHITECTURE",
+      "group": "foundation",
+      "aliases": ["AUTOSAR 标准", "AUTOSAR CP", "AUTOSAR AP"],
       "icon": "layers",
-      "description": "以架构、标准职责和工程实现对照为线索，读懂 EcuM、BswM 与基础软件模块。",
-      "scope": ["EcuM / BswM", "Classic 架构", "标准对照"],
-      "boundary": "EcuM、BswM、ComM、CanSM 和 Nm / CanNm 都是 AUTOSAR Classic 的 BSW 模块。本方向收录标准学习和工程对照笔记，并非官方规范镜像。",
+      "description": "理解 Classic 与 Adaptive 的架构差异，沿应用、RTE 与 BSW 分工对照工程实现。",
+      "scope": ["Classic / Adaptive", "应用 / RTE / BSW", "EcuM / BswM"],
+      "boundary": "本方向承接原 AUTOSAR 标准入口。当前笔记集中于 Classic 的 EcuM、BswM 和状态通信管理；Adaptive 内容待补充。Classic 与 Adaptive 的分层和运行机制不同，不能直接套用同一套模块关系。",
       "labs": ["ecum", "bswm", "nm", "comm-cansm"],
-      "order": 5
+      "order": 1
     },
     {
       "id": "mcal",
       "title": "MCAL 开发",
       "english": "MICROCONTROLLER ABSTRACTION",
+      "group": "foundation",
+      "aliases": ["MCAL 与驱动开发"],
       "icon": "chip",
       "description": "从时钟、引脚到外设驱动，梳理 MCAL 配置、初始化顺序与硬件调试方法。",
-      "scope": ["Mcu / Port / Dio", "Adc / Pwm / Spi", "Gpt / Can"],
+      "scope": ["Mcu / Port / Dio", "Adc / Pwm / Spi", "Flash / Gpt / Can"],
       "boundary": "MCAL 是 AUTOSAR Classic 的微控制器抽象层，包含多个底层驱动，并非单一模块；其中 Can 驱动与上层 CanIf / CanSM 的职责不同。当前尚无已发布的 MCAL 专题文章，后续按实际学习与工程材料补充。",
       "labs": [],
-      "order": 6
+      "order": 2
+    },
+    {
+      "id": "embedded",
+      "title": "嵌入式 C/C++",
+      "english": "EMBEDDED C / C++",
+      "group": "foundation",
+      "icon": "code",
+      "description": "围绕指针、内存管理、结构体对齐与 C++ 应用，打牢底软代码能力。",
+      "scope": ["指针 / 内存", "结构体对齐", "C / C++"],
+      "boundary": "本方向尚无已发布文章，后续结合脱敏代码与实际验证补充，不以栏目规划代替已完成的实践。",
+      "labs": [],
+      "order": 3
+    },
+    {
+      "id": "os",
+      "title": "操作系统（OS）",
+      "english": "OPERATING SYSTEMS",
+      "group": "foundation",
+      "icon": "clock",
+      "description": "理解 OSEK / AUTOSAR OS 的任务调度、资源管理、中断与多核协作。",
+      "scope": ["任务 / 资源", "中断处理", "多核调度"],
+      "boundary": "本方向尚无已发布的 OS 专题文章，现有启动笔记中涉及 OS 的调用不等于完整的调度与配置教程。",
+      "labs": [],
+      "order": 4
+    },
+    {
+      "id": "cdd",
+      "title": "复杂驱动（CDD）",
+      "english": "COMPLEX DRIVERS",
+      "group": "modules",
+      "icon": "chip",
+      "description": "记录标准模块难以覆盖的外设与特殊需求，关注驱动设计、集成和接口边界。",
+      "scope": ["特殊外设", "传感器集成", "驱动接口"],
+      "boundary": "本方向尚无已发布文章。是否采用 CDD 取决于硬件、标准覆盖和项目架构，不将所有特殊外设或 HSM 接口一概归为 CDD。",
+      "labs": [],
+      "order": 3
+    },
+    {
+      "id": "functional-safety",
+      "title": "功能安全",
+      "english": "FUNCTIONAL SAFETY",
+      "group": "advanced",
+      "icon": "check",
+      "description": "围绕 ISO 26262、ASIL、安全机制与 FMEA，整理设计约束和验证依据。",
+      "scope": ["ISO 26262 / ASIL", "看门狗 / 内存保护 / E2E", "FMEA"],
+      "boundary": "本方向尚无已发布文章，后续内容用于学习与工程方法交流，不代表产品已通过功能安全认证。",
+      "labs": [],
+      "order": 1
+    },
+    {
+      "id": "cybersecurity",
+      "title": "信息安全",
+      "english": "CYBERSECURITY",
+      "group": "advanced",
+      "icon": "link",
+      "description": "关注 SecOC、安全启动与密钥管理，整理车载安全机制的集成与验证实践。",
+      "scope": ["SecOC", "安全启动", "密钥管理"],
+      "boundary": "本方向尚无已发布文章，规划聚焦防护机制、规范接口及成熟安全库的正确集成，不发布密钥或项目敏感配置。",
+      "labs": [],
+      "order": 2
+    },
+    {
+      "id": "soa",
+      "title": "SOA 与中间件",
+      "english": "SOA & MIDDLEWARE",
+      "group": "advanced",
+      "icon": "layers",
+      "description": "从服务接口到中间件运行机制，理解服务化设计与 Adaptive AUTOSAR 的应用。",
+      "scope": ["面向服务", "Adaptive AUTOSAR", "中间件"],
+      "boundary": "本方向尚无已发布文章。服务设计与通信协议是关联但不同的视角，后续可与通信协议栈方向交叉阅读。",
+      "labs": [],
+      "order": 3
+    },
+    {
+      "id": "ee-architecture",
+      "title": "电子电气架构",
+      "english": "E/E ARCHITECTURE",
+      "group": "advanced",
+      "icon": "folder",
+      "description": "分析域控制器、区域架构与中央计算平台，理解架构演进对底软的影响。",
+      "scope": ["Domain Controller", "Zonal", "中央计算"],
+      "boundary": "本方向尚无已发布文章，后续结合公开资料与可披露的工程分析补充，不将趋势讨论当作具体车型的实现事实。",
+      "labs": [],
+      "order": 4
+    },
+    {
+      "id": "toolchain",
+      "title": "工具链使用",
+      "english": "TOOLCHAIN",
+      "group": "engineering",
+      "icon": "code",
+      "description": "整理配置、调试与总线分析工具的使用方法，把操作步骤连到工程问题。",
+      "scope": ["EB tresos / DaVinci", "Lauterbach / TRACE32", "CANoe / Wireshark"],
+      "boundary": "本方向尚无已发布文章。工具版本、授权与配置依项目而异，后续记录将注明适用环境。",
+      "labs": [],
+      "order": 1
+    },
+    {
+      "id": "testing",
+      "title": "测试与验证",
+      "english": "TESTING & VALIDATION",
+      "group": "engineering",
+      "icon": "check",
+      "description": "从单元测试、静态检查到 HIL 与 Python 自动化，让验证过程可复查。",
+      "scope": ["Unit Test", "Polyspace / QAC", "HIL / Python"],
+      "boundary": "本方向尚无已发布的底软测试文章。博客自身的页面回归测试不等同车载软件的单元测试、HIL 或产品验证。",
+      "labs": [],
+      "order": 3
+    },
+    {
+      "id": "project-reviews",
+      "title": "项目复盘",
+      "english": "PROJECT RETROSPECTIVES",
+      "group": "engineering",
+      "icon": "book",
+      "description": "串联需求、架构、集成与发布，总结决策依据、工程取舍和改进动作。",
+      "scope": ["需求 / 设计", "集成 / 发布", "经验与改进"],
+      "boundary": "本方向尚无已发布文章。后续只整理可公开、已脱敏的项目经验，明确已完成动作和待验证事项。",
+      "labs": [],
+      "order": 4
     }
   ]
 }

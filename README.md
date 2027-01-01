@@ -24,8 +24,8 @@ hugo --gc --minify --cleanDestinationDir
 
 ## 页面与交互
 
-- 首页：六个开发方向入口（含 MCAL 开发）、生命周期速览与交互实验室入口，不再展示文章流。
-- `/directions/`：开发方向总览；`/directions/<id>/` 按基础篇、进阶篇、实践篇、BUG 记录与参考手册组织文章。
+- 首页：四大知识板块、16 个子方向、问题导向阅读路径、生命周期速览与交互实验室入口，不展示文章流。
+- `/directions/`：完整知识地图；`/directions/<group>/` 为板块详情；`/directions/<id>/` 为具体方向的基础篇、进阶篇、实践篇、BUG 记录与参考手册。
 - `/posts/`：文章归档、模块筛选与主题筛选（组合手册同时归属 ComM / CanSM）。
 - `/tags/`、`/categories/`：标签和分类索引。
 - `/search/`：中文 / 英文全文检索；任意页面 `Ctrl/Cmd + K` 打开搜索。
@@ -38,14 +38,31 @@ hugo --gc --minify --cleanDestinationDir
 
 ### 文章归档
 
-方向与篇章定义在 `data/directions.json`，实施计划和现有文章映射见 [`docs/content-navigation-plan.md`](docs/content-navigation-plan.md)。新文章前置字段示例：
+板块、方向与篇章定义在 `data/directions.json`，新架构来源及页面映射见 [`docs/architecture-refresh.md`](docs/architecture-refresh.md)，早期归档记录见 [`docs/content-navigation-plan.md`](docs/content-navigation-plan.md)。新文章前置字段示例：
 
 ```toml
 directions = ["can", "autosar"] # 第一项是主归属，其余为关联方向
 chapter = "basics"
 ```
 
-方向 ID：`can`、`cannm`、`faults`、`diagnostics`、`autosar`、`mcal`。篇章 ID：`basics`、`advanced`、`practice`、`bugs`、`reference`。归档不会改变 `/posts/` 地址，关联方向不复制文章，搜索支持方向名与篇章名。诊断、MCAL 等暂无内容的方向、篇章保留真实空状态。
+| 板块 ID | 子方向 ID |
+| --- | --- |
+| `foundation` 架构与基础 | `autosar`、`mcal`、`embedded`、`os` |
+| `modules` 关键业务模块 | `can`、`diagnostics`、`cdd`、`cannm` |
+| `advanced` 进阶与前沿 | `functional-safety`、`cybersecurity`、`soa`、`ee-architecture` |
+| `engineering` 工具与实践 | `toolchain`、`faults`、`testing`、`project-reviews` |
+
+篇章 ID：`basics`、`advanced`、`practice`、`bugs`、`reference`。文章只登记方向，不重复填写板块；方向的 `group` 字段决定板块归属。板块文章总数按关联文章去重，不把跨方向关联当成新增文章。
+
+原六个方向 URL 保留；`can` 扩为通信协议栈、`diagnostics` 扩为诊断与刷写、`faults` 扩为调试与踩坑，旧标题保留为搜索别名。归档不会改变 `/posts/` 地址，搜索支持新旧方向名、板块名与篇章名。暂无内容的方向保留真实空状态，规划范围不代表已经有对应教程。
+
+CAN 示例文档只用于可选的文章结构模板，不作为真实案例发布：
+
+```bash
+hugo new content --kind case-study posts/my-case.md
+```
+
+模板按“问题背景 → 核心原理 → 配置与代码 → 排查与验证 → 进阶思考 → 总结与资源”组织，默认草稿。参数需注明芯片、时钟与单位；故障需有日志、波形或测试依据，未完成的验证不得写成结果。
 
 ## 导入 EcuM 原始材料
 

@@ -10,7 +10,8 @@
   <nav class="article-breadcrumb" aria-label="文章路径">
     <a href="{{ "" | relURL }}">首页</a><span>/</span>
     {{ if $primaryDirection }}
-      <a href="{{ "directions/" | relURL }}">开发方向</a><span>/</span>
+      <a href="{{ "directions/" | relURL }}">知识地图</a><span>/</span>
+      {{ range where hugo.Data.directions.groups "id" $primaryDirection.group }}<a href="{{ printf "directions/%s/" .id | relURL }}">{{ .title }}</a><span>/</span>{{ end }}
       <a href="{{ printf "directions/%s/" $primaryDirection.id | relURL }}">{{ $primaryDirection.title }}</a><span>/</span>
       <a href="{{ printf "directions/%s/#%s" $primaryDirection.id $chapter.id | relURL }}">{{ $chapter.title }}</a><span>/</span>
     {{ else if eq .Section "posts" }}

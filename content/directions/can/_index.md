@@ -1,5 +1,5 @@
 +++
-title = "CAN 通信开发"
-description = "从 ComM 请求仲裁到 CanSM 总线执行，分篇阅读 CAN 通信开发笔记。"
+title = "通信协议栈"
+description = "从 CAN / CAN FD、LIN 到车载以太网，按篇章整理通信链路、协议配置与信号路由。"
 direction = "can"
 +++

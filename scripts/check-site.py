@@ -73,6 +73,12 @@ def main():
 
     search = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
     direction_ids = {item["id"] for item in DIRECTIONS["tracks"]}
+    group_ids = {item["id"] for item in DIRECTIONS["groups"]}
+    if len(direction_ids) != len(DIRECTIONS["tracks"]) or len(group_ids) != len(DIRECTIONS["groups"]) or direction_ids & group_ids:
+        errors.append("Knowledge groups and directions must have unique, disjoint IDs.")
+    for direction in DIRECTIONS["tracks"]:
+        if direction.get("group") not in group_ids:
+            errors.append(f"{direction['id']}: missing or invalid knowledge group.")
     chapter_ids = {item["id"] for item in DIRECTIONS["chapters"]}
     source_metadata = {}
     for path in (ROOT.parent / "content/posts").rglob("*.md"):
@@ -109,6 +115,25 @@ def main():
         metadata = source_metadata.get(item["url"], {})
         if item.get("directionIds") != metadata.get("directions") or item.get("chapterId") != metadata.get("chapter"):
             errors.append(f"Search classification differs from source: {item['url']}")
+        assigned = [track for track in DIRECTIONS["tracks"] if track["id"] in metadata.get("directions", [])]
+        group_names = {group["title"] for group in DIRECTIONS["groups"] if any(track["group"] == group["id"] for track in assigned)}
+        aliases = {alias for track in assigned for alias in track.get("aliases", [])}
+        if set(item.get("groups", [])) != group_names or set(item.get("aliases", [])) != aliases:
+            errors.append(f"Search group or legacy aliases differ from source: {item['url']}")
+    for group in DIRECTIONS["groups"]:
+        members = {track["id"] for track in DIRECTIONS["tracks"] if track["group"] == group["id"]}
+        path = (ROOT / "directions" / group["id"] / "index.html").resolve()
+        page = pages.get(path)
+        if not members or not page:
+            errors.append(f"{group['id']}: empty group or missing group page.")
+            continue
+        actual = {urlsplit(link).path for _, link in page.links if urlsplit(link).path in {f"/directions/{id}/" for id in direction_ids}}
+        if actual != {f"/directions/{id}/" for id in members}:
+            errors.append(f"{group['id']}: group direction links do not match the data.")
+        for overview in ["index.html", "directions/index.html"]:
+            overview_page = pages[(ROOT / overview).resolve()]
+            if f"group-{group['id']}" not in overview_page.ids:
+                errors.append(f"{overview}: missing group anchor for {group['id']}.")
     for direction in DIRECTIONS["tracks"]:
         path = (ROOT / "directions" / direction["id"] / "index.html").resolve()
         page = pages.get(path)

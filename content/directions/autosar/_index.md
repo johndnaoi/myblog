@@ -1,5 +1,5 @@
 +++
-title = "AUTOSAR 标准"
-description = "从 Classic 架构、EcuM 和 BswM 分工，到工程调用链与规范对照，按篇章系统阅读。"
+title = "AUTOSAR 架构解析"
+description = "从 Classic 与 Adaptive 架构差异，到 EcuM、BswM 和 BSW 工程调用链，按篇章对照标准与实现。"
 direction = "autosar"
 +++

@@ -151,7 +151,7 @@
         })
         .then(items => {
           if (!Array.isArray(items)) throw new Error("Invalid index");
-          return items.map(item => ({ ...item, haystack: `${item.title} ${item.description} ${item.tags?.join(" ")} ${item.directions?.join(" ")} ${item.chapter || ""} ${item.content}`.toLocaleLowerCase() }));
+          return items.map(item => ({ ...item, haystack: `${item.title} ${item.description} ${item.tags?.join(" ")} ${item.directions?.join(" ")} ${item.aliases?.join(" ")} ${item.groups?.join(" ")} ${item.chapter || ""} ${item.content}`.toLocaleLowerCase() }));
         })
         .catch(error => { indexPromise = null; throw error; });
     }

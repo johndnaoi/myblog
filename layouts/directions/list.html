@@ -2,12 +2,14 @@
 {{ $posts := where site.RegularPages "Section" "posts" }}
 {{ $id := .Params.direction | default "" }}
 {{ $matches := where hugo.Data.directions.tracks "id" $id }}
+{{ $selectedGroup := where hugo.Data.directions.groups "id" (.Params.group | default "") }}
 <div class="container direction-page">
   {{ if $matches }}
     {{ $track := index $matches 0 }}
+    {{ $group := index (where hugo.Data.directions.groups "id" $track.group) 0 }}
     {{ $articles := where $posts "Params.directions" "intersect" (slice $id) }}
     <header class="page-heading">
-      <a class="breadcrumb" href="{{ "directions/" | relURL }}">开发方向 /</a>
+      <nav class="direction-breadcrumb" aria-label="方向路径"><a href="{{ "directions/" | relURL }}">知识地图</a><span>/</span><a href="{{ printf "directions/%s/" $group.id | relURL }}">{{ $group.title }}</a><span>/</span><span>{{ $track.title }}</span></nav>
       <span class="section-index">{{ $track.english }}</span>
       <h1>{{ $track.title }}</h1><p>{{ $track.description }}</p>
       <div class="direction-scope">{{ range $track.scope }}<span>{{ . }}</span>{{ end }}<span>{{ len $articles }} 篇笔记</span></div>
@@ -20,7 +22,7 @@
           {{ $chapterArticles := where $articles "Params.chapter" .id }}
           <a href="#{{ .id }}"><span>{{ .title }}</span><small>{{ len $chapterArticles }}</small></a>
         {{ end }}
-        <a class="chapter-all" href="{{ "directions/" | relURL }}">← 切换开发方向</a>
+        <a class="chapter-all" href="{{ printf "directions/%s/" $group.id | relURL }}">← 返回{{ $group.title }}</a>
       </nav>
       <div class="chapter-content">
         {{ range hugo.Data.directions.chapters }}
@@ -46,11 +48,21 @@
         {{ range . }}{{ $lab := . }}{{ range hugo.Data.notebook.collections }}{{ if eq .lab $lab }}<a class="button button-outline" href="{{ printf "lab/?model=%s" .lab | relURL }}">{{ .labTitle }} {{ partial "notebook/icon.html" "arrow" }}</a>{{ end }}{{ end }}{{ end }}
       </div></section>
     {{ end }}
+  {{ else if $selectedGroup }}
+    {{ $group := index $selectedGroup 0 }}
+    {{ $tracks := where hugo.Data.directions.tracks "group" $group.id }}
+    {{ $ids := slice }}{{ range $tracks }}{{ $ids = $ids | append .id }}{{ end }}
+    {{ $articles := where $posts "Params.directions" "intersect" $ids }}
+    <header class="page-heading"><a class="breadcrumb" href="{{ "directions/" | relURL }}">知识地图 /</a><span class="section-index">{{ $group.english }}</span><h1>{{ $group.title }}</h1><p>{{ $group.description }}</p></header>
+    <div class="direction-overview"><span>{{ len $tracks }} 个方向 · {{ len $articles }} 篇关联笔记（去重）</span><a class="text-link" href="{{ "directions/" | relURL }}">切换知识板块 {{ partial "notebook/icon.html" "arrow" }}</a></div>
+    <p class="section-description">选择下方方向进入篇章目录。文章数量按实际已发布内容统计，暂无文章的入口保留供后续整理。</p>
+    {{ partial "notebook/direction-grid.html" (dict "tracks" $tracks) }}
+    <nav class="group-switcher" aria-label="切换知识板块">{{ range sort hugo.Data.directions.groups "order" }}<a href="{{ printf "directions/%s/" .id | relURL }}" {{ if eq .id $group.id }}aria-current="page"{{ end }}>{{ .title }}</a>{{ end }}</nav>
   {{ else }}
-    <header class="page-heading"><a class="breadcrumb" href="{{ "" | relURL }}">首页 /</a><span class="section-index">DEVELOPMENT TRACKS</span><h1>{{ .Title }}</h1><p>{{ .Description }}</p></header>
-    <div class="direction-overview"><span>{{ len $posts }} 篇独立笔记 · {{ len hugo.Data.directions.tracks }} 个方向</span><a class="text-link" href="{{ "posts/" | relURL }}">全部文章归档 {{ partial "notebook/icon.html" "arrow" }}</a></div>
+    <header class="page-heading"><a class="breadcrumb" href="{{ "" | relURL }}">首页 /</a><span class="section-index">THE KNOWLEDGE MAP</span><h1>知识地图</h1><p>{{ .Description }}</p></header>
+    <div class="direction-overview"><span>{{ len $posts }} 篇独立笔记 · {{ len hugo.Data.directions.groups }} 大板块 · {{ len hugo.Data.directions.tracks }} 个方向</span><a class="text-link" href="{{ "posts/" | relURL }}">全部文章归档 {{ partial "notebook/icon.html" "arrow" }}</a></div>
     <p class="section-description">同一篇笔记可以关联多个方向，文章只保存一份。方向内按篇章组织，暂无内容的篇章会保留入口。</p>
-    {{ partial "notebook/direction-grid.html" . }}
+    {{ partial "notebook/knowledge-map.html" . }}
   {{ end }}
 </div>
 {{ end }}
